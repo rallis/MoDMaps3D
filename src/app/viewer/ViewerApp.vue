@@ -15,7 +15,8 @@ import BuildPanel from './BuildPanel.vue';
 import SaveDialog from './SaveDialog.vue';
 import Highlight from '../Highlight.vue';
 import ThemeToggle from '../ThemeToggle.vue';
-import { dark, pointColor } from '../theme.js';
+import { decodePick, encodePick, query as queryString } from '../../core/viewState.js';
+import { CHOICES, choice, dark, pointColor, setTheme } from '../theme.js';
 
 const RESULTS = 50;
 const params = queryParams();
@@ -41,6 +42,7 @@ watch(origin, async (value) => {
 });
 const phone = window.innerWidth <= 700;
 
+let defaultColor = '';
 const stage = ref(null);
 const searchBox = ref(null);
 // Point data stays out of Vue's change tracking.
@@ -54,10 +56,12 @@ const settings = reactive({
     radius: radius > 0 && radius <= 0.1 ? radius : 0.04,
     // Chosen from the map's colours once it is loaded, unless the link says.
     color: /^[0-9a-f]{6}$/i.test(params.highlightcolor) ? `#${params.highlightcolor.toLowerCase()}` : '#ffe600',
-    hover: true,
+    hover: params.hover !== '0',
 });
+// A theme in a link applies to this visit without being stored.
+if (CHOICES.includes(params.theme)) setTheme(params.theme, { keep: false });
 // A clicked point stays; hovering does not replace it until it is closed.
-let pinned = false;
+const pinned = ref(false);
 
 // How to deselect. Shown on every click on a point (and on the first hover of a
 // visit), goes away by itself, and is never shown again once the user closes it.
@@ -190,6 +194,7 @@ function drawEnd(e) {
 
 // The term last used to select, to mark it in the panel.
 const chosenTerm = ref('');
+let termOnly = false;
 
 // Click a taxonomy name to select everything sharing it; Shift adds, Alt removes.
 // The details stay open, so one can go on up or down the lineage.
@@ -197,8 +202,9 @@ function selectTerm(label, term, e) {
     const mode = e.shiftKey ? 'add' : e.altKey ? 'remove' : 'new';
     selection.value = combine(selection.value, pointsWithTerm(map.value, label, term), mode);
     chosenTerm.value = `${label}:${term}`;
+    termOnly = mode === 'new';
     // The group is now marked in its own colour: mouseover carries on.
-    pinned = false;
+    pinned.value = false;
     // With hulls on, the name clicked also becomes the place they show.
     if (hulls.on && tree.value?.kind === 'taxonomy' && label === 'Taxonomy') {
         const path = tree.value.paths[selected.value] ?? [];
@@ -285,21 +291,15 @@ function paint() {
 }
 
 watch(dark, () => nextTick(paint));
-watch(() => [...settings.dims, settings.radius], () => {
-    paint();
-    const [dim1, dim2, dim3] = settings.dims;
-    const key = known ? 'map' : 'mapid';
-    const rest = new URLSearchParams({ dim1, dim2, dim3, radius: settings.radius });
-    window.history.replaceState(null, '', `load.html?${key}=${mapid}&${rest}`);
-});
+watch(() => [...settings.dims, settings.radius], paint);
 watch(() => settings.color, (color) => viewer?.setHighlightColor(color));
 watch(() => settings.hover, (value) => {
     if (viewer) viewer.hoverSelect = value;
 });
 
 function select(index, { hover = false } = {}) {
-    if (hover && (pinned || index === selected.value)) return;
-    pinned = !hover;
+    if (hover && (pinned.value || index === selected.value)) return;
+    pinned.value = !hover;
     showHint({ hover });
     selected.value = index;
     if (!hover) open.results = false;
@@ -324,7 +324,7 @@ function lookAt(index, others) {
 function clearAll() {
     clearTimeout(hintTimer);
     hint.value = false;
-    pinned = false;
+    pinned.value = false;
     selected.value = null;
     selection.value = [];
     chosenTerm.value = '';
@@ -345,7 +345,7 @@ const showResults = () => (open.results = query.value.length > 0);
 
 function clearSelection() {
     hint.value = false;
-    pinned = false;
+    pinned.value = false;
     selected.value = null;
     viewer.highlight(marked());
 }
@@ -413,6 +413,7 @@ try {
 } catch {
     // without storage the switch lasts for the visit
 }
+if (params.photos === '0') showPhotos.value = false; // not stored: only this visit
 watch(showPhotos, (on) => {
     try {
         localStorage.setItem(PHOTOS_KEY, on ? 'on' : 'off');
@@ -456,9 +457,9 @@ watch(() => details.value?.name, async () => {
     titleCut.value = !!box && box.scrollHeight > box.clientHeight + 1;
 });
 
-async function setEnd(end) {
-    if (selected.value === null) return;
-    measure[end] = { name: map.value.label(selected.value, 'Acc'), row: origin.value.rows[selected.value] };
+async function setEnd(end, index = selected.value) {
+    if (index === null) return;
+    measure[end] = { index, name: map.value.label(index, 'Acc'), row: origin.value.rows[index] };
     measure.value = '';
     measure.error = '';
     const { from, to } = measure;
@@ -473,18 +474,131 @@ async function setEnd(end) {
 
 const clearMeasure = () => Object.assign(measure, { from: null, to: null, value: '', error: '' });
 
-async function share() {
+// Longer than this and a link stops being practical.
+const LINK_LIMIT = 8000;
+const HOME = { cameraX: 0, cameraY: 0, cameraZ: 15, meshesRotX: 0, meshesRotY: 0 };
+
+/** Everything on screen that differs from how the map opens, as a query string. */
+async function viewQuery({ forSharing = false } = {}) {
+    const pairs = [[known ? 'map' : 'mapid', mapid]];
+    const add = (name, value) => pairs.push([name, value]);
     const [dim1, dim2, dim3] = settings.dims;
-    const extra = new URLSearchParams({
-        dim1, dim2, dim3, radius: settings.radius, ...viewer.getView(), autonavigate: true,
-        highlightcolor: settings.color.slice(1),
-    });
-    if (query.value.length >= 2) extra.set('search', query.value);
-    const key = known ? 'map' : 'mapid';
-    const link = `${window.location.origin}${window.location.pathname}?${key}=${mapid}&${extra.toString().replace(/\+/g, '%20')}`;
+    if (dim1 !== 1 || dim2 !== 2 || dim3 !== 3) pairs.push(['dim1', dim1], ['dim2', dim2], ['dim3', dim3]);
+    if (settings.radius !== 0.04) add('radius', settings.radius);
+    const view = viewer.getView();
+    if (Object.keys(HOME).some((k) => Math.abs(view[k] - HOME[k]) > 1e-3)) {
+        for (const k of Object.keys(HOME)) add(k, +view[k].toFixed(3));
+        if (forSharing) add('autonavigate', true); // the receiver sees it move there
+    }
+    if (settings.color !== defaultColor) add('highlightcolor', settings.color.slice(1));
+    if (!settings.hover) add('hover', 0);
+    if (!showPhotos.value) add('photos', 0);
+    if (choice.value !== 'system') add('theme', choice.value);
+    if (!open.legend && !hulls.on && !phone) add('legend', 0);
+    if (query.value.length >= 2) add('search', query.value);
+
+    const kept = pinned.value && selected.value !== null ? selected.value : null;
+    const { from, to } = measure;
+    // Points are named by their place in the map, so say which size that was.
+    if (selection.value.length || kept !== null || from || to) add('n', map.value.size);
+    if (selection.value.length) {
+        if (termOnly && chosenTerm.value) add('term', chosenTerm.value);
+        else add('pick', await encodePick(selection.value, map.value.size));
+    }
+    if (kept !== null) add('point', kept);
+    if (from || to) add('measure', `${from?.index ?? ''},${to?.index ?? ''}`);
+    if (hulls.on) {
+        add('hulls', 1);
+        if (hulls.path.length) add('hullpath', hulls.path.join('|'));
+        if (!hulls.links) add('links', 0);
+        if (!hulls.split) add('split', 0);
+    }
+    return queryString(pairs);
+}
+
+// Keeps the address up to date, so that reloading or copying it brings this back.
+let ready = false;
+let rememberTimer = null;
+let latest = 0;
+
+function remember() {
+    if (!ready) return;
+    clearTimeout(rememberTimer);
+    rememberTimer = setTimeout(async () => {
+        const turn = ++latest;
+        let text = await viewQuery();
+        if (text.length > LINK_LIMIT) text = text.replace(/&pick=[^&]*/, '');
+        // Browsers limit how often the address may change, so only real changes count.
+        if (turn === latest && window.location.search !== `?${text}`) window.history.replaceState(null, '', `load.html?${text}`);
+    }, 250);
+}
+
+watch(() => [...settings.dims, settings.radius, settings.color, settings.hover, showPhotos.value, choice.value,
+    open.legend, query.value, selection.value, chosenTerm.value, selected.value, pinned.value, measure.from, measure.to,
+    hulls.on, hulls.path, hulls.links, hulls.split], remember);
+
+/** Applies the parts of a link that need the map to be loaded. */
+async function restore() {
+    const m = map.value;
+    const index = (text) => (/^\d+$/.test(text) && Number(text) < m.size ? Number(text) : null);
+    if (params.legend === '0') open.legend = false;
+    if (params.search) {
+        query.value = params.search;
+        onSearch();
+        open.results = false;
+    }
+    if (params.n && Number(params.n) !== m.size) {
+        toast.value = 'This link was made for a different version of the map: its selection was left out.';
+    } else {
+        if (params.term) {
+            const at = params.term.indexOf(':');
+            const [label, term] = [params.term.slice(0, at), params.term.slice(at + 1)];
+            const indices = pointsWithTerm(m, label, term);
+            if (indices.length) {
+                setSelection(indices);
+                chosenTerm.value = params.term;
+                termOnly = true;
+            }
+        } else if (params.pick) {
+            try {
+                setSelection(await decodePick(params.pick, m.size));
+            } catch (e) {
+                toast.value = `The selection in this link could not be read: ${e.message}`;
+            }
+        }
+    }
+    if (params.hulls === '1') {
+        tree.value = hierarchy(m);
+        hulls.path = params.hullpath ? params.hullpath.split('|') : startPath(tree.value);
+        hulls.links = params.links !== '0';
+        hulls.split = params.split !== '0';
+        hulls.on = true;
+    }
+    if (params.n && Number(params.n) !== m.size) return;
+    const kept = index(params.point);
+    if (kept !== null) select(kept);
+    if (params.measure && origin.value) {
+        const [from, to] = params.measure.split(',').map(index);
+        const name = origin.value.folder ?? distanceFolder(origin.value.map);
+        if (name && (await hasMatrix(name))) {
+            matrixPresent.value = true;
+            if (from !== null) await setEnd('from', from);
+            if (to !== null) await setEnd('to', to);
+        }
+    }
+}
+
+async function share() {
+    let text = await viewQuery({ forSharing: true });
+    let note = 'Link to this view copied';
+    if (text.length > LINK_LIMIT) {
+        text = text.replace(/&pick=[^&]*/, '');
+        note = 'Link copied. The selection is too large to put in a link.';
+    }
+    const link = `${window.location.origin}${window.location.pathname}?${text}`;
     try {
         await navigator.clipboard.writeText(link);
-        toast.value = 'Link to this view copied';
+        toast.value = note;
         setTimeout(() => (toast.value = ''), 2500);
     } catch {
         window.prompt('Copy this link', link);
@@ -538,32 +652,38 @@ onMounted(async () => {
     }
     try {
         map.value = markRaw(await loadMap(mapid));
-        if (!/^[0-9a-f]{6}$/i.test(params.highlightcolor)) settings.color = contrastColor(map.value.colors);
+        defaultColor = contrastColor(map.value.colors);
+        if (!/^[0-9a-f]{6}$/i.test(params.highlightcolor)) settings.color = defaultColor;
         origin.value = originOf(map.value, mapid);
         if (!origin.value && mapid.startsWith('sel-')) {
             recoverOrigin(map.value).then((found) => (origin.value = found)).catch(() => {});
         }
         // A click on empty space releases a kept point, so mouseover takes over again.
-        viewer = new MapViewer(stage.value, { onSelect: select, onMiss: () => (pinned = false) });
+        viewer = new MapViewer(stage.value, { onSelect: select, onMiss: () => (pinned.value = false), onView: () => remember() });
         viewer.hoverSelect = settings.hover;
         paint();
     } catch (e) {
         error.value = `Cannot load the map "${requested}": ${e.message}`;
         return;
     }
-    if (params.search) {
-        query.value = params.search;
-        onSearch();
-    }
+    await restore();
+    const view = {
+        cameraX: number(params.cameraX, 0),
+        cameraY: number(params.cameraY, 0),
+        cameraZ: number(params.cameraZ, 15),
+        meshesRotX: number(params.meshesRotX, 0),
+        meshesRotY: number(params.meshesRotY, 0),
+    };
     if (params.autonavigate === 'true') {
         viewer.setView({ cameraX: 0, cameraY: 0, cameraZ: 10 });
-        viewer.animateTo({
-            cameraX: number(params.cameraX, 0),
-            cameraY: number(params.cameraY, 0),
-            cameraZ: number(params.cameraZ, 15),
-            meshesRotX: number(params.meshesRotX, 0),
-            meshesRotY: number(params.meshesRotY, 0),
-        });
+        viewer.animateTo(view);
+        setTimeout(() => {
+            ready = true;
+            remember();
+        }, 2300);
+    } else {
+        viewer.setView(view);
+        ready = true;
     }
     window.addEventListener('keydown', onKey);
     window.addEventListener('keydown', onSpace);

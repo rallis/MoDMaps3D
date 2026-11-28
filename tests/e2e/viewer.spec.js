@@ -184,6 +184,47 @@ test('a link with view parameters still works', async ({ page }) => {
     await expect.poll(() => page.evaluate(() => window.modmaps.viewer.getView().cameraZ)).toBeCloseTo(12, 5);
 });
 
+test('the address brings back the point, the group, the hulls and the settings', async ({ page }) => {
+    await open(page, 'map=primates');
+    await selectBySearch(page, 'NC_002765');
+    await page.locator('.term', { hasText: /^Strepsirrhini$/ }).click();
+    await selectBySearch(page, 'NC_002765');
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await page.getByLabel('Convex hulls around sub-groups').check();
+    await page.getByLabel('Link nearest convex hulls').uncheck();
+    await expect(page).toHaveURL(/term=Taxonomy%3AStrepsirrhini/);
+    await expect(page).toHaveURL(/point=\d+/);
+    await expect(page).toHaveURL(/hulls=1.*links=0/);
+
+    await page.reload();
+    await page.waitForFunction(() => window.modmaps);
+    await expect(page.locator('#selectionBar')).toContainText('33 selected');
+    await expect(page.locator('#pointInfoDiv')).toContainText('NC_002765.1');
+    await expect(page.locator('#hullCard')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.modmaps.viewer.hullCount)).toBeGreaterThan(0);
+    await expect(page).toHaveURL(/term=.*point=\d+.*hulls=1.*links=0/);
+});
+
+test('a drawn selection, the camera and the colour travel in the address', async ({ page }) => {
+    await open(page, 'map=primates&highlightcolor=28ee2f&hover=0&photos=0&theme=dark');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.locator('#tosearch').fill('lemur');
+    await page.getByRole('button', { name: /Select (all|these)/ }).click();
+    await page.evaluate(() => window.modmaps.viewer.zoom(-3));
+    await expect(page).toHaveURL(/cameraZ=12/);
+    await expect(page).toHaveURL(/pick=[\w-]+/);
+    await expect(page).toHaveURL(/highlightcolor=28ee2f.*hover=0.*photos=0.*theme=dark/);
+    const bar = await page.locator('#selectionBar strong, #selectionBar').first().innerText();
+
+    await page.reload();
+    await page.waitForFunction(() => window.modmaps);
+    await expect(page.locator('#selectionBar')).toContainText(bar.match(/\d+ selected/)[0]);
+    await expect.poll(() => page.evaluate(() => window.modmaps.viewer.getView().cameraZ)).toBeCloseTo(12, 2);
+    // A theme or switch that came with a link is not kept for later visits.
+    expect(await page.evaluate(() => [localStorage.getItem('theme'), localStorage.getItem('species-photos')]))
+        .not.toContain('dark');
+});
+
 for (const [name, points] of [['haplogroups-2026', 21209], ['haplogroups-2026-clean', 16647],
     ['haplogroups-all-2026', 73107], ['haplogroups-all-2026-clean', 53371]]) {
     test(`${name} draws all its points`, async ({ page }) => {

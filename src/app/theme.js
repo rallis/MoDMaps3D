@@ -20,11 +20,12 @@ function stored() {
 export const choice = ref(stored());
 export const dark = computed(() => (choice.value === 'system' ? systemDark.value : choice.value === 'dark'));
 
-export function setTheme(value) {
+export function setTheme(value, { keep = true } = {}) {
     choice.value = value;
     const root = document.documentElement;
     if (value === 'system') root.removeAttribute('data-theme');
     else root.setAttribute('data-theme', value);
+    if (!keep) return;
     try {
         if (value === 'system') localStorage.removeItem('theme');
         else localStorage.setItem('theme', value);
@@ -32,7 +33,7 @@ export function setTheme(value) {
         // the choice lasts until the page is closed
     }
 }
-setTheme(choice.value);
+setTheme(choice.value, { keep: false });
 
 // Pure blue, black and other dark names disappear on a dark background.
 const ON_DARK = { blue: '#5b7cff', black: '#d6dae0', brown: '#cf7f55', purple: '#b975ff', green: '#2fb457', gray: '#9aa3ad' };
