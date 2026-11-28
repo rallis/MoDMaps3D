@@ -123,6 +123,8 @@ pre { overflow: auto; max-height: 320px; background: var(--bg); padding: 10px; b
 .details dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-top: 10px; }
 .details dd { margin: 0; overflow-wrap: anywhere; }
 .details figure { margin: 12px 0 0; }
+.details .photo img { height: 180px; object-fit: contain; background: var(--line); }
+.details .photo figcaption { margin: 4px 0 0; }
 .details figcaption { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
 .details img { width: 100%; height: auto; background: #fff; border-radius: 8px; }
 .measure { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; white-space: nowrap; z-index: 2; }

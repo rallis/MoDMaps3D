@@ -74,6 +74,15 @@ test('polygon and selection modes', () => {
     assert.deepStrictEqual(combine([1], [3, 2], 'new'), [2, 3]);
 });
 
+test('species names are found in sequence titles', async () => {
+    const { speciesNames } = await import('../../src/io/photo.js');
+    assert.deepStrictEqual(speciesNames('mitochondrion Homo sapiens (human)'), ['Homo sapiens']);
+    assert.deepStrictEqual(speciesNames('mitochondrion Homo sapiens neanderthalensis (Neandertal)'),
+        ['Homo sapiens neanderthalensis', 'Homo sapiens']);
+    assert.deepStrictEqual(speciesNames('NC_002081.1 Gadus morhua mitochondrion, complete genome'), ['Gadus morhua']);
+    assert.deepStrictEqual(speciesNames('Set[0]'), []);
+});
+
 test('haplogroup details are split into fields', () => {
     const map = load('haplogroups');
     const rows = sourceQualifiers(map.label(0, 'Taxa'));
