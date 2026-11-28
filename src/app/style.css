@@ -141,6 +141,9 @@ pre { overflow: auto; max-height: 320px; background: var(--bg); padding: 10px; b
 .dialog .option { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-top: 12px; }
 .dialog progress { width: 100%; accent-color: var(--accent); }
 
+.hint { position: absolute; top: 84px; left: 12px; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); padding: 8px 8px 8px 14px; border-color: var(--accent); z-index: 4; }
+kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; background: var(--card); }
+
 .row.narrow-only { display: none; }
 
 @media (max-width: 760px) {
@@ -150,6 +153,7 @@ pre { overflow: auto; max-height: 320px; background: var(--bg); padding: 10px; b
   .title p { display: none; }
   .actions .segmented { display: none; }
   .settings, .settings.beside { top: 118px; right: 12px; z-index: 4; }
+  .hint { top: 118px; }
   .details { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 55vh; z-index: 3; }
   .legend-card { max-height: 40vh; }
   .measure { bottom: 60px; white-space: normal; flex-wrap: wrap; width: calc(100vw - 24px); }

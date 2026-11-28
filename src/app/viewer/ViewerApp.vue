@@ -40,6 +40,33 @@ const settings = reactive({
 });
 // A clicked point stays; hovering does not replace it until it is closed.
 let pinned = false;
+
+// How to release a clicked point. Goes away by itself; once the user has
+// dismissed it, or released a point, it is not shown again.
+const HINT_KEY = 'hint-esc-seen';
+const hint = ref(false);
+let hintTimer = null;
+
+function showHint() {
+    try {
+        if (localStorage.getItem(HINT_KEY)) return;
+    } catch {
+        // without storage the hint simply shows again next time
+    }
+    hint.value = true;
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => (hint.value = false), 7000);
+}
+
+function dismissHint() {
+    hint.value = false;
+    clearTimeout(hintTimer);
+    try {
+        localStorage.setItem(HINT_KEY, '1');
+    } catch {
+        // see showHint
+    }
+}
 const open = reactive({ legend: !phone, settings: false, results: false });
 const query = ref('');
 const hits = shallowRef([]);
@@ -173,6 +200,7 @@ watch(() => settings.hover, (value) => {
 function select(index, { hover = false } = {}) {
     if (hover && (pinned || index === selected.value)) return;
     pinned = !hover;
+    if (pinned) showHint();
     selected.value = index;
     if (!hover) open.results = false;
     // A drawn selection stays visible around the point being looked at.
@@ -180,6 +208,8 @@ function select(index, { hover = false } = {}) {
 }
 
 function clearSelection() {
+    // Releasing a kept point shows the user knows how.
+    if (pinned) dismissHint();
     pinned = false;
     selected.value = null;
     viewer.highlight(marked());
@@ -499,6 +529,11 @@ onBeforeUnmount(() => {
       </section>
 
       <BuildPanel v-if="building" :map="map" :map-name="mapid" :folder="folder" :indices="building" @close="building = null" />
+
+      <div v-if="hint && selected !== null" id="escHint" class="float hint" role="status">
+        <span>Point kept. Press <kbd>Esc</kbd> to deselect it.</span>
+        <button class="close" aria-label="Dismiss and do not show again" @click="dismissHint">×</button>
+      </div>
 
       <p v-if="toast" class="float toast" role="status">{{ toast }}</p>
     </template>
