@@ -3,6 +3,7 @@ import { computed, reactive, ref, shallowRef } from 'vue';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import { accessionList, buildMap, OFFLINE_ABOVE } from './buildMap.js';
+import { readableMapJson } from '../../core/mapFile.js';
 import { loadJson, loadText, queryParams, saveMap } from '../../io/mapStore.js';
 
 const COLORS = ['blue', 'red', 'green', 'orange', 'magenta', 'yellow', 'brown', 'lime', 'gray', 'pink', 'cyan', 'seagreen', 'olive', 'purple', 'black'];
@@ -88,7 +89,7 @@ async function run() {
             result.offline = true;
         } else {
             result.id = saveMap(built.map);
-            result.text = localStorage.getItem(result.id);
+            result.text = readableMapJson(localStorage.getItem(result.id));
         }
     } catch (e) {
         status.error = e.message;

@@ -67,6 +67,20 @@ export function serializeMapJson(map) {
     return `${JSON.stringify(head).slice(0, -1)},"caption":${JSON.stringify(map.caption)},"points":[\n${points}\n]}\n`;
 }
 
+/**
+ * The same JSON laid out for reading: one setting per line, and one line per
+ * group, legend entry and point.
+ */
+export function readableMapJson(text) {
+    const spaced = (value) => JSON.stringify(value, null, 1).replace(/\n\s*/g, ' ');
+    const entries = Object.entries(JSON.parse(text)).map(([key, value]) => {
+        const nested = Array.isArray(value) && value.some((item) => typeof item === 'object');
+        const shown = nested ? `[\n${value.map((item) => `    ${spaced(item)}`).join(',\n')}\n  ]` : spaced(value);
+        return `  ${JSON.stringify(key)}: ${shown}`;
+    });
+    return `{\n${entries.join(',\n')}\n}`;
+}
+
 export function parseMapJson(text) {
     const data = JSON.parse(text);
     if (data.format !== FORMAT || data.version !== 1) throw new Error('not a map file');
