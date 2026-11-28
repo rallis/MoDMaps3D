@@ -10,10 +10,11 @@ const wrap = (angle) => angle % (2 * Math.PI);
 const clamp = (v, limit) => Math.max(-limit, Math.min(limit, v));
 
 export class MapViewer {
-    constructor(container, { onSelect = () => {}, onMiss = () => {} } = {}) {
+    constructor(container, { onSelect = () => {}, onMiss = () => {}, onView = () => {} } = {}) {
         this.container = container;
         this.onSelect = onSelect;
         this.onMiss = onMiss; // a click on empty space
+        this.onView = onView; // the user turned, moved or zoomed
         this.hoverSelect = false;
         this.highlightColor = '#28ee2f';
         this.positions = [];
@@ -160,22 +161,26 @@ export class MapViewer {
         this.group.rotation.y = wrap(this.group.rotation.y + dx);
         this.group.rotation.x = clamp(this.group.rotation.x + dy, Math.PI / 2);
         this.dirty = true;
+        this.onView();
     }
 
     pan(dx, dy) {
         this.camera.position.x += dx;
         this.camera.position.y += dy;
         this.dirty = true;
+        this.onView();
     }
 
     zoom(dz) {
         this.camera.position.z = Math.max(0.5, Math.min(100, this.camera.position.z + dz));
         this.dirty = true;
+        this.onView();
     }
 
     resetCamera() {
         this.camera.position.set(0, 0, HOME_Z);
         this.dirty = true;
+        this.onView();
     }
 
     /** Index of the point under the pointer, or -1. */
