@@ -8,14 +8,14 @@
 import numpy as np
 
 from common import REPO, parser, read_json, run_dir
+from step4_signatures import load
 
 DISTS = {"primates": "primates", "mammals": "mammals", "amphibians": "amphibians", "fungi": "fungi",
          "plants": "plants", "insects": "insects", "vertebrata": "vertebrata"}
 
 
 def check_sample(directory, samples=300):
-    stored = np.load(directory / "signatures.npz")
-    data, indptr = stored["data"], stored["indptr"]
+    data, indptr, _, _ = load(directory)
     distances = np.load(directory / "distances.npy", mmap_mode="r")
     landmarks = np.load(directory / "landmarks.npy")
     rng = np.random.default_rng(0)
@@ -47,8 +47,7 @@ def published_distance(folder, row_a, row_b, size):
 
 def compare(directory, name):
     published = published_map(name)
-    stored = np.load(directory / "signatures.npz")
-    accessions = [str(a) for a in stored["accessions"]]
+    accessions = load(directory)[3]
     shared = [i for i, a in enumerate(accessions) if a in published]
     print(f"{len(shared):,} of {len(accessions):,} sequences are in the published map ({len(published):,} points)")
     points = np.load(directory / "points.npy")

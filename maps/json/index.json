@@ -214,5 +214,23 @@
   "material": "mtDNA, complete genome",
   "points": 16647,
   "groups": 3
+ },
+ {
+  "slug": "haplogroups-all-2026",
+  "title": "All human mtDNA 2026",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "All human mtDNA 2026",
+  "material": "mtDNA, complete genome",
+  "points": 73107,
+  "groups": 4
+ },
+ {
+  "slug": "haplogroups-all-2026-clean",
+  "title": "All human mtDNA 2026 (clean)",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "All human mtDNA 2026, clean",
+  "material": "mtDNA, complete genome",
+  "points": 53371,
+  "groups": 4
  }
 ]

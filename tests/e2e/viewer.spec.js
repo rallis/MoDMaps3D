@@ -184,7 +184,8 @@ test('a link with view parameters still works', async ({ page }) => {
     await expect.poll(() => page.evaluate(() => window.modmaps.viewer.getView().cameraZ)).toBeCloseTo(12, 5);
 });
 
-for (const [name, points] of [['haplogroups-2026', 21209], ['haplogroups-2026-clean', 16647]]) {
+for (const [name, points] of [['haplogroups-2026', 21209], ['haplogroups-2026-clean', 16647],
+    ['haplogroups-all-2026', 73107], ['haplogroups-all-2026-clean', 53371]]) {
     test(`${name} draws all its points`, async ({ page }) => {
         await open(page, `map=${name}`);
         expect((await drawn(page)).points).toBe(points);

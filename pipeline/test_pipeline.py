@@ -4,8 +4,8 @@ import unittest
 import numpy as np
 
 from ncbi import parse_fasta, parse_summary
-from step3_select import grouped
-from step4_signatures import signature
+from step3_select import check_species, grouped
+from step4_signatures import reverse_complement, signature
 from step5_distances import Distances
 from step6_mds import full_mds, landmark_mds
 
@@ -51,6 +51,15 @@ class PipelineTest(unittest.TestCase):
         landmark, _ = landmark_mds(distances, np.arange(60))
         for axis in range(5):
             self.assertGreater(abs(np.corrcoef(full[:, axis], landmark[:, axis])[0, 1]), 0.9999)
+
+    def test_other_strand_is_flipped_and_strangers_dropped(self):
+        family = [{"accession": f"A{i}", "sequence": s} for i, s in enumerate(sequences(20))]
+        family[3]["sequence"] = reverse_complement(family[3]["sequence"])
+        stranger = {"accession": "X", "sequence": sequences(1, seed=99)[0]}
+        kept, flipped, dropped = check_species(family + [stranger], 0.6)
+        self.assertEqual(flipped, ["A3"])
+        self.assertEqual(dropped, 1)
+        self.assertEqual(len(kept), 20)
 
     def test_macro_groups_match_the_published_legend(self):
         records = [{"qualifiers": {"haplogroup": h}} for h in ["L2", "H1", "H2", "M7", "C4", "U5"]]

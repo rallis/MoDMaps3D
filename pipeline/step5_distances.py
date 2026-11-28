@@ -14,6 +14,7 @@ import numpy as np
 import scipy.sparse as sparse
 
 from common import parser, run_dir
+from step4_signatures import load
 
 # The full matrix needs 4 bytes per pair, in memory during step 6.
 FULL_LIMIT = 40000
@@ -24,7 +25,9 @@ class Distances:
 
     def __init__(self, data, indptr, k):
         n = len(indptr) - 1
-        counts = np.bincount(data, minlength=4 ** k)
+        counts = np.zeros(4 ** k, dtype=np.int64)
+        for start in range(0, len(data), 20_000_000):  # in pieces, to spare memory
+            counts += np.bincount(data[start:start + 20_000_000], minlength=4 ** k)
         reference = np.flatnonzero(counts > n / 2)
         rows = [np.setxor1d(data[indptr[i]:indptr[i + 1]], reference, assume_unique=True) for i in range(n)]
         lengths = np.array([len(r) for r in rows])
@@ -51,11 +54,11 @@ def choose_landmarks(n, count, seed=1):
 def main():
     p = parser(__doc__)
     p.add_argument("--landmarks", type=int, help="approximate with this many reference sequences, e.g. 5000")
-    p.add_argument("--block", type=int, default=500)
+    p.add_argument("--block", type=int, default=250)
     args = p.parse_args()
     directory = run_dir(args.run)
-    stored = np.load(directory / "signatures.npz")
-    engine = Distances(stored["data"], stored["indptr"], int(stored["k"]))
+    data, indptr, k, _ = load(directory)
+    engine = Distances(data, indptr, k)
     n = engine.n
     if not args.landmarks and n > FULL_LIMIT:
         raise SystemExit(f"{n:,} sequences is too many for a full matrix: use --landmarks 5000")
