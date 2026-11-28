@@ -76,6 +76,20 @@ test('hovering shows a point, and a click keeps it', async ({ page }) => {
     await expect(page.locator('#pointInfoDiv h2')).toHaveText(kept);
 });
 
+test('the Esc hint shows until it has been used once', async ({ page }) => {
+    await open(page, 'map=primates');
+    await selectBySearch(page, 'NC_002765');
+    await expect(page.locator('#escHint')).toContainText('Esc');
+    await page.locator('#tosearch').blur();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#pointInfoDiv')).toHaveCount(0);
+    await page.reload();
+    await page.waitForFunction(() => window.modmaps);
+    await selectBySearch(page, 'NC_002765');
+    await expect(page.locator('#pointInfoDiv')).toBeVisible();
+    await expect(page.locator('#escHint')).toHaveCount(0);
+});
+
 test('distance panel shows the published distance', async ({ page }) => {
     await open(page, `mapid=${PRIMATES}`);
     const map = parseMap(read(`maps/${PRIMATES}`));
