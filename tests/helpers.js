@@ -1,28 +1,11 @@
 // Shared by the unit, data and browser tests.
 const fs = require('fs');
 const path = require('path');
-const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..');
 
 function read(file) {
     return fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/^﻿/, '');
-}
-
-// Loads the browser scripts, unchanged, into an isolated context.
-function loadApp() {
-    const quiet = { log() {}, debug() {}, info() {}, warn() {}, error() {} };
-    const context = { console: quiet };
-    context.FileReader = class {
-        readAsText(text) { this.result = text; this.onload(); }
-    };
-    context.window = context;
-    vm.createContext(context);
-    for (const file of ['js/numeric-1.2.6.min.js', 'js/jsfeat.js', 'js/modmap3d.js']) {
-        vm.runInContext(read(file), context, { filename: file });
-    }
-    vm.runInContext('this.MoDMap3D = MoDMap3D; this.FileUtils = FileUtils;', context);
-    return context;
 }
 
 function publishedMaps() {
@@ -95,4 +78,4 @@ function correlation(x, y) {
     return xy / Math.sqrt(xx * yy);
 }
 
-module.exports = { ROOT, read, loadApp, publishedMaps, parseMap, publishedMatrix, correlation };
+module.exports = { ROOT, read,publishedMaps, parseMap, publishedMatrix, correlation };

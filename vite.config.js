@@ -1,0 +1,26 @@
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
+import vue from '@vitejs/plugin-vue';
+
+const page = (file) => fileURLToPath(new URL(file, import.meta.url));
+// Large data folders are served as they are and never bundled.
+const DATA = ['maps', 'dists', 'fcgrs', '2020'].map((folder) => `**/${folder}/**`);
+
+export default defineConfig({
+    plugins: [vue()],
+    base: './', // the site lives in a sub-folder on GitHub Pages
+    appType: 'mpa', // a missing map must be a 404, not the main page
+    server: { watch: { ignored: [...DATA, '**/.claude/**'] } },
+    // Listed up front: finding one later (in the worker) would reload the page mid-computation.
+    optimizeDeps: {
+        entries: ['index.html', 'load.html', 'extra/input.html'],
+        include: ['vue', 'three', 'ml-matrix', 'jszip', 'file-saver'],
+    },
+    worker: { format: 'es' },
+    build: {
+        outDir: 'site',
+        rollupOptions: {
+            input: { index: page('index.html'), load: page('load.html'), input: page('extra/input.html') },
+        },
+    },
+});

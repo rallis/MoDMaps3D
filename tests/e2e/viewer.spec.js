@@ -5,31 +5,27 @@ const PRIMATES = 'Animalia_mtDNA_OrderPrimates.txt';
 
 async function open(page, query) {
     await page.goto(`/load.html?${query}`);
-    await page.waitForSelector('canvas');
-    await expect(page.locator('#tosearch')).toBeVisible();
+    await page.waitForFunction(() => window.modmaps);
 }
 
 const drawn = (page) => page.evaluate(() => ({
-    points: offsets.length,
-    labelled: globalPointsLabels.length,
-    vertices: renderer.info.render.vertices,
+    ...window.modmaps.viewer.stats(),
+    loaded: window.modmaps.map.size,
 }));
 
 async function selectBySearch(page, accession) {
-    await page.locator('#tosearch').fill('');
-    await page.locator('#tosearch').pressSequentially(accession);
-    // The radio is removed from the page as soon as it is clicked.
-    await page.locator('input[name="pointFoundFromSearch"]').first().click();
+    await page.locator('#tosearch').fill(accession);
+    await page.locator('.hit').first().click();
 }
 
 for (const name of publishedMaps()) {
     test(`draws every point of ${name}`, async ({ page }) => {
         const expected = parseMap(read(`maps/${name}`)).points.length;
         await open(page, `mapid=${name}`);
+        await expect.poll(async () => (await drawn(page)).triangles).toBeGreaterThan(0);
         const result = await drawn(page);
-        expect(result.labelled).toBe(expected);
+        expect(result.loaded).toBe(expected);
         expect(result.points).toBe(expected);
-        await expect.poll(async () => (await drawn(page)).vertices).toBeGreaterThan(0);
     });
 }
 
@@ -41,12 +37,25 @@ test('search finds a point and shows its details', async ({ page }) => {
     await expect(page.locator('#pointInfoDiv')).toContainText('slow loris');
 });
 
-test('search reports short and unmatched input', async ({ page }) => {
+test('search reports short, unmatched and unusual input', async ({ page }) => {
     await open(page, `mapid=${PRIMATES}`);
-    await page.locator('#tosearch').pressSequentially('abc');
+    await page.locator('#tosearch').fill('abc');
     await expect(page.locator('#searchstatus')).toContainText('1 more character');
-    await page.locator('#tosearch').pressSequentially('zzz');
+    await page.locator('#tosearch').fill('((((');
     await expect(page.locator('#searchstatus')).toContainText('Nothing matches');
+});
+
+test('clicking a point selects it', async ({ page }) => {
+    await open(page, `mapid=${PRIMATES}`);
+    // Where the first point is on screen.
+    const at = await page.evaluate(() => {
+        const { viewer } = window.modmaps;
+        viewer.camera.updateMatrixWorld();
+        const p = viewer.positions[0].clone().project(viewer.camera);
+        return { x: ((p.x + 1) / 2) * window.innerWidth, y: ((1 - p.y) / 2) * window.innerHeight };
+    });
+    await page.mouse.click(at.x, at.y);
+    await expect(page.locator('#pointInfoDiv')).toContainText('NCBI');
 });
 
 test('distance panel shows the published distance', async ({ page }) => {
@@ -56,23 +65,22 @@ test('distance panel shows the published distance', async ({ page }) => {
     const [low, high] = [Number(first.labels[0]), Number(second.labels[0])].sort((a, b) => a - b);
     const block = read('dists/primates/dSubMat_1_100_1_100.txt').trim().split('\n');
 
-    await page.getByRole('row', { name: 'Show distances:' }).getByRole('checkbox').check();
+    await page.getByLabel('Show distances').check();
     await selectBySearch(page, first.labels[1]);
-    await page.locator('#distPointsDiv input[onclick*="from"]').click();
+    await page.locator('#addFrom').click();
     await selectBySearch(page, second.labels[1]);
-    await page.locator('#distPointsDiv input[onclick*="to"]').click();
+    await page.locator('#addTo').click();
     await expect(page.locator('#outputDist')).toHaveValue(block[100 * (low - 1) + high - 1].trim());
 });
 
 test('redraw with another dimension keeps all points', async ({ page }) => {
     await open(page, `mapid=${PRIMATES}`);
-    const before = await page.evaluate(() => offsets[0].x);
+    const before = await page.evaluate(() => window.modmaps.viewer.positions[0].x);
     await page.locator('#dim1').selectOption('4');
     await page.getByRole('button', { name: 'Re-Draw!' }).click();
-    await page.waitForURL(/dim1=4/);
-    await page.waitForSelector('canvas');
+    await expect(page).toHaveURL(/dim1=4/);
     expect((await drawn(page)).points).toBe(148);
-    expect(await page.evaluate(() => offsets[0].x)).not.toBe(before);
+    expect(await page.evaluate(() => window.modmaps.viewer.positions[0].x)).not.toBe(before);
 });
 
 test('a link with view parameters still works', async ({ page }) => {
@@ -80,4 +88,10 @@ test('a link with view parameters still works', async ({ page }) => {
         + '&meshesRotX=0.2&meshesRotY=0.3&autonavigate=true&highlightcolor=28EE2F&search=NC_002765');
     await expect(page.locator('#radius')).toHaveValue('0.05');
     await expect(page.locator('#tosearch')).toHaveValue('NC_002765');
+    await expect.poll(() => page.evaluate(() => window.modmaps.viewer.getView().cameraZ)).toBeCloseTo(12, 5);
+});
+
+test('an address outside maps/ is refused', async ({ page }) => {
+    await page.goto('/load.html?mapid=..%2Fpackage.json');
+    await expect(page.locator('.viewer-error')).toContainText('not valid');
 });

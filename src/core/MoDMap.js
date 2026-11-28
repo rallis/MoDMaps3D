@@ -1,6 +1,14 @@
 // A Molecular Distance Map: points in 5 dimensions, in coloured groups,
 // each with labels. It holds data and rules and does not draw anything.
 
+/** Published legends mark heading entries with <u>…</u>. */
+export function legendEntries(labels, colors) {
+    return labels.map((label, i) => {
+        const text = label.replace(/<\/?u>/g, '');
+        return { text: text.charAt(0).toUpperCase() + text.slice(1), color: colors[i], heading: label.includes('<u>') };
+    });
+}
+
 export class MoDMap {
     constructor({ groupSizes, colors, labelNames, legendColors, legendLabels, caption, points }) {
         this.groupSizes = groupSizes;
