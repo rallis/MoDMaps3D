@@ -1,0 +1,43 @@
+// Checks the published data files.
+const { test } = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const { ROOT, read, publishedMaps, parseMap } = require('../helpers');
+
+const KNOWN_BAD = { 'Vir4_subsetOf_Vir3.txt': 'queue step 17' };
+
+test('the map list names 22 maps', () => {
+    assert.strictEqual(publishedMaps().length, 22);
+});
+
+for (const name of publishedMaps()) {
+    test(`map ${name} is well formed`, { todo: KNOWN_BAD[name] }, () => {
+        const map = parseMap(read(`maps/${name}`));
+        assert.strictEqual(map.leftover, 0, 'incomplete last point');
+        assert.ok(map.groupSizes.every((n) => /^\d+$/.test(n)), `group sizes: ${map.groupSizes}`);
+        const total = map.groupSizes.reduce((sum, n) => sum + Number(n), 0);
+        assert.strictEqual(total, map.points.length, 'group sizes do not add up');
+        assert.strictEqual(map.colors.length, map.groupSizes.length, 'one colour per group');
+        assert.strictEqual(map.legendColors.length, map.legendLabels.length, 'legend');
+        for (const color of [...map.colors, ...map.legendColors]) {
+            assert.ok(color.length > 0, 'empty colour');
+        }
+        map.points.forEach((point, i) => {
+            assert.ok(point.coords.every(Number.isFinite), `point ${i} coordinates`);
+        });
+    });
+}
+
+for (const folder of ['maps/refmaps', 'maps/samplemaps']) {
+    for (const file of fs.readdirSync(path.join(ROOT, folder)).filter((f) => f.endsWith('.json'))) {
+        test(`${folder}/${file} has groups with accession numbers`, () => {
+            const data = JSON.parse(read(`${folder}/${file}`));
+            assert.ok(data.groups.length > 0);
+            for (const group of data.groups) {
+                assert.ok(group.name && group.color);
+                assert.ok(group.accession_numbers.length > 0);
+            }
+        });
+    }
+}
