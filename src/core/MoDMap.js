@@ -10,7 +10,10 @@ export function legendEntries(labels, colors) {
 }
 
 export class MoDMap {
-    constructor({ groupSizes, colors, labelNames, legendColors, legendLabels, caption, points }) {
+    constructor({ groupSizes, colors, labelNames, legendColors, legendLabels, caption, points, source }) {
+        // For a map made from part of a published one:
+        // { map: short name, size: its number of points, rows: matrix row of each point here }
+        if (source) this.source = source;
         this.groupSizes = groupSizes;
         this.colors = colors;
         this.labelNames = labelNames;
