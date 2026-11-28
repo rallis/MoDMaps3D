@@ -37,6 +37,16 @@ test('a map without either uses its colour groups; large lists are cut', () => {
     assert.strictEqual(cut.others, 6);
 });
 
+test('the highlight colour avoids the colours of the map', async () => {
+    const { contrastColor } = await import('../../src/core/colors.js');
+    // Human haplogroups: green, blue, red.
+    assert.strictEqual(contrastColor(['green', 'blue', 'red']), '#ffe600');
+    assert.strictEqual(contrastColor(['green', 'blue', 'red', 'silver']), '#ffe600');
+    // Vertebrata already has yellow.
+    assert.strictEqual(contrastColor(load('vertebrata').colors), '#ff1fd1');
+    assert.notStrictEqual(contrastColor(['orange']), '#ffe600');
+});
+
 test('separate clusters are wrapped separately', () => {
     const blob = (at) => Array.from({ length: 50 }, (_, i) => [at + (i % 5) / 100, (i % 7) / 100, (i % 3) / 100]);
     const parts = clouds([...blob(-0.8), ...blob(0.8), [0.05, 0.5, 0.5]]);
