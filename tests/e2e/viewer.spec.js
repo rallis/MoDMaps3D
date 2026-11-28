@@ -209,6 +209,29 @@ test('bubbles are off until asked for, then follow the taxonomy', async ({ page 
     expect(await shells()).toBe(0);
 });
 
+test('search results close on a click elsewhere and come back', async ({ page }) => {
+    await open(page, 'map=primates');
+    await page.locator('#tosearch').fill('lemur');
+    await expect(page.locator('#searchstatus')).toBeVisible();
+    await page.mouse.click(60, 400); // empty part of the map
+    await expect(page.locator('#searchstatus')).toBeHidden();
+    // The matches stay marked, also while hovering over a point.
+    const marked = () => page.evaluate(() => window.modmaps.viewer.highlighted.length);
+    const matches = await marked();
+    expect(matches).toBeGreaterThan(1);
+    const at = await page.evaluate(() => {
+        const { viewer } = window.modmaps;
+        viewer.camera.updateMatrixWorld();
+        const p = viewer.positions[147].clone().project(viewer.camera);
+        return { x: ((p.x + 1) / 2) * window.innerWidth, y: ((1 - p.y) / 2) * window.innerHeight };
+    });
+    await page.mouse.move(at.x, at.y);
+    await expect(page.locator('#pointInfoDiv')).toBeVisible();
+    expect(await marked()).toBeGreaterThanOrEqual(matches);
+    await page.locator('#tosearch').click();
+    await expect(page.locator('#searchstatus')).toBeVisible();
+});
+
 test('short names work and matching text is marked', async ({ page }) => {
     await open(page, 'map=primates');
     await page.locator('#tosearch').fill('loris');
