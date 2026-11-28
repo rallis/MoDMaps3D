@@ -6,7 +6,9 @@ npx playwright install chromium   # once
 npm test                          # or: npm run test:unit / npm run test:e2e
 ```
 
-Needs Node 22+ and Python 3. CI runs the same on pull requests into `2027`.
+Needs Node 22+ and Python 3.
+
+There is no CI: nothing runs on GitHub. Run `npm test` locally before merging.
 
 | Folder | What it checks |
 |---|---|
