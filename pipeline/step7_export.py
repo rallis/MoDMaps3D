@@ -10,6 +10,7 @@ import numpy as np
 
 from common import REPO, parser, read_json, run_dir
 from step2_fetch import cached
+from step4_signatures import load
 
 BLOCK = 100
 
@@ -39,19 +40,20 @@ def main():
     p.add_argument("--blocks", action="store_true")
     args = p.parse_args()
     directory = run_dir(args.run)
-    stored = np.load(directory / "signatures.npz")
-    accessions = [str(a) for a in stored["accessions"]]
+    _, _, k, accessions = load(directory)
+    approximate = len(np.load(directory / "landmarks.npy"))
+    method = f"Approx.Inf.Dist.(k={k})" + (f", placed from {approximate:,} reference sequences" if approximate else "")
     points = np.load(directory / "points.npy")
     groups = read_json(directory / "selected.json")["groups"]
     have = cached()
     title = (args.title or args.run).replace("#", " ")
     average = int(np.mean([len(have[a]["sequence"]) for a in accessions]))
-    caption = f"{title}#mtDNA, complete genome#{len(accessions):,} sequences#Approx.Inf.Dist.(k={int(stored['k'])})#{average:,}"
+    caption = f"{title}#mtDNA, complete genome#{len(accessions):,} sequences#{method}#{average:,}"
     head = {
         "format": "modmap", "version": 1,
         "title": title, "description": "mtDNA, complete genome",
         "sequences": f"{len(accessions):,} sequences",
-        "distance": f"Approx.Inf.Dist.(k={int(stored['k'])})", "averageLength": f"{average:,}",
+        "distance": method, "averageLength": f"{average:,}",
         "groups": [{"size": len(g["accessions"]), "color": g["color"]} for g in groups],
         "legend": [{"label": g["label"], "color": g["color"]} for g in groups],
         "labels": ["Index", "Acc", "Name", "Length", "Taxa"],

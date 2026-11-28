@@ -25,6 +25,11 @@ def kmers(sequence, k):
     return out
 
 
+def reverse_complement(sequence):
+    """The other DNA strand, read in its own direction."""
+    return sequence.upper()[::-1].translate(str.maketrans("ACGT", "TGCA"))
+
+
 def signature(sequence, k):
     """Sorted, distinct k-mer numbers."""
     return np.unique(kmers(sequence, k))
@@ -57,20 +62,37 @@ def main():
     args = p.parse_args()
     directory = run_dir(args.run)
     have = cached()
-    accessions = [a for g in read_json(directory / "selected.json")["groups"] for a in g["accessions"]]
-    signatures = []
+    selected = read_json(directory / "selected.json")
+    accessions = [a for g in selected["groups"] for a in g["accessions"]]
+    flipped = set(selected.get("flipped", []))  # see step3 --one-species
     if args.images:
         (directory / "fcgrs").mkdir(exist_ok=True)
-    for i, accession in enumerate(accessions):
-        sequence = have[accession]["sequence"]
-        signatures.append(signature(sequence, args.k))
-        if args.images:
-            cgr_image(sequence, args.k, directory / "fcgrs" / f"{accession}.png")
-        if (i + 1) % 5000 == 0:
-            print(f"  {i + 1:,} / {len(accessions):,}", flush=True)
-    np.savez(directory / "signatures.npz", k=args.k, accessions=np.array(accessions),
-             data=np.concatenate(signatures), indptr=np.cumsum([0] + [len(s) for s in signatures]))
-    print(f"{len(accessions):,} signatures (k={args.k}) -> {directory / 'signatures.npz'}")
+    # Written as they are made: several gigabytes for tens of thousands of sequences.
+    lengths = []
+    with open(directory / "signatures.bin", "wb") as out:
+        for i, accession in enumerate(accessions):
+            sequence = have[accession]["sequence"]
+            if accession in flipped:
+                sequence = reverse_complement(sequence)
+            found = signature(sequence, args.k).astype(np.int32)
+            found.tofile(out)
+            lengths.append(len(found))
+            if args.images:
+                cgr_image(sequence, args.k, directory / "fcgrs" / f"{accession}.png")
+            if (i + 1) % 5000 == 0:
+                print(f"  {i + 1:,} / {len(accessions):,} ({100 * (i + 1) / len(accessions):.0f}%)", flush=True)
+    np.savez(directory / "signatures.npz", k=args.k, accessions=np.array(accessions), indptr=np.cumsum([0] + lengths))
+    print(f"{len(accessions):,} signatures (k={args.k}) -> {directory / 'signatures.bin'}")
+
+
+def load(directory):
+    """(data, indptr, k, accessions). The data stays on disk and is read as needed."""
+    stored = np.load(directory / "signatures.npz")
+    if "data" in stored:  # runs made before signatures.bin
+        data = stored["data"]
+    else:
+        data = np.memmap(directory / "signatures.bin", dtype=np.int32, mode="r")
+    return data, stored["indptr"], int(stored["k"]), [str(a) for a in stored["accessions"]]
 
 
 if __name__ == "__main__":

@@ -55,21 +55,25 @@ def full_mds(distances):
 
 def landmark_mds(rows, landmarks):
     """rows: distances from each landmark to every point, shape (L, n)."""
-    squared = np.square(rows.astype(np.float64))
-    among = squared[:, landmarks]
+    among = np.square(rows[:, landmarks].astype(np.float64))
     values, vectors = largest(among)
     means = among.mean(axis=1)
-    points = -0.5 * (squared - means[:, None]).T @ (vectors / np.sqrt(values))
+    weights = vectors / np.sqrt(values)
+    # A few thousand points at a time: all at once needs several gigabytes.
+    points = np.zeros((rows.shape[1], len(values)))
+    for start in range(0, rows.shape[1], 5000):
+        part = np.square(rows[:, start:start + 5000].astype(np.float64))
+        points[start:start + 5000] = -0.5 * (part - means[:, None]).T @ weights
     return scale(points), values
 
 
 def main():
     args = parser(__doc__).parse_args()
     directory = run_dir(args.run)
-    distances = np.load(directory / "distances.npy")
+    distances = np.load(directory / "distances.npy", mmap_mode="r")
     landmarks = np.load(directory / "landmarks.npy")
     started = time.time()
-    points, values = landmark_mds(distances, landmarks) if len(landmarks) else full_mds(distances)
+    points, values = landmark_mds(distances, landmarks) if len(landmarks) else full_mds(np.asarray(distances))
     np.save(directory / "points.npy", points)
     print("eigenvalues:", " ".join(f"{v:.4g}" for v in values))
     print(f"{len(points):,} points in {time.time() - started:.0f} s -> {directory / 'points.npy'}")

@@ -34,6 +34,10 @@ export const CATALOG = [
     entry('haplogroups-2026', null, 'All haplogroups, refreshed 2026', 'Human mitochondrial haplogroups'),
     // The same without sequences that have unknown bases.
     entry('haplogroups-2026-clean', null, 'All haplogroups, refreshed 2026 (clean)', 'Human mitochondrial haplogroups'),
+    // Every full-length record, grey where no haplogroup is given. Placed from
+    // 5,000 reference sequences (an approximation).
+    entry('haplogroups-all-2026', null, 'All human mtDNA 2026', 'Human mitochondrial haplogroups'),
+    entry('haplogroups-all-2026-clean', null, 'All human mtDNA 2026 (clean)', 'Human mitochondrial haplogroups'),
 ];
 
 /** By short name or by original file name; null for other maps. */

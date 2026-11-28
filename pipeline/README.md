@@ -51,6 +51,18 @@ Step 1 can also take a list: `--file ../maps/json/haplogroups-african.json`, or 
 
 The existing maps then offer measuring and "build a map from these". The files stay on this computer.
 
+## Every human record (73,000), as published on 2026-11-28
+
+```
+.venv/bin/python step3_select.py human-all --group macro --keep-unlabelled --one-species
+.venv/bin/python step3_select.py human-all-clean --group macro --keep-unlabelled --one-species --max-ambiguous 0 --min-length 16400
+```
+
+`--one-species` matters: a few records are deposited as the other DNA strand, or are nothing like the rest,
+and since every axis is scaled to its farthest point they squash the whole map.
+Then steps 4 to 7, with `--landmarks 5000` in step 5. On 21,209 sequences that approximation
+correlated with the exact result at 0.9999, 0.9992, 0.9989, 0.998 and 0.969 per axis.
+
 ## Method
 
 The same as the web app: which 9-mers occur in a sequence (unknown bases removed),

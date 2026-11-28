@@ -8,8 +8,11 @@
 import collections
 import re
 
+import numpy as np
+
 from common import base_accession, parser, run_dir, write_json
 from step2_fetch import cached, wanted
+from step4_signatures import reverse_complement, signature
 
 # As in the published "All haplogroups" map.
 M_LETTERS = set("MCDEGQZ")
@@ -32,6 +35,36 @@ def keep(record, args):
     if args.exclude and re.search(args.exclude, record["definition"] + " " + " ".join(record["qualifiers"].values()), re.I):
         return "excluded text"
     return None
+
+
+def check_species(records, minimum, k=9):
+    """For sequences of one species: (records to keep, accessions to flip, number dropped).
+
+    Typical k-mers are those in most of a sample. A record sharing little with them is
+    tried as the other strand, and dropped if it still shares less than `minimum`.
+    """
+    sample = records[:: max(1, len(records) // 200)]
+    found = np.concatenate([signature(r["sequence"], k) for r in sample])
+    values, counts = np.unique(found, return_counts=True)
+    typical = values[counts > len(sample) / 2]
+
+    def share(sequence):
+        own = signature(sequence, k)
+        both = len(np.intersect1d(own, typical, assume_unique=True))
+        return both / max(1, len(own) + len(typical) - both)
+
+    kept, flipped, dropped = [], [], 0
+    for record in records:
+        similarity = share(record["sequence"])
+        if similarity < minimum:
+            other = share(reverse_complement(record["sequence"]))
+            if other >= minimum:
+                flipped.append(record["accession"])
+            else:
+                dropped += 1
+                continue
+        kept.append(record)
+    return kept, flipped, dropped
 
 
 def grouped(records, args):
@@ -62,6 +95,10 @@ def main():
     p = parser(__doc__)
     p.add_argument("--group", choices=["macro", "letter", "none"], default="macro")
     p.add_argument("--min-count", type=int, default=1, help="drop haplogroup letters with fewer sequences")
+    p.add_argument("--keep-unlabelled", action="store_true", help="add sequences without a haplogroup as a grey group")
+    p.add_argument("--one-species", action="store_true",
+                   help="flip records deposited as the other strand, drop those unlike the rest")
+    p.add_argument("--min-similarity", type=float, default=0.6, help="shared k-mers with a typical genome")
     p.add_argument("--min-length", type=int, default=15400)
     p.add_argument("--max-length", type=int, default=16700)
     p.add_argument("--max-ambiguous", type=int, help="drop sequences with more unknown bases than this")
@@ -77,13 +114,23 @@ def main():
             dropped[reason] += 1
         else:
             records.append(record)
+    flipped = []
+    if args.one_species:
+        records, flipped, unlike = check_species(records, args.min_similarity)
+        dropped["unlike the other sequences"] += unlike
+        print(f"  {len(flipped):,} records are the other strand and will be flipped")
     groups = grouped(records, args)
+    if args.keep_unlabelled and args.group != "none":
+        unlabelled = [r for r in records if not letter_of(r)]
+        if unlabelled:
+            groups.append((f"no haplogroup given ({len(unlabelled)})", "silver", unlabelled))
     total = sum(len(g[2]) for g in groups)
     if args.group != "none":
         dropped["no haplogroup, or a letter below --min-count"] += len(records) - total
     write_json(run_dir(args.run) / "selected.json", {
         "groups": [{"label": label, "color": color, "accessions": [r["accession"] for r in members]}
-                   for label, color, members in groups]})
+                   for label, color, members in groups],
+        "flipped": flipped})
     for label, color, members in groups:
         print(f"  {color:8} {len(members):>7,}  {label[:90]}")
     for reason, count in dropped.items():
