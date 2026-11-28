@@ -8,7 +8,7 @@ npm test                          # or: npm run test:unit / npm run test:e2e
 
 Needs Node 22+ and Python 3.
 
-CI runs only `npm run test:unit` on pull requests into `2027`, to save Actions time. Run `npm test` locally before merging: it is the only place the browser tests run.
+There is no CI: nothing runs on GitHub. Run `npm test` locally before merging.
 
 | Folder | What it checks |
 |---|---|
