@@ -48,7 +48,8 @@ def main():
         done = min(done, len(todo))
         print(f"  downloaded {done:,} of {len(todo):,} ({100 * done / len(todo):.1f}%), "
               f"about {(len(todo) - done) / rate / 60:.0f} min left", flush=True)
-    missing = [a for a in wanted(args.run) if base_accession(a) not in cached()]
+    have = set(cached())  # read once, not once per accession
+    missing = [a for a in wanted(args.run) if base_accession(a) not in have]
     if missing:
         (run_dir(args.run) / "missing.txt").write_text("\n".join(missing) + "\n")
         print(f"{len(missing):,} could not be downloaded; see missing.txt")
