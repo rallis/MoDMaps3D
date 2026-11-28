@@ -203,7 +203,8 @@ function selectTerm(label, term, e) {
             bubbles.path = path.slice(0, at + 1);
         }
     }
-    viewer.highlight(selected.value === null ? selection.value : [...new Set([...selection.value, selected.value])]);
+    if (selected.value === null) viewer.highlight(selection.value);
+    else lookAt(selected.value, selection.value);
 }
 
 const useMatches = () =>setSelection([...hits.value].sort((a, b) => a - b));
@@ -300,8 +301,32 @@ function select(index, { hover = false } = {}) {
     // A drawn selection stays visible around the point being looked at. So do
     // search matches while only hovering, or they would vanish at the first move.
     const matches = hover && query.value.length >= 2 ? hits.value : [];
-    const around = selection.value.length ? selection.value : matches;
-    viewer.highlight(around.length ? [...new Set([...around, index])] : [index]);
+    lookAt(index, selection.value.length ? selection.value : matches);
+}
+
+// With nothing else marked the point takes the highlight colour; otherwise it
+// gets its own, so that it can be told apart from the others.
+function lookAt(index, others) {
+    if (!others.length) {
+        viewer.highlight([index]);
+        return;
+    }
+    viewer.highlight(others);
+    viewer.focus(index, dark.value ? '#ffffff' : '#000000');
+}
+
+// Esc: nothing stays marked.
+function clearAll() {
+    clearTimeout(hintTimer);
+    hint.value = false;
+    pinned = false;
+    selected.value = null;
+    selection.value = [];
+    chosenTerm.value = '';
+    query.value = '';
+    hits.value = [];
+    open.results = false;
+    viewer.highlight([]);
 }
 
 // A click anywhere else closes the search results; the matches stay marked.
@@ -475,7 +500,7 @@ function onKey(e) {
         e.preventDefault();
         viewer.rotate(...ARROWS[e.key]);
     } else if (key === 'escape' && !typing) {
-        clearSelection();
+        clearAll();
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && !typing) {
         if (KEYS[key]) viewer.pan(...KEYS[key]);
         else if (key === 'q') viewer.zoom(0.2);
@@ -708,7 +733,7 @@ onBeforeUnmount(() => {
       <BuildPanel v-if="building" :map="map" :map-name="mapid" :origin="folder ? origin : null" :indices="building" @close="building = null" />
 
       <div v-if="hint && selected !== null" id="escHint" class="float hint" role="status">
-        <span>To deselect the point, press <kbd>Esc</kbd>.</span>
+        <span>To clear the selection, press <kbd>Esc</kbd>.</span>
         <button class="close" aria-label="Dismiss and do not show again" @click="dismissHint">×</button>
       </div>
 

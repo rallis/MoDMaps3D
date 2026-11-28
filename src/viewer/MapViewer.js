@@ -99,12 +99,28 @@ export class MapViewer {
 
     /** Draws the given points larger, in the highlight colour. */
     highlight(indices) {
+        this.focus(-1);
         this.highlighted = indices;
         this.remove('marks');
         if (indices.length) {
             this.marks = this.spheres(indices.map((i) => this.positions[i]), 1.7 * this.radius,
                 new THREE.MeshLambertMaterial({ color: new THREE.Color().setStyle(this.highlightColor) }));
             this.group.add(this.marks);
+        }
+        this.dirty = true;
+    }
+
+    /**
+     * Marks the point being looked at differently from the highlighted ones:
+     * larger, in its own colour. -1 for none.
+     */
+    focus(index, color) {
+        this.remove('focused');
+        this.focusedIndex = index;
+        if (index >= 0) {
+            this.focused = this.spheres([this.positions[index]], 2.4 * this.radius,
+                new THREE.MeshBasicMaterial({ color: new THREE.Color().setStyle(color) }));
+            this.group.add(this.focused);
         }
         this.dirty = true;
     }
@@ -324,6 +340,7 @@ export class MapViewer {
         this.observer.disconnect();
         this.remove('mesh');
         this.remove('marks');
+        this.remove('focused');
         this.renderer.dispose();
         this.renderer.domElement.remove();
     }
