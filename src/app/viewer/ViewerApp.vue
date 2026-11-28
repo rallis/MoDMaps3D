@@ -50,7 +50,16 @@ const selecting = ref(false);
 const selectMode = ref('new');
 const outline = shallowRef([]);
 const building = shallowRef(null);
-const MODES = [['new', 'New'], ['add', 'Add'], ['remove', 'Remove'], ['keep', 'Overlap']];
+// Value, label, and what the next outline does.
+const MODES = [
+    ['new', 'Replace', 'Your outline becomes the selection.'],
+    ['add', 'Add', 'Points inside your outline are added.'],
+    ['remove', 'Remove', 'Points inside your outline are taken out.'],
+    ['keep', 'Narrow down', 'Only selected points that are also inside your outline stay.'],
+];
+const modeHelp = computed(() => MODES.find(([value]) => value === selectMode.value)[2]);
+// Holding Space rotates without leaving Draw.
+const peeking = ref(false);
 
 const title = computed(() => {
     if (known) return known.title;
@@ -84,13 +93,26 @@ function setSelection(indices) {
     viewer.highlight(marked());
 }
 
-function toggleSelecting() {
-    selecting.value = !selecting.value;
+function setSelecting(value) {
+    selecting.value = value;
+    peeking.value = false;
     outline.value = [];
     open.results = false;
-    if (selecting.value) selected.value = null;
+    if (value) selected.value = null;
     viewer.highlight(marked());
 }
+
+const toggleSelecting = () => setSelecting(!selecting.value);
+
+function onSpace(e) {
+    if (e.code !== 'Space' || !selecting.value || building.value || e.target.closest?.('input, select, textarea')) return;
+    // Also stops Space from pressing the button that has focus.
+    e.preventDefault();
+    peeking.value = e.type === 'keydown';
+    if (peeking.value) outline.value = [];
+}
+
+const stopPeeking = () => (peeking.value = false);
 
 // Drawing an outline on the overlay.
 function drawStart(e) {
@@ -316,12 +338,18 @@ onMounted(async () => {
         });
     }
     window.addEventListener('keydown', onKey);
+    window.addEventListener('keydown', onSpace);
+    window.addEventListener('keyup', onSpace);
+    window.addEventListener('blur', stopPeeking);
     // For tests and for poking around in the console.
     window.modmaps = { map: map.value, viewer };
 });
 
 onBeforeUnmount(() => {
     window.removeEventListener('keydown', onKey);
+    window.removeEventListener('keydown', onSpace);
+    window.removeEventListener('keyup', onSpace);
+    window.removeEventListener('blur', stopPeeking);
     viewer?.dispose();
 });
 </script>
@@ -334,7 +362,7 @@ onBeforeUnmount(() => {
     <p v-else-if="!map" class="viewer-message">Loading map…</p>
 
     <template v-if="map && !error">
-      <svg v-if="selecting" class="lasso" @pointerdown="drawStart" @pointermove="drawMove" @pointerup="drawEnd"
+      <svg v-if="selecting && !peeking" class="lasso" @pointerdown="drawStart" @pointermove="drawMove" @pointerup="drawEnd"
         @pointercancel="outline = []" @wheel.prevent="viewer.zoom($event.deltaY * 0.01)">
         <polygon v-if="outline.length" :points="outline.map((p) => p.join(',')).join(' ')" />
       </svg>
@@ -450,16 +478,17 @@ onBeforeUnmount(() => {
       </section>
 
       <section v-if="selecting || selection.length" id="selectionBar" class="float selection-bar" :class="{ raised: measure.from || measure.to }" aria-label="Selection">
+        <div class="segmented" role="group" aria-label="What dragging does">
+          <button :class="{ active: !selecting || peeking }" :aria-pressed="!selecting || peeking" @click="setSelecting(false)">⟳ Rotate</button>
+          <button :class="{ active: selecting && !peeking }" :aria-pressed="selecting && !peeking" @click="setSelecting(true)">✎ Draw</button>
+        </div>
         <strong>{{ selection.length.toLocaleString() }} selected</strong>
-        <template v-if="selecting">
-          <div class="segmented" role="group" aria-label="What drawing does">
-            <button v-for="[value, label] in MODES" :key="value" :class="{ active: selectMode === value }" :aria-pressed="selectMode === value" @click="selectMode = value">{{ label }}</button>
-          </div>
-          <button @click="toggleSelecting">Rotate</button>
-        </template>
+        <div v-if="selecting" class="segmented" role="group" aria-label="What the next outline does">
+          <button v-for="[value, label] in MODES" :key="value" :class="{ active: selectMode === value }" :aria-pressed="selectMode === value" @click="selectMode = value">{{ label }}</button>
+        </div>
         <button id="buildSelection" class="primary" :disabled="selection.length < 5" @click="build(selection)">Build map</button>
         <button :disabled="!selection.length" @click="setSelection([])">Clear</button>
-        <p v-if="selecting && !selection.length" class="muted">Draw around points. Those behind are included: rotate and use Overlap to narrow down.</p>
+        <p v-if="selecting" class="muted">{{ modeHelp }} Hold Space to rotate. Points behind your outline are included.</p>
       </section>
 
       <BuildPanel v-if="building" :map="map" :map-name="mapid" :folder="folder" :indices="building" @close="building = null" />
