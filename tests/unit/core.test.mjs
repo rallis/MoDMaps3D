@@ -9,7 +9,7 @@ import { parseMapText, serializeMapText, mapFromDataset } from '../../src/core/m
 import { NcbiClient } from '../../src/io/ncbi.js';
 
 const require = createRequire(import.meta.url);
-const { read, publishedMaps, loadApp } = require('../helpers');
+const { read, publishedMaps } = require('../helpers');
 
 const SEQ = 'ACGTTGCAAGGTCCATGACA';
 
@@ -19,16 +19,22 @@ test('FASTA: CRLF, lowercase and header', () => {
     assert.strictEqual(parseFasta('>a\nAC\n>b\nGT\n').sequence, 'AC');
 });
 
-test('k-mers: same sets as the old code', () => {
-    const old = loadApp();
-    const map = new old.MoDMap3D({ kmer: 3, groups: [] });
+test('k-mers: ambiguous bases are removed, then every window is marked', () => {
     for (const sequence of [SEQ, 'AANAACCRGGTTACGT', 'ACGT'.repeat(50)]) {
         for (const k of [2, 3, 5]) {
-            const expected = Array.from(map._buildFCGR(sequence, k).flatFCGR);
+            // The obvious way, as a reference.
+            const clean = sequence.replace(/[^ACGT]/g, '');
+            const expected = new Set();
+            for (let i = 0; i + k <= clean.length; i++) {
+                expected.add([...clean.slice(i, i + k)].reduce((code, base) => 4 * code + 'ACGT'.indexOf(base), 0));
+            }
             const signature = kmerSignature(sequence, k);
-            const actual = expected.map((_, i) => (signature.bits[i >>> 5] >>> (i & 31)) & 1);
+            const actual = new Set();
+            for (let i = 0; i < 4 ** k; i++) {
+                if ((signature.bits[i >>> 5] >>> (i & 31)) & 1) actual.add(i);
+            }
             assert.deepStrictEqual(actual, expected);
-            assert.strictEqual(signature.size, expected.filter(Boolean).length);
+            assert.strictEqual(signature.size, expected.size);
         }
     }
     assert.throws(() => kmerSignature(SEQ, 13), /k-mer size/);

@@ -1,26 +1,27 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect, fakeSequence } = require('./fixtures');
-const { read } = require('../helpers');
+const { read, parseMap } = require('../helpers');
 
+// Coordinates the pre-rewrite code computed for the same faked input.
 const BASELINE = path.join(__dirname, '..', 'baseline', 'build-sample1.json');
 
 async function openTab(page, name) {
     await page.goto('/index.html');
-    await page.locator('#guide-tabs').getByRole('link', { name }).click();
+    await page.locator('.tabs').getByRole('button', { name }).click();
 }
 
 const storedMap = (page) => page.evaluate(() => {
-    const key = Object.keys(localStorage).find((k) => k.startsWith('local'));
+    const key = Object.keys(localStorage).find((k) => /^local\d+$/.test(k));
     return { key, text: localStorage.getItem(key) };
 });
 
 test('explore tab previews a map and links to the viewer', async ({ page }) => {
     await openTab(page, 'Explore a Map');
-    await page.getByRole('link', { name: /Kingdoms/ }).click();
-    await page.getByRole('link', { name: 'Animalia_mtDNA_OrderPrimates.txt' }).click();
+    await page.getByText('Kingdoms').click();
+    await page.getByRole('button', { name: 'Animalia_mtDNA_OrderPrimates.txt' }).click();
     await expect(page.locator('#filecontent')).toContainText('148 sequences');
-    await expect(page.locator('#filecontent a')).toHaveAttribute('href', 'load.html?mapid=Animalia_mtDNA_OrderPrimates.txt');
+    await expect(page.getByRole('link', { name: 'Show Map' })).toHaveAttribute('href', 'load.html?mapid=Animalia_mtDNA_OrderPrimates.txt');
 });
 
 test('compute a distance', async ({ page }) => {
@@ -40,53 +41,77 @@ test('compute a distance', async ({ page }) => {
     await expect(page.locator('#aidinfo')).toContainText(`AID (k=9): ${expected.toFixed(5)}`);
 });
 
-// Records the coordinates today's code computes for a fixed (faked) input.
-// To record again on purpose: UPDATE_BASELINE=1 npm run test:e2e
 test('build a map, store it and view it', async ({ page }) => {
     const sample = JSON.parse(read('maps/samplemaps/sample1.json'));
     const count = sample.groups.reduce((sum, g) => sum + g.accession_numbers.length, 0);
 
     await openTab(page, 'Build or Extend a Map');
-    await page.locator('#buildmapmenuheader').check();
+    await page.locator('#mode-build').check();
     await page.locator('#dataset1').click();
+    await page.locator('#getTaxa').selectOption('Yes (slow)');
     await page.getByRole('button', { name: 'Compute MoDMap' }).click();
     await expect(page.locator('#stepstatus')).toContainText('Show MoDMap');
 
     const { key, text } = await storedMap(page);
-    const lines = text.split('\n');
-    expect(lines[0].split(',').map(Number)).toEqual(sample.groups.map((g) => g.accession_numbers.length));
-    const labels = lines[3].split(',').length;
-    const points = Array.from({ length: count }, (_, i) =>
-        lines.slice(7 + i * (5 + labels), 7 + i * (5 + labels) + 5).map(Number));
+    const map = parseMap(text);
+    expect(map.groupSizes.map(Number)).toEqual(sample.groups.map((g) => g.accession_numbers.length));
+    expect(map.points[0].labels[4]).toBe('Eukaryota; Fake');
 
-    if (process.env.UPDATE_BASELINE) {
-        fs.mkdirSync(path.dirname(BASELINE), { recursive: true });
-        fs.writeFileSync(BASELINE, JSON.stringify(points) + '\n');
-    }
     const baseline = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
-    expect(points.length).toBe(baseline.length);
+    expect(map.points.length).toBe(baseline.length);
     for (let axis = 0; axis < 5; axis++) {
         // An axis may come out mirrored, which is the same map.
-        const worst = (sign) => Math.max(...points.map((p, i) => Math.abs(p[axis] - sign * baseline[i][axis])));
-        expect(Math.min(worst(1), worst(-1)), `axis ${axis + 1}`).toBeLessThan(1e-6);
+        const worst = (sign) => Math.max(...map.points.map((p, i) => Math.abs(p.coords[axis] - sign * baseline[i][axis])));
+        // The made-up sequences are almost equally far apart, so eigenvalues nearly
+        // coincide and the two solvers differ by rounding (about 1e-4 at most).
+        expect(Math.min(worst(1), worst(-1)), `axis ${axis + 1}`).toBeLessThan(5e-4);
     }
 
     await page.goto(`/load.html?mapid=${key}`);
-    await page.waitForSelector('canvas');
-    expect(await page.evaluate(() => offsets.length)).toBe(count);
+    await page.waitForFunction(() => window.modmaps);
+    expect(await page.evaluate(() => window.modmaps.viewer.stats().points)).toBe(count);
 });
 
-test('extend a reference map with one sequence', async ({ page }) => {
+test('extend a reference map with an uploaded FASTA file', async ({ page }) => {
     await openTab(page, 'Build or Extend a Map');
-    await page.locator('#extendmapmenuheader').check();
+    await page.locator('#mode-extend').check();
     await page.locator('#extendmapid').selectOption('Animalia_mtDNA_OrderPrimates');
-    await page.locator('#extrancbi').fill('NC_999999');
+    await page.getByLabel('FASTA files').check();
+    await page.locator('#fastafiles').setInputFiles({
+        name: 'mine.fasta',
+        mimeType: 'text/plain',
+        buffer: Buffer.from(`>my own sequence\r\n${fakeSequence('mine').toLowerCase()}\r\n`),
+    });
     await page.locator('#loadrefmap').click();
     await expect(page.locator('#nameset2')).toHaveValue('NEW_points');
-    // Quicker than the default 9. Much lower and these sequences would all look
-    // identical, which MDS cannot handle (queue step 25).
-    await page.locator('#kmerslen').selectOption('6');
+    await page.locator('#kmerslen').selectOption('6'); // quicker than 9
     await page.getByRole('button', { name: 'Compute MoDMap' }).click();
     await expect(page.locator('#stepstatus')).toContainText('Show MoDMap');
-    expect((await storedMap(page)).text.split('\n')[0]).toBe('33,115,1');
+    const map = parseMap((await storedMap(page)).text);
+    expect(map.groupSizes).toEqual(['33', '115', '1']);
+    expect(map.points.at(-1).labels.slice(1, 4)).toEqual(['fastaFile1', 'my own sequence', '2000']);
+});
+
+test('too few sequences gives a message', async ({ page }) => {
+    await openTab(page, 'Build or Extend a Map');
+    await page.locator('#mode-build').check();
+    await page.locator('#numofsets').selectOption('2');
+    // The first group is empty on purpose.
+    await page.locator('#set1').fill('a,b');
+    await page.getByRole('button', { name: 'Compute MoDMap' }).click();
+    await expect(page.locator('#stepstatus')).toContainText('at least 5');
+});
+
+test('the offline paste page opens the viewer', async ({ page }) => {
+    const ids = ['a', 'b'];
+    await page.goto('/extra/input.html');
+    await page.locator('#inputmap').fill(JSON.stringify({
+        description: 'offline',
+        groups: [{ name: 'g', color: 'red', accession_numbers: ids }],
+        points: [[0, 0, 0, 0, 0], [1, 1, 1, 1, 1]],
+        all_sequences_info: ids.map((id) => ({ accession_number: id, header: id, sequence_length: 4, taxa_info: '' })),
+    }));
+    await page.getByRole('button', { name: 'View Map!' }).click();
+    await page.waitForFunction(() => window.modmaps);
+    expect(await page.evaluate(() => window.modmaps.map.size)).toBe(2);
 });

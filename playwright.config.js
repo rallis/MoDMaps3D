@@ -16,7 +16,7 @@ module.exports = defineConfig({
         trace: 'off',
     },
     webServer: {
-        command: `python3 -m http.server ${PORT} --bind 127.0.0.1`,
+        command: `npx vite --host 127.0.0.1 --port ${PORT} --strictPort`,
         url: `http://127.0.0.1:${PORT}/index.html`,
         reuseExistingServer: false,
         stdout: 'ignore',

@@ -1,38 +1,26 @@
 #!/usr/bin/env bash
-# Serve this checkout locally, with browser caching off.
+# Run the site locally with live reload.
 # Usage: ./dev.sh [port]      (default 8027, reachable from this computer only)
 set -eu
 
 PORT="${1:-8027}"
-ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "$(dirname "$0")"
 
 case "$PORT" in
   ''|*[!0-9]*) echo "usage: ./dev.sh [port]" >&2; exit 1 ;;
 esac
-command -v python3 >/dev/null || { echo "python3 is required" >&2; exit 1; }
 
-exec python3 - "$PORT" "$ROOT" <<'PY'
-import functools
-import http.server
-import sys
+# Node is often installed with nvm, which scripts do not load by themselves.
+if ! command -v node >/dev/null 2>&1 && [ -s "$HOME/.nvm/nvm.sh" ]; then
+  set +eu; . "$HOME/.nvm/nvm.sh"; set -eu
+fi
+command -v node >/dev/null 2>&1 || { echo "Node.js 22 or newer is required" >&2; exit 1; }
+node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)' \
+  || { echo "Node.js 22 or newer is required, found $(node --version). Try: nvm use 24" >&2; exit 1; }
 
-port, root = int(sys.argv[1]), sys.argv[2]
+# Install packages the first time, and again when they change.
+if [ ! -f node_modules/.package-lock.json ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
+  npm install --no-audit --no-fund
+fi
 
-
-class Handler(http.server.SimpleHTTPRequestHandler):
-    def end_headers(self):
-        self.send_header("Cache-Control", "no-store")
-        super().end_headers()
-
-
-try:
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", port), functools.partial(Handler, directory=root))
-except (OSError, OverflowError) as err:
-    sys.exit("Cannot use port %d (%s). Try: ./dev.sh %d" % (port, err, 8028 if port != 8028 else 8029))
-
-print("Serving %s\nOpen http://localhost:%d  (Ctrl+C to stop)" % (root, port), flush=True)
-try:
-    server.serve_forever()
-except KeyboardInterrupt:
-    print("\nStopped.")
-PY
+exec npx vite --host 127.0.0.1 --port "$PORT" --strictPort

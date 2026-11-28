@@ -12,11 +12,11 @@ There is no CI: nothing runs on GitHub. Run `npm test` locally before merging.
 
 | Folder | What it checks |
 |---|---|
-| `unit/` | `js/modmap3d.js`: parsing, k-mers, distance, text export, MDS against the published primates map |
+| `unit/` | `src/core` and `src/io`: parsing, k-mers, distance, map formats, MDS against the published primates map, NCBI client |
 | `data/` | every published map, reference set and sample set is well formed |
 | `e2e/` | every published map draws all its points; search, distances, redraw, links; build, extend and compute with a faked NCBI |
 | `baseline/` | coordinates recorded from the current code |
 
-Known bugs are marked `todo` (unit and data) or `test.fail` (browser). Remove the marker in the change that fixes the bug.
+To watch the browser tests: `npx playwright test --headed --workers=1`.
 
-Not covered: screenshots or visual comparison, the Share button, real NCBI, FASTA upload through the page, offline computation, touch and keyboard controls. Browser tests load libraries from public CDNs, so they need a network connection.
+Not covered: screenshots or visual comparison, the Share button, real NCBI, offline computation, touch and keyboard controls, the production build.

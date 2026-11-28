@@ -36,4 +36,15 @@ General Shortcuts:
 
 
 #### Run locally:
-`./dev.sh` (needs Python 3.7+), then open http://localhost:8027. Pass a port to use another one: `./dev.sh 8100`.
+`./dev.sh` (needs Node.js 22+), then open http://localhost:8027. Pass a port to use another one: `./dev.sh 8100`.
+
+`npm run build` writes the site and its data to `site/`. Tests: see `tests/README.md`.
+
+#### Code layout:
+<ul>
+<li><code>src/core</code>: calculations and map formats (no browser needed)</li>
+<li><code>src/io</code>: NCBI and map storage</li>
+<li><code>src/viewer</code>: the three.js scene</li>
+<li><code>src/app</code>: Vue pages</li>
+<li><code>src/workers</code>: distances and MDS off the main thread</li>
+</ul>
