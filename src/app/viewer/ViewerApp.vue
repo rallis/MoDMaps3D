@@ -9,6 +9,7 @@ import { speciesPhoto } from '../../io/photo.js';
 import { pointsWithTerm, taxonomyRows } from '../../core/taxonomy.js';
 import { combine, pointInPolygon } from '../../core/selection.js';
 import { centroid, childGroups, clouds,hierarchy, spanningTree, startPath, trimmed } from '../../core/bubbles.js';
+import { contrastColor } from '../../core/colors.js';
 import BubbleCard from './BubbleCard.vue';
 import BuildPanel from './BuildPanel.vue';
 import Highlight from '../Highlight.vue';
@@ -50,7 +51,8 @@ const radius = number(params.radius, 0.04);
 const settings = reactive({
     dims: [dimension(params.dim1, 1), dimension(params.dim2, 2), dimension(params.dim3, 3)],
     radius: radius > 0 && radius <= 0.1 ? radius : 0.04,
-    color: /^[0-9a-f]{6}$/i.test(params.highlightcolor) ? `#${params.highlightcolor.toLowerCase()}` : '#28ee2f',
+    // Chosen from the map's colours once it is loaded, unless the link says.
+    color: /^[0-9a-f]{6}$/i.test(params.highlightcolor) ? `#${params.highlightcolor.toLowerCase()}` : '#ffe600',
     hover: true,
 });
 // A clicked point stays; hovering does not replace it until it is closed.
@@ -488,6 +490,7 @@ onMounted(async () => {
     }
     try {
         map.value = markRaw(await loadMap(mapid));
+        if (!/^[0-9a-f]{6}$/i.test(params.highlightcolor)) settings.color = contrastColor(map.value.colors);
         origin.value = originOf(map.value, mapid);
         if (!origin.value && mapid.startsWith('sel-')) {
             recoverOrigin(map.value).then((found) => (origin.value = found)).catch(() => {});
