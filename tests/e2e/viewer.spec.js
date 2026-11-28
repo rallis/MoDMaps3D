@@ -269,6 +269,31 @@ test('the point panel keeps its layout whatever the length of the name', async (
     expect((await tops())[0]).toBeGreaterThan(short[0]);
 });
 
+test('mouseover carries on after choosing a taxonomy group', async ({ page }) => {
+    await open(page, 'map=primates');
+    const at = (i) => page.evaluate((index) => {
+        const { viewer } = window.modmaps;
+        viewer.camera.updateMatrixWorld();
+        const p = viewer.positions[index].clone().project(viewer.camera);
+        return { x: ((p.x + 1) / 2) * window.innerWidth, y: ((1 - p.y) / 2) * window.innerHeight };
+    }, i);
+    const marked = () => page.evaluate(() => window.modmaps.viewer.highlighted.length);
+    const title = page.locator('#pointInfoDiv h2');
+    const first = await at(0);
+    await page.mouse.click(first.x, first.y); // keeps this point
+    await page.locator('.term', { hasText: /^Primates$/ }).click();
+    const chosen = await marked();
+    const before = await title.innerText();
+    const other = await at(147);
+    await page.mouse.move(other.x, other.y);
+    await expect(title).not.toHaveText(before);
+    expect(await marked()).toBe(chosen); // the group stays marked
+    // Another name replaces the group.
+    await page.mouse.click(other.x, other.y);
+    await page.locator('.term', { hasText: /^(Haplorrhini|Strepsirrhini)$/ }).click();
+    expect(await marked()).toBeLessThan(chosen);
+});
+
 test('short names work and matching text is marked', async ({ page }) => {
     await open(page, 'map=primates');
     await page.locator('#tosearch').fill('loris');

@@ -10,9 +10,10 @@ const wrap = (angle) => angle % (2 * Math.PI);
 const clamp = (v, limit) => Math.max(-limit, Math.min(limit, v));
 
 export class MapViewer {
-    constructor(container, { onSelect = () => {} } = {}) {
+    constructor(container, { onSelect = () => {}, onMiss = () => {} } = {}) {
         this.container = container;
         this.onSelect = onSelect;
+        this.onMiss = onMiss; // a click on empty space
         this.hoverSelect = false;
         this.highlightColor = '#28ee2f';
         this.positions = [];
@@ -309,6 +310,7 @@ export class MapViewer {
             if (tracked && e.type === 'pointerup' && !moved) {
                 const index = this.pick(e.clientX, e.clientY);
                 if (index >= 0) this.onSelect(index);
+                else this.onMiss();
             }
         };
         canvas.addEventListener('pointerup', end);
