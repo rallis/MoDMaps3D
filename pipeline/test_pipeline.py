@@ -3,6 +3,7 @@ import unittest
 
 import numpy as np
 
+from classify_haplogroups import agreement
 from ncbi import parse_fasta, parse_summary
 from step3_select import check_species, grouped
 from step4_signatures import reverse_complement, signature
@@ -60,6 +61,13 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(flipped, ["A3"])
         self.assertEqual(dropped, 1)
         self.assertEqual(len(kept), 20)
+
+    def test_label_comparison(self):
+        self.assertEqual(agreement("M30", "M30+16234"), "same")
+        self.assertEqual(agreement("B4c", "B4c1b"), "Haplogrep is more detailed")
+        self.assertEqual(agreement("H1e1a5", "H1e1a"), "submitter is more detailed")
+        self.assertEqual(agreement("H3", "H20c"), "same major branch")
+        self.assertEqual(agreement("L1b", "L3a"), "different major branch")
 
     def test_macro_groups_match_the_published_legend(self):
         records = [{"qualifiers": {"haplogroup": h}} for h in ["L2", "H1", "H2", "M7", "C4", "U5"]]

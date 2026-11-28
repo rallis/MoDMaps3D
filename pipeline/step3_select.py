@@ -6,6 +6,7 @@
 --group none    everything in one group
 """
 import collections
+import csv
 import re
 
 import numpy as np
@@ -67,6 +68,20 @@ def check_species(records, minimum, k=9):
     return kept, flipped, dropped
 
 
+def relabel(records, table, minimum):
+    """The records with Haplogrep's haplogroup in place of the submitted one."""
+    with open(table, newline="") as f:
+        calls = {row["accession"]: row for row in csv.DictReader(f, delimiter="\t")}
+    out = {}
+    for accession, record in records.items():
+        call = calls.get(accession)
+        qualifiers = {k: v for k, v in record["qualifiers"].items() if k != "haplogroup"}
+        if call and call["haplogroup"] and float(call["quality"]) >= minimum:
+            qualifiers["haplogroup"] = call["haplogroup"]
+        out[accession] = {**record, "qualifiers": qualifiers}
+    return out
+
+
 def grouped(records, args):
     """[(legend label, colour, records)]"""
     if args.group == "none":
@@ -95,7 +110,10 @@ def main():
     p = parser(__doc__)
     p.add_argument("--group", choices=["macro", "letter", "none"], default="macro")
     p.add_argument("--min-count", type=int, default=1, help="drop haplogroup letters with fewer sequences")
-    p.add_argument("--keep-unlabelled", action="store_true", help="add sequences without a haplogroup as a grey group")
+    p.add_argument("--labels", choices=["submitted", "haplogrep"], default="submitted",
+                   help="haplogrep: use classify_haplogroups.py's calls")
+    p.add_argument("--min-quality", type=float, default=0.8, help="Haplogrep calls below this count as unlabelled")
+    p.add_argument("--keep-unlabelled",action="store_true", help="add sequences without a haplogroup as a grey group")
     p.add_argument("--one-species", action="store_true",
                    help="flip records deposited as the other strand, drop those unlike the rest")
     p.add_argument("--min-similarity", type=float, default=0.6, help="shared k-mers with a typical genome")
@@ -106,6 +124,8 @@ def main():
     args = p.parse_args()
 
     have = cached()
+    if args.labels == "haplogrep":
+        have = relabel(have, run_dir(args.run) / "haplogroups.tsv", args.min_quality)
     records, dropped = [], collections.Counter()
     for accession in wanted(args.run):
         record = have.get(base_accession(accession))
