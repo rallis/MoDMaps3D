@@ -1,33 +1,43 @@
-// Which published maps have a distance matrix (dists/<folder>) and CGR images (fcgrs/<folder>).
-const MAPS = {
-    // map file: [dists folder, fcgrs folder]
-    'Animalia_mtDNA_ClassAmphibia.txt': ['amphibians', 'mtDNA'],
-    'Animalia_mtDNA_ClassInsecta.txt': ['insects', 'mtDNA'],
-    'Animalia_mtDNA_ClassMammalia.txt': ['mammals', 'mtDNA'],
-    'Animalia_mtDNA_OrderPrimates.txt': ['primates', 'mtDNA'],
-    'Animalia_mtDNA_Vertebrata.txt': ['vertebrata', 'mtDNA'],
-    'Animalia_mtDNA_Ins_Mam_Amph.txt': ['ins_mam_amphi', 'mtDNA'],
-    'Fungi_mtDNA.txt': ['fungi', 'mtDNA'],
-    'Plants_mtDNA.txt': ['plants', 'mtDNA'],
-    'Protists_mtDNA.txt': ['protistsmt', 'mtDNA'],
-    'H.sapiens_P.troglodytes_nDNA+mtDNA.txt': ['index_animalia', 'index_animalia'],
-    'B.oleracea_B.napus_nDNA+cpDNA.txt': ['index_plants', 'index_plants'],
-    'E.coli_E.fergusonii_nDNA+pDNA.txt': ['index_bacteria', 'index_bacteria'],
-    'Bacteria_nDNA.txt': ['bacteria', 'nDNA_bacteria'],
-    'Archaea_nDNA.txt': ['archaea', 'nDNA_archaea'],
-    'Protists_ptDNA.txt': ['protistspt', 'ptDNA'],
-    'Vir1_NCBI.txt': ['vir1', 'vir'],
-    'Vir2_subsetOf_Vir1.txt': ['vir2', 'vir'],
-    'Vir3_subsetOf_Vir2.txt': ['vir3', 'vir'],
-    'Vir4_subsetOf_Vir3.txt': ['vir4', 'vir'],
-    'Viruses_HIV1.txt': ['hiv1', 'hiv1'],
-};
+// The published maps: short name, title, original file, and the folders with
+// their distance matrix (dists/<folder>) and CGR images (fcgrs/<folder>).
+// The app reads maps/json/<slug>.json. The .txt files stay for old links.
 
-export const distanceFolder = (mapid) => (Object.hasOwn(MAPS, mapid) ? MAPS[mapid][0] : null);
+const entry = (slug, file, title, category, distances = null, images = null) =>
+    ({ slug, file, title, category, distances, images });
 
-export function cgrImage(map, mapid, index) {
-    if (!Object.hasOwn(MAPS, mapid)) return null;
-    const folder = MAPS[mapid][1];
+export const CATALOG = [
+    entry('vertebrata', 'Animalia_mtDNA_Vertebrata.txt', 'Vertebrata', 'Kingdoms', 'vertebrata', 'mtDNA'),
+    entry('insects-mammals-amphibians', 'Animalia_mtDNA_Ins_Mam_Amph.txt', 'Insects, mammals and amphibians', 'Kingdoms', 'ins_mam_amphi', 'mtDNA'),
+    entry('mammals', 'Animalia_mtDNA_ClassMammalia.txt', 'Mammalia', 'Kingdoms', 'mammals', 'mtDNA'),
+    entry('amphibians', 'Animalia_mtDNA_ClassAmphibia.txt', 'Amphibia', 'Kingdoms', 'amphibians', 'mtDNA'),
+    entry('insects', 'Animalia_mtDNA_ClassInsecta.txt', 'Insecta', 'Kingdoms', 'insects', 'mtDNA'),
+    entry('primates', 'Animalia_mtDNA_OrderPrimates.txt', 'Primates', 'Kingdoms', 'primates', 'mtDNA'),
+    entry('fungi', 'Fungi_mtDNA.txt', 'Fungi', 'Kingdoms', 'fungi', 'mtDNA'),
+    entry('plants', 'Plants_mtDNA.txt', 'Plants', 'Kingdoms', 'plants', 'mtDNA'),
+    entry('protists-mtdna', 'Protists_mtDNA.txt', 'Protists (mtDNA)', 'Kingdoms', 'protistsmt', 'mtDNA'),
+    entry('protists-ptdna', 'Protists_ptDNA.txt', 'Protists (ptDNA)', 'Kingdoms', 'protistspt', 'ptDNA'),
+    entry('archaea', 'Archaea_nDNA.txt', 'Archaea', 'Kingdoms', 'archaea', 'nDNA_archaea'),
+    entry('bacteria', 'Bacteria_nDNA.txt', 'Bacteria', 'Kingdoms', 'bacteria', 'nDNA_bacteria'),
+    entry('human-chimpanzee', 'H.sapiens_P.troglodytes_nDNA+mtDNA.txt', 'Human and chimpanzee', 'Closely related species', 'index_animalia', 'index_animalia'),
+    entry('brassica', 'B.oleracea_B.napus_nDNA+cpDNA.txt', 'B. oleracea and B. napus', 'Closely related species', 'index_plants', 'index_plants'),
+    entry('escherichia', 'E.coli_E.fergusonii_nDNA+pDNA.txt', 'E. coli and E. fergusonii', 'Closely related species', 'index_bacteria', 'index_bacteria'),
+    entry('hiv-1', 'Viruses_HIV1.txt', 'HIV-1 subtypes', 'Viruses', 'hiv1', 'hiv1'),
+    entry('viruses', 'Vir1_NCBI.txt', 'Viruses', 'Viruses', 'vir1', 'vir'),
+    entry('viruses-subset-2', 'Vir2_subsetOf_Vir1.txt', 'Viruses, subset 2', 'Viruses', 'vir2', 'vir'),
+    entry('viruses-subset-3', 'Vir3_subsetOf_Vir2.txt', 'Viruses, subset 3', 'Viruses', 'vir3', 'vir'),
+    entry('viruses-subset-4', 'Vir4_subsetOf_Vir3.txt', 'Viruses, subset 4', 'Viruses', 'vir4', 'vir'),
+    entry('haplogroups', 'Haplogroups_All.txt', 'Human haplogroups', 'Human mitochondrial haplogroups'),
+    entry('haplogroups-african', 'Haplogroups_African.txt', 'African haplogroups', 'Human mitochondrial haplogroups'),
+];
+
+/** By short name or by original file name; null for other maps. */
+export const findMap = (id) => CATALOG.find((m) => m.slug === id || m.file === id) ?? null;
+
+export const distanceFolder = (id) => findMap(id)?.distances ?? null;
+
+export function cgrImage(map, id, index) {
+    const folder = findMap(id)?.images;
+    if (!folder) return null;
     // Maps of fragments of one genome name their images by index, the others by accession.
     const name = folder.startsWith('index_') ? map.label(index, 'Index') : map.label(index, 'Acc') ?? map.label(index, 'AsmAcc');
     return name ? `fcgrs/${folder}/${encodeURIComponent(name)}.png` : null;

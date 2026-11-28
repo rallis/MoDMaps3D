@@ -32,15 +32,14 @@ for (const name of publishedMaps()) {
 test('search finds a point and shows its details', async ({ page }) => {
     await open(page, `mapid=${PRIMATES}`);
     await selectBySearch(page, 'NC_002765');
-    await expect(page.locator('#searchstatus')).toContainText('selected and highlighted');
     await expect(page.locator('#pointInfoDiv')).toContainText('NC_002765.1');
     await expect(page.locator('#pointInfoDiv')).toContainText('slow loris');
 });
 
 test('search reports short, unmatched and unusual input', async ({ page }) => {
     await open(page, `mapid=${PRIMATES}`);
-    await page.locator('#tosearch').fill('abc');
-    await expect(page.locator('#searchstatus')).toContainText('1 more character');
+    await page.locator('#tosearch').fill('a');
+    await expect(page.locator('#searchstatus')).toContainText('one more character');
     await page.locator('#tosearch').fill('((((');
     await expect(page.locator('#searchstatus')).toContainText('Nothing matches');
 });
@@ -65,7 +64,6 @@ test('distance panel shows the published distance', async ({ page }) => {
     const [low, high] = [Number(first.labels[0]), Number(second.labels[0])].sort((a, b) => a - b);
     const block = read('dists/primates/dSubMat_1_100_1_100.txt').trim().split('\n');
 
-    await page.getByLabel('Show distances').check();
     await selectBySearch(page, first.labels[1]);
     await page.locator('#addFrom').click();
     await selectBySearch(page, second.labels[1]);
@@ -76,8 +74,8 @@ test('distance panel shows the published distance', async ({ page }) => {
 test('redraw with another dimension keeps all points', async ({ page }) => {
     await open(page, `mapid=${PRIMATES}`);
     const before = await page.evaluate(() => window.modmaps.viewer.positions[0].x);
+    await page.getByRole('button', { name: 'View', exact: true }).click();
     await page.locator('#dim1').selectOption('4');
-    await page.getByRole('button', { name: 'Re-Draw!' }).click();
     await expect(page).toHaveURL(/dim1=4/);
     expect((await drawn(page)).points).toBe(148);
     expect(await page.evaluate(() => window.modmaps.viewer.positions[0].x)).not.toBe(before);
@@ -89,6 +87,20 @@ test('a link with view parameters still works', async ({ page }) => {
     await expect(page.locator('#radius')).toHaveValue('0.05');
     await expect(page.locator('#tosearch')).toHaveValue('NC_002765');
     await expect.poll(() => page.evaluate(() => window.modmaps.viewer.getView().cameraZ)).toBeCloseTo(12, 5);
+});
+
+test('short names work and matching text is marked', async ({ page }) => {
+    await open(page, 'map=primates');
+    await page.locator('#tosearch').fill('loris');
+    await expect(page.locator('#searchstatus mark').first()).toHaveText(/loris/i);
+});
+
+test('the theme choice is applied and remembered', async ({ page }) => {
+    await open(page, 'map=primates');
+    await page.getByRole('button', { name: 'dark theme' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
 test('an address outside maps/ is refused', async ({ page }) => {

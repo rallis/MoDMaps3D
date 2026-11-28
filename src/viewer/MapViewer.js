@@ -33,7 +33,8 @@ export class MapViewer {
         this.group = new THREE.Group();
         this.scene.add(this.group);
         const box = new THREE.BoxGeometry(2 * BOX, 2 * BOX, 2 * BOX);
-        this.group.add(new THREE.LineSegments(new THREE.EdgesGeometry(box), new THREE.LineBasicMaterial({ color: 0x000000 })));
+        this.edges = new THREE.LineBasicMaterial({ color: 0x000000 });
+        this.group.add(new THREE.LineSegments(new THREE.EdgesGeometry(box), this.edges));
         box.dispose();
 
         this.raycaster = new THREE.Raycaster();
@@ -53,6 +54,12 @@ export class MapViewer {
         // Keep the whole box visible on a narrow (portrait) screen.
         this.camera.zoom = Math.min(1, (width / height) * 1.1);
         this.camera.updateProjectionMatrix();
+        this.dirty = true;
+    }
+
+    setScene(background, edges) {
+        this.renderer.setClearColor(new THREE.Color().setStyle(background), 1);
+        this.edges.color.setStyle(edges);
         this.dirty = true;
     }
 

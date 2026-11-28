@@ -1,15 +1,24 @@
 <script setup>
-import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
+import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue';
 import { MapViewer } from '../../viewer/MapViewer.js';
-import { distanceFolder, cgrImage } from '../../core/catalog.js';
+import { cgrImage, distanceFolder, findMap } from '../../core/catalog.js';
 import { legendEntries } from '../../core/MoDMap.js';
 import { loadDistance, loadMap, queryParams } from '../../io/mapStore.js';
+import Highlight from '../Highlight.vue';
+import ThemeToggle from '../ThemeToggle.vue';
+import { dark, pointColor } from '../theme.js';
 
+const RESULTS = 50;
 const params = queryParams();
-const mapid = params.mapid ?? '';
+// ?map=<short name> is the current form; ?mapid=<file> is kept for old links.
+const requested = params.map ?? params.mapid ?? '';
+const known = findMap(requested);
+const mapid = known?.slug ?? requested;
 const number = (value, fallback) => (Number.isFinite(parseFloat(value)) ? parseFloat(value) : fallback);
 const dimension = (value, fallback) => ([1, 2, 3, 4, 5].includes(Number(value)) ? Number(value) : fallback);
-const radius = number(params.radius, 0.04);
+const isLocal = /^local\d*$/.test(mapid);
+const folder = distanceFolder(mapid);
+const phone = window.innerWidth <= 700;
 
 const stage = ref(null);
 const searchBox = ref(null);
@@ -18,75 +27,110 @@ const map = shallowRef(null);
 let viewer = null;
 
 const error = ref('');
+const radius = number(params.radius, 0.04);
 const settings = reactive({
     dims: [dimension(params.dim1, 1), dimension(params.dim2, 2), dimension(params.dim3, 3)],
     radius: radius > 0 && radius <= 0.1 ? radius : 0.04,
+    color: /^[0-9a-f]{6}$/i.test(params.highlightcolor) ? `#${params.highlightcolor.toLowerCase()}` : '#ff7a00',
+    hover: false,
 });
-const panels = reactive({ left: window.innerWidth > 700, right: window.innerWidth > 700 });
-const show = reactive({ cgr: false, distances: false, color: !!params.highlightcolor, hover: false });
-const highlightColor = ref(/^[0-9a-f]{6}$/i.test(params.highlightcolor) ? `#${params.highlightcolor.toLowerCase()}` : '#28ee2f');
+const open = reactive({ legend: !phone, settings: false, results: false });
 const query = ref('');
 const hits = shallowRef([]);
+const cursor = ref(0);
 const selected = ref(null);
-const picked = ref(false);
-const distance = reactive({ from: null, to: null, value: '', error: '' });
-const shared = ref('');
+const measure = reactive({ from: null, to: null, value: '', error: '' });
+const toast = ref('');
 
-const folder = distanceFolder(mapid);
-const isLocal = mapid.startsWith('local');
+const title = computed(() => known?.title ?? (isLocal ? 'Your map' : mapid));
+const subtitle = computed(() => {
+    const [, material, count, distance, average] = map.value?.caption.split('#') ?? [];
+    return [material, count, distance, average && average !== 'NA' ? `average length ${average}` : '']
+        .filter(Boolean).join(' · ');
+});
+const legend = computed(() => {
+    if (!map.value) return [];
+    const entries = legendEntries(map.value.legendLabels, map.value.legendColors);
+    const nested = entries.some((e) => e.heading);
+    // In maps with headings, the black entries under them are sub-groups without a colour.
+    return entries.map((e) => ({ ...e, child: nested && !e.heading && e.color === 'black' }));
+});
 
-document.title = `MoDMaps3D - ${mapid}`;
+document.title = `${title.value} · MoDMaps3D`;
 
-function draw() {
-    const [x, y, z] = settings.dims;
+function marked() {
+    if (selected.value !== null) return [selected.value];
+    return query.value.length >= 2 ? hits.value : [];
+}
+
+function paint() {
+    if (!viewer) return;
+    const style = getComputedStyle(document.documentElement);
+    viewer.setScene(style.getPropertyValue('--scene').trim(), style.getPropertyValue('--scene-edge').trim());
     const m = map.value;
+    const [x, y, z] = settings.dims;
+    viewer.highlightColor = settings.color;
     viewer.setPoints(
         m.points.map((p) => [p.coords[x - 1] || 0, p.coords[y - 1] || 0, p.coords[z - 1] || 0]),
-        m.pointColors(),
-        settings.radius);
-    viewer.highlight(selected.value !== null ? [selected.value] : query.value.length >= 4 ? hits.value : []);
+        m.pointColors().map((name) => pointColor(name, dark.value)),
+        Math.max(0.005, Math.min(0.1, number(settings.radius, 0.04))));
+    viewer.highlight(marked());
 }
 
-function redraw() {
-    settings.radius = Math.max(0.005, Math.min(0.1, number(settings.radius, 0.04)));
-    draw();
+watch(dark, () => nextTick(paint));
+watch(() => [...settings.dims, settings.radius], () => {
+    paint();
     const [dim1, dim2, dim3] = settings.dims;
-    const next = new URLSearchParams({ dim1, dim2, dim3, radius: settings.radius });
-    window.history.replaceState(null, '', `load.html?mapid=${mapid}&${next}`);
-}
+    const key = known ? 'map' : 'mapid';
+    const rest = new URLSearchParams({ dim1, dim2, dim3, radius: settings.radius });
+    window.history.replaceState(null, '', `load.html?${key}=${mapid}&${rest}`);
+});
+watch(() => settings.color, (color) => viewer?.setHighlightColor(color));
+watch(() => settings.hover, (value) => {
+    if (viewer) viewer.hoverSelect = value;
+});
 
 function select(index) {
     selected.value = index;
-    picked.value = false;
-    query.value = '';
-    hits.value = [];
+    open.results = false;
     viewer.highlight([index]);
+}
+
+function clearSelection() {
+    selected.value = null;
+    viewer.highlight(marked());
 }
 
 function onSearch() {
-    picked.value = false;
     selected.value = null;
-    hits.value = query.value.length >= 4 ? map.value.search(query.value) : [];
+    cursor.value = 0;
+    hits.value = query.value.length >= 2 ? map.value.search(query.value) : [];
+    open.results = query.value.length > 0;
     viewer.highlight(hits.value);
 }
 
-function choose(index) {
-    selected.value = index;
-    query.value = map.value.label(index, 'Acc') ?? query.value;
-    hits.value = [];
-    picked.value = true;
-    viewer.highlight([index]);
+function onSearchKey(e) {
+    const last = Math.min(hits.value.length, RESULTS) - 1;
+    if (e.key === 'ArrowDown') cursor.value = Math.min(last, cursor.value + 1);
+    else if (e.key === 'ArrowUp') cursor.value = Math.max(0, cursor.value - 1);
+    else if (e.key === 'Enter' && hits.value.length) select(hits.value[cursor.value]);
+    else if (e.key === 'Escape') open.results = false;
+    else return;
+    e.preventDefault();
 }
 
-const searchStatus = computed(() => {
-    if (picked.value) return 'Take a closer look, point is selected and highlighted!';
-    const length = query.value.length;
-    if (!length) return '';
-    if (length < 4) return `Enter ${4 - length} more character${length === 3 ? '' : 's'}..`;
-    if (!hits.value.length) return 'Nothing matches your search.';
-    if (hits.value.length > 10) return `Found ${hits.value.length} matches, shown highlighted. Narrow it down to 10 or fewer to pick one.`;
-    return '';
-});
+const results = computed(() => hits.value.slice(0, RESULTS).map((index) => {
+    const m = map.value;
+    const row = { index, acc: m.label(index, 'Acc') ?? '', name: m.label(index, 'Name') ?? '', extra: '' };
+    const needle = query.value.toLowerCase();
+    if (!row.acc.toLowerCase().includes(needle) && !row.name.toLowerCase().includes(needle)) {
+        // Show the part of the taxonomy that matched.
+        const text = String(m.label(index, 'Taxa') ?? m.label(index, 'BioInfo') ?? '');
+        const at = Math.max(0, text.toLowerCase().indexOf(needle) - 30);
+        row.extra = `${at ? '…' : ''}${text.slice(at, at + 80)}`;
+    }
+    return row;
+}));
 
 function plotDataset() {
     const id = Date.now();
@@ -94,68 +138,63 @@ function plotDataset() {
     window.location.href = `index.html?dataset=local${id}`;
 }
 
-const info = computed(() => {
+const details = computed(() => {
     const m = map.value;
     const i = selected.value;
-    if (!m) return [];
-    return m.labelNames.map((name, column) => {
-        if (i === null) return { name, value: 'Select a point', link: null };
-        const value = m.points[i].labels[column];
-        const row = { name, value, link: null, linkText: 'NCBI' };
-        if (name === 'Acc' || name === 'AsmAcc') {
-            const kind = name === 'Acc' && /^GC[AF]/.test(value) ? 'assembly' : 'nuccore';
-            row.link = `https://www.ncbi.nlm.nih.gov/${kind}/${encodeURIComponent(value)}`;
-        } else if (name === 'Name') {
-            const words = value.replace(/mitochondrion|complete genome|complete sequence/g, ' ').trim();
-            row.link = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(words)}`;
-            row.linkText = 'Images';
-        } else if (name === 'Index') {
-            row.value = `${value} (${i})`;
-        }
-        return row;
-    });
+    if (!m || i === null) return null;
+    const acc = m.label(i, 'Acc') ?? m.label(i, 'AsmAcc') ?? '';
+    const name = m.label(i, 'Name') ?? acc;
+    const words = name.replace(/mitochondrion|complete genome|complete sequence/g, ' ').trim();
+    return {
+        name,
+        acc,
+        ncbi: acc ? `https://www.ncbi.nlm.nih.gov/${/^GC[AF]/.test(acc) ? 'assembly' : 'nuccore'}/${encodeURIComponent(acc)}` : null,
+        images: `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(words)}`,
+        color: pointColor(m.pointColors()[i], dark.value),
+        rows: m.labelNames
+            .map((label, column) => ({ label, value: String(m.points[i].labels[column]) }))
+            .filter((row) => !['Acc', 'Name', 'Index'].includes(row.label) && row.value && row.value !== 'undefined')
+            .map((row) => (row.label === 'Taxa'
+                ? { label: 'Taxonomy', value: row.value.replace(/[{}]/g, '').split(/\s{2,}|;\s*/).filter(Boolean).join(' › ') }
+                : row)),
+        image: cgrImage(m, mapid, i),
+    };
 });
-
-const cgr = computed(() => (map.value && selected.value !== null ? cgrImage(map.value, mapid, selected.value) : null));
 
 async function setEnd(end) {
     if (selected.value === null) return;
-    distance[end] = { name: map.value.label(selected.value, 'Acc'), row: parseInt(map.value.label(selected.value, 'Index'), 10) };
-    distance.value = '';
-    distance.error = '';
-    const { from, to } = distance;
+    measure[end] = { name: map.value.label(selected.value, 'Acc'), row: parseInt(map.value.label(selected.value, 'Index'), 10) };
+    measure.value = '';
+    measure.error = '';
+    const { from, to } = measure;
     if (!from || !to) return;
     try {
         const value = await loadDistance(folder, from.row, to.row, map.value.size);
-        if (distance.from === from && distance.to === to) distance.value = value ?? '';
+        if (measure.from === from && measure.to === to) measure.value = value ?? '';
     } catch (e) {
-        distance.error = e.message;
+        measure.error = e.message;
     }
 }
+
+const clearMeasure = () => Object.assign(measure, { from: null, to: null, value: '', error: '' });
 
 async function share() {
     const [dim1, dim2, dim3] = settings.dims;
-    const view = viewer.getView();
     const extra = new URLSearchParams({
-        dim1, dim2, dim3, radius: settings.radius, ...view, autonavigate: true,
-        highlightcolor: highlightColor.value.slice(1),
+        dim1, dim2, dim3, radius: settings.radius, ...viewer.getView(), autonavigate: true,
+        highlightcolor: settings.color.slice(1),
     });
-    if (query.value.length >= 4) extra.set('search', query.value);
-    const link = `${window.location.origin}${window.location.pathname}?mapid=${mapid}&${extra.toString().replace(/\+/g, '%20')}`;
+    if (query.value.length >= 2) extra.set('search', query.value);
+    const key = known ? 'map' : 'mapid';
+    const link = `${window.location.origin}${window.location.pathname}?${key}=${mapid}&${extra.toString().replace(/\+/g, '%20')}`;
     try {
         await navigator.clipboard.writeText(link);
-        shared.value = 'Link copied';
+        toast.value = 'Link to this view copied';
+        setTimeout(() => (toast.value = ''), 2500);
     } catch {
         window.prompt('Copy this link', link);
-        shared.value = '';
     }
 }
-
-const caption = computed(() => {
-    const parts = map.value?.caption.split('#') ?? [];
-    return parts.length < 5 ? parts : [...parts.slice(0, 4), `Avg. sequence length: ${parts[4]}`];
-});
-const legend = computed(() => (map.value ? legendEntries(map.value.legendLabels, map.value.legendColors) : []));
 
 const KEYS = { a: [0.2, 0], d: [-0.2, 0], w: [0, -0.2], s: [0, 0.2] };
 const ARROWS = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] };
@@ -163,21 +202,23 @@ const ARROWS = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, -0.1],
 function onKey(e) {
     if (!viewer) return;
     const key = e.key.toLowerCase();
+    const typing = e.target.closest?.('input, select, textarea');
     if (e.ctrlKey && e.altKey && (e.code === 'KeyM' || e.code === 'KeyN')) {
         e.preventDefault();
-        const side = e.code === 'KeyM' ? 'right' : 'left';
-        panels[side] = !panels[side];
+        const panel = e.code === 'KeyM' ? 'settings' : 'legend';
+        open[panel] = !open[panel];
     } else if (e.ctrlKey && e.altKey && e.code === 'KeyR') {
         e.preventDefault();
         viewer.resetCamera();
-    } else if (e.ctrlKey && key === 'f') {
+    } else if (((e.ctrlKey || e.metaKey) && (key === 'f' || key === 'k')) || (key === '/' && !typing)) {
         e.preventDefault();
-        panels.right = true;
-        nextTick(() => searchBox.value?.focus());
+        searchBox.value?.focus();
     } else if (e.ctrlKey && ARROWS[e.key]) {
         e.preventDefault();
         viewer.rotate(...ARROWS[e.key]);
-    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.('input, select, textarea')) {
+    } else if (key === 'escape' && !typing) {
+        clearSelection();
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && !typing) {
         if (KEYS[key]) viewer.pan(...KEYS[key]);
         else if (key === 'q') viewer.zoom(0.2);
         else if (key === 'e') viewer.zoom(-0.2);
@@ -192,10 +233,9 @@ onMounted(async () => {
     try {
         map.value = markRaw(await loadMap(mapid));
         viewer = new MapViewer(stage.value, { onSelect: select });
-        viewer.highlightColor = highlightColor.value;
-        draw();
+        paint();
     } catch (e) {
-        error.value = `Cannot load the map "${mapid}": ${e.message}`;
+        error.value = `Cannot load the map "${requested}": ${e.message}`;
         return;
     }
     if (params.search) {
@@ -227,92 +267,119 @@ onBeforeUnmount(() => {
   <div class="viewer">
     <div ref="stage" class="stage"></div>
 
-    <p v-if="error" class="viewer-error">{{ error }} <a href="index.html">Main page</a></p>
-    <p v-else-if="!map" class="viewer-loading">Loading map…</p>
+    <p v-if="error" class="viewer-message viewer-error">{{ error }} <a href="index.html">All maps</a></p>
+    <p v-else-if="!map" class="viewer-message">Loading map…</p>
 
     <template v-if="map && !error">
-      <button v-if="!panels.left" class="open left" @click="panels.left = true">Settings</button>
-      <button v-if="!panels.right" class="open right" @click="panels.right = true">Search</button>
-
-      <aside v-show="panels.left" class="panel left">
-        <header><a href="index.html">MoDMaps3D</a><button @click="panels.left = false">Hide</button></header>
-
-        <h2>Legend</h2>
-        <ul class="caption"><li v-for="(part, i) in caption" :key="i">{{ part }}</li></ul>
-        <ul class="legend">
-          <li v-for="(item, i) in legend" :key="i" :class="{ heading: item.heading }"><span class="swatch" :style="{ background: item.color }"></span>{{ item.text }}</li>
-        </ul>
-
-        <h2>Settings</h2>
-        <label v-for="(_, axis) in settings.dims" :key="axis" class="row">
-          Dim{{ axis + 1 }}
-          <select :id="`dim${axis + 1}`" v-model.number="settings.dims[axis]">
-            <option v-for="d in 5" :key="d" :value="d">{{ d }}</option>
-          </select>
-        </label>
-        <label class="row">Radius <input id="radius" v-model="settings.radius" type="number" min="0.005" max="0.1" step="0.005"></label>
-        <button class="primary" @click="redraw">Re-Draw!</button>
-
-        <label class="check"><input v-model="show.cgr" type="checkbox"> Show CGR image</label>
-        <label class="check"><input v-model="show.distances" type="checkbox"> Show distances</label>
-        <label class="check"><input v-model="show.color" type="checkbox"> Show highlight color</label>
-        <label class="check"><input v-model="show.hover" type="checkbox" @change="viewer && (viewer.hoverSelect = show.hover)"> Select on mouseover</label>
-        <button v-if="!isLocal" @click="share">Share what you see</button>
-        <span class="muted">{{ shared }}</span>
-
-        <details>
-          <summary>How to navigate</summary>
-          <p>Drag to rotate, scroll or pinch to zoom, click a point to select it.<br>
-            A / D left and right, W / S up and down, E / Q zoom.<br>
-            Ctrl + arrows rotate, Ctrl + F search, Ctrl + Alt + R reset camera,<br>
-            Ctrl + Alt + M and N toggle the panels.</p>
-        </details>
-      </aside>
-
-      <aside v-show="panels.right" class="panel right">
-        <header><strong>Search</strong><button @click="panels.right = false">Hide</button></header>
-        <input id="tosearch" ref="searchBox" v-model="query" type="search" placeholder="Accession, name, taxonomy" autocomplete="off" @input="onSearch">
-        <div id="searchstatus">
-          <p v-if="searchStatus">{{ searchStatus }}</p>
-          <button v-if="hits.length > 10" @click="plotDataset">Plot this dataset!</button>
-          <ul v-else class="hits">
-            <li v-for="i in hits" :key="i">
-              <button class="hit" @click="choose(i)">[{{ map.label(i, 'Acc') }}] {{ map.label(i, 'Name') }}</button>
-            </li>
-          </ul>
+      <header class="topbar">
+        <div class="float title">
+          <a href="index.html" class="back" aria-label="All maps" title="All maps">‹</a>
+          <div>
+            <h1>{{ title }}</h1>
+            <p>{{ subtitle }}</p>
+          </div>
         </div>
 
-        <section v-show="show.distances" id="distPointsDiv">
-          <h2>Distance between points</h2>
-          <template v-if="folder">
-            <div class="row">From <input id="fromHere" :value="distance.from?.name" disabled><button id="addFrom" @click="setEnd('from')">Add</button></div>
-            <div class="row">To <input id="toHere" :value="distance.to?.name" disabled><button id="addTo" @click="setEnd('to')">Add</button></div>
-            <div class="row">Distance <input id="outputDist" :value="distance.value" disabled></div>
-            <p v-if="distance.error" class="problem">{{ distance.error }}</p>
-          </template>
-          <p v-else>No distance matrix for this map. Use "Compute a distance" on the main page.</p>
-        </section>
-
-        <label v-show="show.color" class="row">Highlight color
-          <input v-model="highlightColor" type="color" @input="viewer.setHighlightColor(highlightColor)">
-        </label>
-
-        <section v-show="show.cgr">
-          <h2>CGR image</h2>
-          <a v-if="cgr" :href="cgr" target="_blank" rel="noopener"><img :src="cgr" alt="CGR image not available" width="200" height="200"></a>
-          <p v-else>{{ selected === null ? 'Select a point' : 'Not available' }}</p>
-        </section>
-
-        <section id="pointInfoDiv">
-          <h2>Point info</h2>
-          <dl>
-            <template v-for="row in info" :key="row.name">
-              <dt>{{ row.name }}</dt>
-              <dd>{{ row.value }} <a v-if="row.link" :href="row.link" target="_blank" rel="noopener">{{ row.linkText }}</a></dd>
+        <div class="search">
+          <input id="tosearch" ref="searchBox" v-model="query" class="float" type="search" autocomplete="off"
+            placeholder="Search accession, name, taxonomy   ( / )" aria-label="Search"
+            @input="onSearch" @keydown="onSearchKey" @focus="open.results = query.length > 0">
+          <div v-show="open.results && query" id="searchstatus" class="float results">
+            <p v-if="query.length < 2" class="muted">Type one more character…</p>
+            <p v-else-if="!hits.length" class="muted">Nothing matches your search.</p>
+            <template v-else>
+              <p class="muted summary">
+                {{ hits.length.toLocaleString() }} match{{ hits.length === 1 ? '' : 'es' }}, highlighted on the map
+                <button v-if="hits.length >= 5 && map.label(0, 'Acc')" class="link" @click="plotDataset">Build a map from these</button>
+              </p>
+              <ul>
+                <li v-for="(row, i) in results" :key="row.index">
+                  <button class="hit" :class="{ cursor: i === cursor }" @click="select(row.index)">
+                    <strong><Highlight :text="row.name" :query="query" /></strong>
+                    <span class="muted"><Highlight :text="row.acc" :query="query" /></span>
+                    <span v-if="row.extra" class="muted extra"><Highlight :text="row.extra" :query="query" /></span>
+                  </button>
+                </li>
+              </ul>
+              <p v-if="hits.length > results.length" class="muted summary">Showing the first {{ results.length }}.</p>
             </template>
-          </dl>
-        </section>
+          </div>
+        </div>
+
+        <div class="actions">
+          <ThemeToggle class="float" />
+          <button v-if="!isLocal" class="float" title="Copy a link to this view" @click="share">Share</button>
+          <button class="float" :class="{ active: open.settings }" :aria-expanded="open.settings" @click="open.settings = !open.settings">View</button>
+        </div>
+      </header>
+
+      <section v-show="open.settings" class="float settings" aria-label="View settings">
+        <label v-for="(_, axis) in settings.dims" :key="axis" class="row between">
+          {{ ['X', 'Y', 'Z'][axis] }} axis
+          <select :id="`dim${axis + 1}`" v-model.number="settings.dims[axis]">
+            <option v-for="d in 5" :key="d" :value="d">Dimension {{ d }}</option>
+          </select>
+        </label>
+        <label class="row between">Point size
+          <input id="radius" v-model.number="settings.radius" type="range" min="0.005" max="0.1" step="0.005">
+        </label>
+        <label class="row between">Highlight colour <input v-model="settings.color" type="color"></label>
+        <label class="check"><input v-model="settings.hover" type="checkbox"> Select on mouseover</label>
+        <div class="row between narrow-only">Theme <ThemeToggle /></div>
+        <button @click="viewer.resetCamera()">Reset camera</button>
+        <p class="muted help">Drag to rotate, scroll or pinch to zoom.<br>A D W S move, Q E zoom, Ctrl + arrows rotate.</p>
+      </section>
+
+      <section class="float legend-card">
+        <button class="legend-toggle" :aria-expanded="open.legend" @click="open.legend = !open.legend">
+          Legend <span>{{ open.legend ? '▾' : '▸' }}</span>
+        </button>
+        <ul v-show="open.legend" class="legend">
+          <li v-for="(item, i) in legend" :key="i" :class="{ heading: item.heading, child: item.child }">
+            <span v-if="!item.child" class="swatch" :style="{ background: pointColor(item.color, dark) }"></span>{{ item.text }}
+          </li>
+        </ul>
+      </section>
+
+      <aside v-if="details" id="pointInfoDiv" class="float details">
+        <header>
+          <span class="swatch" :style="{ background: details.color }"></span>
+          <h2>{{ details.name }}</h2>
+          <button class="close" aria-label="Close" @click="clearSelection">×</button>
+        </header>
+        <p class="links">
+          <span class="muted">{{ details.acc }}</span>
+          <a v-if="details.ncbi" :href="details.ncbi" target="_blank" rel="noopener">NCBI ↗</a>
+          <a :href="details.images" target="_blank" rel="noopener">Images ↗</a>
+        </p>
+        <dl>
+          <template v-for="row in details.rows" :key="row.label">
+            <dt>{{ row.label }}</dt>
+            <dd>{{ row.value }}</dd>
+          </template>
+        </dl>
+        <template v-if="folder">
+          <div class="row">
+            <button id="addFrom" @click="setEnd('from')">Measure from here</button>
+            <button id="addTo" @click="setEnd('to')">Measure to here</button>
+          </div>
+        </template>
+        <figure v-if="details.image">
+          <figcaption>Chaos game representation</figcaption>
+          <a :href="details.image" target="_blank" rel="noopener"><img :key="details.image" :src="details.image" alt="CGR image not available"></a>
+        </figure>
       </aside>
+
+      <section v-if="measure.from || measure.to" id="distPointsDiv" class="float measure">
+        <span>{{ measure.from?.name ?? 'pick a start' }}</span>
+        <span class="muted">→</span>
+        <span>{{ measure.to?.name ?? 'pick an end' }}</span>
+        <input id="outputDist" :value="measure.value" readonly size="10" aria-label="Distance" placeholder="distance">
+        <span v-if="measure.error" class="problem">{{ measure.error }}</span>
+        <button class="close" aria-label="Clear measurement" @click="clearMeasure">×</button>
+      </section>
+
+      <p v-if="toast" class="float toast" role="status">{{ toast }}</p>
     </template>
   </div>
 </template>
