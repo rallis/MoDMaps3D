@@ -30,6 +30,8 @@ export const CATALOG = [
     // with pipeline/matrix_for_published.py, and are used when present.
     entry('haplogroups', 'Haplogroups_All.txt', 'Human haplogroups', 'Human mitochondrial haplogroups', 'local/haplogroups'),
     entry('haplogroups-african', 'Haplogroups_African.txt', 'African haplogroups', 'Human mitochondrial haplogroups', 'local/haplogroups-african'),
+    // Made with pipeline/ from NCBI on 2026-11-28; JSON only, no .txt and no matrix.
+    entry('haplogroups-2026', null, 'All haplogroups, refreshed 2026', 'Human mitochondrial haplogroups'),
 ];
 
 /** By short name or by original file name; null for other maps. */
