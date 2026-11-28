@@ -4,10 +4,25 @@ import { loadJson, queryParams } from '../../io/mapStore.js';
 
 const maps = ref([]);
 const extra = ref([]);
+// Maps made by users of the site: published ones in maps/custom/, and those
+// saved on this computer in maps/saved/ (development server only).
+const experimental = ref([]);
+
+async function listed(folder, local) {
+    try {
+        return (await loadJson(`maps/${folder}/index.json`)).map((m) => ({ ...m, folder, local }));
+    } catch {
+        return []; // none yet
+    }
+}
 const filter = ref('');
 const error = ref('');
 
 onMounted(async () => {
+    experimental.value = [
+        ...await listed('custom', false),
+        ...(import.meta.env.DEV ? await listed('saved', true) : []),
+    ];
     try {
         maps.value = await loadJson('maps/json/index.json');
         // ?dev=true also lists the experimental maps.
@@ -21,6 +36,11 @@ const categories = computed(() => {
     const needle = filter.value.trim().toLowerCase();
     const shown = maps.value.filter((m) => `${m.title} ${m.subject} ${m.material} ${m.category}`.toLowerCase().includes(needle));
     return [...new Set(shown.map((m) => m.category))].map((name) => ({ name, maps: shown.filter((m) => m.category === name) }));
+});
+
+const experiments = computed(() => {
+    const needle = filter.value.trim().toLowerCase();
+    return experimental.value.filter((m) => `${m.title} ${m.material} experimental`.toLowerCase().includes(needle));
 });
 
 const pretty = (file) => file.replace(/^tmp\//, '').replace(/\.txt$/, '').replace(/_/g, ' ');
@@ -39,7 +59,18 @@ const pretty = (file) => file.replace(/^tmp\//, '').replace(/\.txt$/, '').replac
       </a>
     </div>
   </section>
-  <p v-if="maps.length && !categories.length" class="muted">No map matches.</p>
+  <section v-if="experiments.length" id="experimental">
+    <h3 class="category">Experimental maps</h3>
+    <div class="cards">
+      <a v-for="map in experiments" :key="`${map.folder}/${map.slug}`" class="card map-card" :href="`load.html?mapid=${map.folder}/${map.slug}.json`">
+        <strong>{{ map.title }}</strong>
+        <span class="muted">{{ map.material }}</span>
+        <span class="count">{{ map.points.toLocaleString() }} points</span>
+        <span v-if="map.local" class="muted">On this computer only</span>
+      </a>
+    </div>
+  </section>
+  <p v-if="maps.length && !categories.length && !experiments.length" class="muted">No map matches.</p>
   <section v-for="group in extra" :key="group.category">
     <h3 class="category">{{ group.category }} (experimental)</h3>
     <ul class="files">
