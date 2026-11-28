@@ -45,6 +45,44 @@ export function serializeMapText(map) {
     return lines.join('\n');
 }
 
+const FORMAT = 'modmap';
+
+/** The JSON format, one point per line so that changes stay readable. */
+export function serializeMapJson(map) {
+    const [title = '', description = '', sequences = '', distance = '', averageLength = ''] = map.caption.split('#');
+    const head = {
+        format: FORMAT,
+        version: 1,
+        title,
+        description,
+        sequences,
+        distance,
+        averageLength,
+        groups: map.groupSizes.map((size, i) => ({ size, color: map.colors[i] })),
+        legend: map.legendLabels.map((label, i) => ({ label, color: map.legendColors[i] })),
+        labels: map.labelNames,
+    };
+    const points = map.points.map((p) => JSON.stringify([p.coords, p.labels])).join(',\n');
+    return `${JSON.stringify(head).slice(0, -1)},"caption":${JSON.stringify(map.caption)},"points":[\n${points}\n]}\n`;
+}
+
+export function parseMapJson(text) {
+    const data = JSON.parse(text);
+    if (data.format !== FORMAT || data.version !== 1) throw new Error('not a map file');
+    return new MoDMap({
+        groupSizes: data.groups.map((g) => g.size),
+        colors: data.groups.map((g) => g.color),
+        labelNames: data.labels,
+        legendColors: data.legend.map((entry) => entry.color),
+        legendLabels: data.legend.map((entry) => entry.label),
+        caption: data.caption,
+        points: data.points.map(([coords, labels]) => ({ coords, labels })),
+    });
+}
+
+/** Either format. */
+export const parseMap = (text) => (text.trimStart().startsWith('{') ? parseMapJson(text) : parseMapText(text));
+
 // Characters that have a meaning in the text format.
 const safe = (value) => String(value ?? '').replace(/[,#\r\n]+/g, ' ').trim();
 const line = (value) => String(value ?? '').replace(/[\r\n]+/g, ' ').trim();

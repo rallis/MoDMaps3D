@@ -39,17 +39,31 @@ export class MoDMap {
         return out;
     }
 
-    /** Indices of points whose accession, name or taxonomy contains the text. */
+    /**
+     * Indices of points whose accession, name or taxonomy contains the text,
+     * best first: a word in the name or accession starting with it, then any
+     * other match there, then the taxonomy only.
+     */
     search(query) {
         const needle = query.toLowerCase();
         const columns = ['Acc', 'Name', 'Taxa', 'BioInfo']
             .map((name) => this.labelNames.indexOf(name))
             .filter((column) => column >= 0);
-        const hits = [];
+        const main = ['Acc', 'Name'].map((name) => this.labelNames.indexOf(name)).filter((column) => column >= 0);
+        const startsWord = (text) => {
+            for (let at = text.indexOf(needle); at >= 0; at = text.indexOf(needle, at + 1)) {
+                if (at === 0 || !/[a-z0-9]/.test(text[at - 1])) return true;
+            }
+            return false;
+        };
+        const ranked = [[], [], []];
         this.points.forEach((point, i) => {
-            if (columns.some((c) => String(point.labels[c]).toLowerCase().includes(needle))) hits.push(i);
+            const text = (c) => String(point.labels[c]).toLowerCase();
+            if (main.some((c) => startsWord(text(c)))) ranked[0].push(i);
+            else if (main.some((c) => text(c).includes(needle))) ranked[1].push(i);
+            else if (columns.some((c) => text(c).includes(needle))) ranked[2].push(i);
         });
-        return hits;
+        return ranked.flat();
     }
 
     /** A list of problems; empty when the map is consistent. */

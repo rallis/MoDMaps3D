@@ -1,6 +1,7 @@
 // extra/input.html: view the JSON written by the offline MDS scripts.
 import { mapFromDataset } from '../core/mapFile.js';
 import { saveMap } from '../io/mapStore.js';
+import './theme.js';
 import './style.css';
 
 document.getElementById('buildmap').addEventListener('click', () => {

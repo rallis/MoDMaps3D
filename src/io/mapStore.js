@@ -1,6 +1,6 @@
 // Published maps (fetched) and maps built in this browser (localStorage).
-import { parseMapText, serializeMapText } from '../core/mapFile.js';
-import { distanceLocation } from '../core/catalog.js';
+import { parseMap, serializeMapJson } from '../core/mapFile.js';
+import { distanceLocation, findMap } from '../core/catalog.js';
 
 async function fetchOk(url) {
     const response = await fetch(url);
@@ -18,11 +18,15 @@ export async function loadMap(id, base = '') {
     if (/^local\d*$/.test(id)) {
         const text = localStorage.getItem(id);
         if (!text) throw new Error('this map is not stored in this browser');
-        return parseMapText(text);
+        return parseMap(text);
     }
+    // Published maps are read as JSON, whether asked for by short name or old file name.
+    const known = findMap(id);
     // '+' stays as it is: some file names contain it, and static servers do not decode %2B.
-    const path = id.split('/').map((part) => encodeURIComponent(part).replace(/%2B/g, '+')).join('/');
-    return parseMapText(await (await fetchOk(`${base}maps/${path}`)).text());
+    const path = known
+        ? `json/${known.slug}.json`
+        : id.split('/').map((part) => encodeURIComponent(part).replace(/%2B/g, '+')).join('/');
+    return parseMap(await (await fetchOk(`${base}maps/${path}`)).text());
 }
 
 export const loadJson = async (url) => (await fetchOk(url)).json();
@@ -37,7 +41,7 @@ export async function loadDistance(folder, a, b, size) {
 export function saveMap(map) {
     const id = `local${Date.now()}`;
     try {
-        localStorage.setItem(id, serializeMapText(map));
+        localStorage.setItem(id, serializeMapJson(map));
     } catch {
         throw new Error('The map does not fit in browser storage. Clear this site\'s data and try again.');
     }

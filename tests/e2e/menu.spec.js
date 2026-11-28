@@ -1,7 +1,10 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect, fakeSequence } = require('./fixtures');
-const { read, parseMap } = require('../helpers');
+const { read } = require('../helpers');
+
+// Built maps are stored as JSON; use the app's own reader.
+const parseMap = async (text) => (await import('../../src/core/mapFile.js')).parseMap(text);
 
 // Coordinates the pre-rewrite code computed for the same faked input.
 const BASELINE = path.join(__dirname, '..', 'baseline', 'build-sample1.json');
@@ -16,12 +19,13 @@ const storedMap = (page) => page.evaluate(() => {
     return { key, text: localStorage.getItem(key) };
 });
 
-test('explore tab previews a map and links to the viewer', async ({ page }) => {
-    await openTab(page, 'Explore a Map');
-    await page.getByText('Kingdoms').click();
-    await page.getByRole('button', { name: 'Animalia_mtDNA_OrderPrimates.txt' }).click();
-    await expect(page.locator('#filecontent')).toContainText('148 sequences');
-    await expect(page.getByRole('link', { name: 'Show Map' })).toHaveAttribute('href', 'load.html?mapid=Animalia_mtDNA_OrderPrimates.txt');
+test('the map gallery opens a map', async ({ page }) => {
+    await page.goto('/index.html');
+    await page.getByLabel('Filter maps').fill('primates');
+    await page.getByRole('link', { name: /Primates/ }).click();
+    await expect(page).toHaveURL(/load\.html\?map=primates/);
+    await page.waitForFunction(() => window.modmaps);
+    expect(await page.evaluate(() => window.modmaps.map.size)).toBe(148);
 });
 
 test('compute a distance', async ({ page }) => {
@@ -36,7 +40,7 @@ test('compute a distance', async ({ page }) => {
     const shared = [...a].filter((k) => b.has(k)).length;
     const expected = 1 - shared / (a.size + b.size - shared);
 
-    await openTab(page, 'Compute a distance');
+    await openTab(page, 'Distance');
     await page.locator('#aid1').click();
     await expect(page.locator('#aidinfo')).toContainText(`AID (k=9): ${expected.toFixed(5)}`);
 });
@@ -45,7 +49,7 @@ test('build a map, store it and view it', async ({ page }) => {
     const sample = JSON.parse(read('maps/samplemaps/sample1.json'));
     const count = sample.groups.reduce((sum, g) => sum + g.accession_numbers.length, 0);
 
-    await openTab(page, 'Build or Extend a Map');
+    await openTab(page, 'Build or extend');
     await page.locator('#mode-build').check();
     await page.locator('#dataset1').click();
     await page.locator('#getTaxa').selectOption('Yes (slow)');
@@ -53,8 +57,8 @@ test('build a map, store it and view it', async ({ page }) => {
     await expect(page.locator('#stepstatus')).toContainText('Show MoDMap');
 
     const { key, text } = await storedMap(page);
-    const map = parseMap(text);
-    expect(map.groupSizes.map(Number)).toEqual(sample.groups.map((g) => g.accession_numbers.length));
+    const map = await parseMap(text);
+    expect(map.groupSizes).toEqual(sample.groups.map((g) => g.accession_numbers.length));
     expect(map.points[0].labels[4]).toBe('Eukaryota; Fake');
 
     const baseline = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
@@ -73,7 +77,7 @@ test('build a map, store it and view it', async ({ page }) => {
 });
 
 test('extend a reference map with an uploaded FASTA file', async ({ page }) => {
-    await openTab(page, 'Build or Extend a Map');
+    await openTab(page, 'Build or extend');
     await page.locator('#mode-extend').check();
     await page.locator('#extendmapid').selectOption('Animalia_mtDNA_OrderPrimates');
     await page.getByLabel('FASTA files').check();
@@ -87,13 +91,13 @@ test('extend a reference map with an uploaded FASTA file', async ({ page }) => {
     await page.locator('#kmerslen').selectOption('6'); // quicker than 9
     await page.getByRole('button', { name: 'Compute MoDMap' }).click();
     await expect(page.locator('#stepstatus')).toContainText('Show MoDMap');
-    const map = parseMap((await storedMap(page)).text);
-    expect(map.groupSizes).toEqual(['33', '115', '1']);
+    const map = await parseMap((await storedMap(page)).text);
+    expect(map.groupSizes).toEqual([33, 115, 1]);
     expect(map.points.at(-1).labels.slice(1, 4)).toEqual(['fastaFile1', 'my own sequence', '2000']);
 });
 
 test('too few sequences gives a message', async ({ page }) => {
-    await openTab(page, 'Build or Extend a Map');
+    await openTab(page, 'Build or extend');
     await page.locator('#mode-build').check();
     await page.locator('#numofsets').selectOption('2');
     // The first group is empty on purpose.
