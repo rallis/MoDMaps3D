@@ -68,6 +68,7 @@ test('hovering shows a point, and a click keeps it', async ({ page }) => {
     const first = await at(0);
     await page.mouse.move(first.x, first.y);
     await expect(page.locator('#pointInfoDiv')).toBeVisible();
+    await expect(page.locator('#escHint')).toContainText('Esc');
     await page.mouse.click(first.x, first.y);
     const kept = await page.locator('#pointInfoDiv h2').innerText();
     const other = await at(147);
