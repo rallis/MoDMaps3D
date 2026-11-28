@@ -130,7 +130,7 @@ test('without a photo the frame says so, and photos can be switched off', async 
     await selectBySearch(page, 'NC_002765');
     await expect(page.locator('#speciesPhoto')).toHaveAttribute('data-status', 'none');
     await expect(page.locator('#speciesPhoto')).toContainText('No photo available');
-    await page.getByRole('button', { name: 'View', exact: true }).click();
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByLabel('Species photos').uncheck();
     await expect(page.locator('#speciesPhoto')).toHaveCount(0);
     await page.reload();
@@ -169,7 +169,7 @@ test('distance panel shows the published distance', async ({ page }) => {
 test('redraw with another dimension keeps all points', async ({ page }) => {
     await open(page, `mapid=${PRIMATES}`);
     const before = await page.evaluate(() => window.modmaps.viewer.positions[0].x);
-    await page.getByRole('button', { name: 'View', exact: true }).click();
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.locator('#dim1').selectOption('4');
     await expect(page).toHaveURL(/dim1=4/);
     expect((await drawn(page)).points).toBe(148);
@@ -197,7 +197,7 @@ test('bubbles are off until asked for, then follow the taxonomy', async ({ page 
     await expect(page.locator('#bubbleCard')).toHaveCount(0);
     const shells = () => page.evaluate(() => window.modmaps.viewer.bubbleCount ?? 0);
     expect(await shells()).toBe(0);
-    await page.getByRole('button', { name: 'View', exact: true }).click();
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByLabel('Bubbles around sub-groups').check();
     await expect(page.locator('#bubbleCard')).toContainText('Haplorrhini');
     expect(await shells()).toBe(2);

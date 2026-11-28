@@ -398,7 +398,7 @@ const details = computed(() => {
     };
 });
 
-// Species photos are on unless switched off under View; the choice is kept.
+// Species photos are on unless switched off under Settings; the choice is kept.
 const PHOTOS_KEY = 'species-photos';
 const showPhotos = ref(true);
 try {
@@ -614,7 +614,7 @@ onBeforeUnmount(() => {
           <ThemeToggle class="float" />
           <button v-if="!isLocal" class="float" title="Copy a link to this view" @click="share">Share</button>
           <button class="float" :class="{ active: selecting }" :aria-pressed="selecting" title="Draw on the map to select points" @click="toggleSelecting">Select</button>
-          <button class="float" :class="{ active: open.settings }" :aria-expanded="open.settings" @click="open.settings = !open.settings">View</button>
+          <button class="float" :class="{ active: open.settings }" :aria-expanded="open.settings" @click="open.settings = !open.settings">⚙ Settings</button>
         </div>
       </header>
 

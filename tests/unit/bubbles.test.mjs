@@ -50,6 +50,15 @@ test('the highlight colour avoids the colours of the map', async () => {
     }
 });
 
+test('the readable JSON holds the same data, one point per line', async () => {
+    const { readableMapJson } = await import('../../src/core/mapFile.js');
+    const text = read('maps/json/escherichia.json');
+    const readable = readableMapJson(text);
+    assert.deepStrictEqual(JSON.parse(readable), JSON.parse(text));
+    assert.ok(readable.includes('\n  "title": '));
+    assert.strictEqual(readable.split('\n').filter((line) => line.startsWith('    [ [')).length, 40);
+});
+
 test('separate clusters are wrapped separately', () => {
     const blob = (at) => Array.from({ length: 50 }, (_, i) => [at + (i % 5) / 100, (i % 7) / 100, (i % 3) / 100]);
     const parts = clouds([...blob(-0.8), ...blob(0.8), [0.05, 0.5, 0.5]]);
