@@ -196,5 +196,14 @@
   "material": "mtDNA, complete genome",
   "points": 1954,
   "groups": 7
+ },
+ {
+  "slug": "haplogroups-2026",
+  "title": "All haplogroups, refreshed 2026",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human haplogroups, November 2026",
+  "material": "mtDNA, complete genome",
+  "points": 21209,
+  "groups": 3
  }
 ]

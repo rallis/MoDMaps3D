@@ -43,8 +43,13 @@ for (const folder of ['maps/refmaps', 'maps/samplemaps']) {
 test('every JSON map holds the same data as its .txt file', async () => {
     const { CATALOG } = await import('../../src/core/catalog.js');
     const { parseMapText, parseMapJson } = await import('../../src/core/mapFile.js');
-    assert.deepStrictEqual(CATALOG.map((m) => m.file).sort(), publishedMaps().sort());
-    for (const { slug, file } of CATALOG) {
+    const converted = CATALOG.filter((m) => m.file);
+    assert.deepStrictEqual(converted.map((m) => m.file).sort(), publishedMaps().sort());
+    for (const { slug, file } of converted) {
         assert.deepStrictEqual(parseMapJson(read(`maps/json/${slug}.json`)), parseMapText(read(`maps/${file}`)), slug);
+    }
+    // Maps that only exist as JSON must be consistent on their own.
+    for (const { slug } of CATALOG.filter((m) => !m.file)) {
+        assert.deepStrictEqual(parseMapJson(read(`maps/json/${slug}.json`)).validate(), [], slug);
     }
 });
