@@ -41,13 +41,17 @@ const settings = reactive({
 // A clicked point stays; hovering does not replace it until it is closed.
 let pinned = false;
 
-// How to release a clicked point. Goes away by itself; once the user has
-// dismissed it, or released a point, it is not shown again.
+// How to deselect. Shown on the first selection of a visit and goes away by
+// itself; once the user has dismissed it, or deselected, it is not shown again.
 const HINT_KEY = 'hint-esc-seen';
 const hint = ref(false);
 let hintTimer = null;
+let hintShown = false;
 
 function showHint() {
+    // Once per visit: hovering selects again and again.
+    if (hintShown) return;
+    hintShown = true;
     try {
         if (localStorage.getItem(HINT_KEY)) return;
     } catch {
@@ -200,7 +204,7 @@ watch(() => settings.hover, (value) => {
 function select(index, { hover = false } = {}) {
     if (hover && (pinned || index === selected.value)) return;
     pinned = !hover;
-    if (pinned) showHint();
+    showHint();
     selected.value = index;
     if (!hover) open.results = false;
     // A drawn selection stays visible around the point being looked at.
@@ -208,8 +212,8 @@ function select(index, { hover = false } = {}) {
 }
 
 function clearSelection() {
-    // Releasing a kept point shows the user knows how.
-    if (pinned) dismissHint();
+    // Deselecting shows the user knows how.
+    if (selected.value !== null) dismissHint();
     pinned = false;
     selected.value = null;
     viewer.highlight(marked());
@@ -531,7 +535,7 @@ onBeforeUnmount(() => {
       <BuildPanel v-if="building" :map="map" :map-name="mapid" :folder="folder" :indices="building" @close="building = null" />
 
       <div v-if="hint && selected !== null" id="escHint" class="float hint" role="status">
-        <span>Point kept. Press <kbd>Esc</kbd> to deselect it.</span>
+        <span>To deselect the point, press <kbd>Esc</kbd>.</span>
         <button class="close" aria-label="Dismiss and do not show again" @click="dismissHint">×</button>
       </div>
 
