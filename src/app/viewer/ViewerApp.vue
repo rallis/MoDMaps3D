@@ -36,8 +36,10 @@ const settings = reactive({
     dims: [dimension(params.dim1, 1), dimension(params.dim2, 2), dimension(params.dim3, 3)],
     radius: radius > 0 && radius <= 0.1 ? radius : 0.04,
     color: /^[0-9a-f]{6}$/i.test(params.highlightcolor) ? `#${params.highlightcolor.toLowerCase()}` : '#28ee2f',
-    hover: false,
+    hover: true,
 });
+// A clicked point stays; hovering does not replace it until it is closed.
+let pinned = false;
 const open = reactive({ legend: !phone, settings: false, results: false });
 const query = ref('');
 const hits = shallowRef([]);
@@ -168,13 +170,17 @@ watch(() => settings.hover, (value) => {
     if (viewer) viewer.hoverSelect = value;
 });
 
-function select(index) {
+function select(index, { hover = false } = {}) {
+    if (hover && (pinned || index === selected.value)) return;
+    pinned = !hover;
     selected.value = index;
-    open.results = false;
-    viewer.highlight([index]);
+    if (!hover) open.results = false;
+    // A drawn selection stays visible around the point being looked at.
+    viewer.highlight(selection.value.length ? [...new Set([...selection.value, index])] : [index]);
 }
 
 function clearSelection() {
+    pinned = false;
     selected.value = null;
     viewer.highlight(marked());
 }
@@ -318,6 +324,7 @@ onMounted(async () => {
     try {
         map.value = markRaw(await loadMap(mapid));
         viewer = new MapViewer(stage.value, { onSelect: select });
+        viewer.hoverSelect = settings.hover;
         paint();
     } catch (e) {
         error.value = `Cannot load the map "${requested}": ${e.message}`;

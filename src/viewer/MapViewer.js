@@ -209,8 +209,8 @@ export class MapViewer {
             const last = pointers.get(e.pointerId);
             if (!last) {
                 if (this.hoverSelect) {
-                    const index = this.pick(e.clientX, e.clientY);
-                    if (index >= 0) this.onSelect(index);
+                    // Looked up once per frame, not on every mouse event.
+                    this.hoverAt = [e.clientX, e.clientY];
                 }
                 return;
             }
@@ -245,6 +245,11 @@ export class MapViewer {
 
     frame() {
         this.animation?.();
+        if (this.hoverAt) {
+            const index = this.pick(...this.hoverAt);
+            this.hoverAt = null;
+            if (index >= 0) this.onSelect(index, { hover: true });
+        }
         if (!this.dirty) return;
         this.dirty = false;
         this.renderer.render(this.scene, this.camera);
