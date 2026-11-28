@@ -302,6 +302,41 @@ test('the settings panel has its own close button', async ({ page }) => {
     await expect(page.locator('#radius')).toBeHidden();
 });
 
+test('a built map can be saved to the homepage, with its distances', async ({ page, request }) => {
+    const fs = require('fs');
+    const path = require('path');
+    const saved = path.join(__dirname, '..', '..', 'maps', 'saved');
+    const before = fs.existsSync(saved);
+    test.skip(before, 'maps/saved exists: not touching maps you saved');
+    try {
+        // Another site's request is refused.
+        const refused = await request.post('/__save-map', { data: { title: 'x', text: '{}' }, headers: { Origin: 'https://example.org' } });
+        expect(refused.status()).toBe(403);
+
+        await open(page, 'map=primates');
+        await expect(page.locator('#saveToHome')).toHaveCount(0); // published maps are there already
+        await page.locator('#tosearch').fill('lemur');
+        await page.getByRole('button', { name: 'Build a map from these' }).click();
+        await page.locator('#startBuild').click();
+        await page.locator('#openBuilt').click();
+        await page.waitForFunction(() => window.modmaps);
+        await page.locator('#saveToHome').click();
+        await page.locator('#saveName').fill('My lemurs!');
+        await page.locator('#saveConfirm').click();
+        await expect(page.locator('#saveDialog')).toContainText('maps/saved/my-lemurs.json');
+
+        await page.goto('/index.html');
+        await page.locator('#experimental').getByRole('link', { name: /My lemurs!/ }).click();
+        await page.waitForFunction(() => window.modmaps);
+        expect(await page.evaluate(() => window.modmaps.map.source.map)).toBe('primates');
+        await page.locator('#tosearch').fill('lemur');
+        await page.locator('.hit').first().click();
+        await expect(page.locator('#addFrom')).toBeVisible(); // still measurable
+    } finally {
+        if (!before) fs.rmSync(saved, { recursive: true, force: true });
+    }
+});
+
 test('short names work and matching text is marked', async ({ page }) => {
     await open(page, 'map=primates');
     await page.locator('#tosearch').fill('loris');

@@ -4,6 +4,7 @@ pipeline/.venv/
 pipeline/work/
 __pycache__/
 maps/local/
+maps/saved/
 dists/local/
 site/
 test-results/

@@ -12,6 +12,7 @@ import { centroid, childGroups, clouds,hierarchy, spanningTree, startPath, trimm
 import { contrastColor } from '../../core/colors.js';
 import BubbleCard from './BubbleCard.vue';
 import BuildPanel from './BuildPanel.vue';
+import SaveDialog from './SaveDialog.vue';
 import Highlight from '../Highlight.vue';
 import ThemeToggle from '../ThemeToggle.vue';
 import { dark, pointColor } from '../theme.js';
@@ -95,6 +96,9 @@ const cursor = ref(0);
 const selected = ref(null);
 const measure = reactive({ from: null, to: null, value: '', error: '' });
 const toast = ref('');
+// Saving to the homepage needs the development server on this computer.
+const canSave = import.meta.env.DEV && isLocal;
+const saving = ref(false);
 const selection = shallowRef([]);
 const selecting = ref(false);
 const selectMode = ref('new');
@@ -492,8 +496,11 @@ const ARROWS = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, -0.1],
 
 function onKey(e) {
     if (!viewer) return;
-    if (building.value) {
-        if (e.key === 'Escape') building.value = null;
+    if (building.value || saving.value) {
+        if (e.key === 'Escape') {
+            building.value = null;
+            saving.value = false;
+        }
         return;
     }
     if (e.key === 'Escape' && selecting.value) {
@@ -768,6 +775,9 @@ onBeforeUnmount(() => {
         <span>To clear the selection, press <kbd>Esc</kbd>.</span>
         <button class="close" aria-label="Dismiss and do not show again" @click="dismissHint">×</button>
       </div>
+
+      <button v-if="canSave && !details" id="saveToHome" class="float save-home" @click="saving = true">★ Save to homepage</button>
+      <SaveDialog v-if="saving" :map="map" :origin="origin" @close="saving = false" />
 
       <p v-if="toast" class="float toast" role="status">{{ toast }}</p>
     </template>
