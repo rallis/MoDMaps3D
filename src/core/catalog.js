@@ -26,8 +26,10 @@ export const CATALOG = [
     entry('viruses-subset-2', 'Vir2_subsetOf_Vir1.txt', 'Viruses, subset 2', 'Viruses', 'vir2', 'vir'),
     entry('viruses-subset-3', 'Vir3_subsetOf_Vir2.txt', 'Viruses, subset 3', 'Viruses', 'vir3', 'vir'),
     entry('viruses-subset-4', 'Vir4_subsetOf_Vir3.txt', 'Viruses, subset 4', 'Viruses', 'vir4', 'vir'),
-    entry('haplogroups', 'Haplogroups_All.txt', 'Human haplogroups', 'Human mitochondrial haplogroups'),
-    entry('haplogroups-african', 'Haplogroups_African.txt', 'African haplogroups', 'Human mitochondrial haplogroups'),
+    // No matrices were published for these; they can be generated into dists/local/
+    // with pipeline/matrix_for_published.py, and are used when present.
+    entry('haplogroups', 'Haplogroups_All.txt', 'Human haplogroups', 'Human mitochondrial haplogroups', 'local/haplogroups'),
+    entry('haplogroups-african', 'Haplogroups_African.txt', 'African haplogroups', 'Human mitochondrial haplogroups', 'local/haplogroups-african'),
 ];
 
 /** By short name or by original file name; null for other maps. */

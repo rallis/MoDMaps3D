@@ -15,6 +15,16 @@ Optional: `export NCBI_API_KEY=...` (free from your NCBI account) downloads abou
 
 ## All human mitochondrial genomes
 
+The query (in `step1_accessions.py`):
+
+```
+"Homo sapiens"[Organism] AND mitochondrion[filter] AND 15400:16700[SLEN]
+NOT "Homo sapiens neanderthalensis"[Organism] NOT "Homo sapiens subsp. 'Denisova'"[Organism]
+```
+
+It returned 73,118 records on 2026-11-28. `data/human_mtdna_accessions_2020.txt` holds the 52,792 collected in 2020;
+use `--file data/human_mtdna_accessions_2020.txt` to repeat that set.
+
 ```
 .venv/bin/python step1_accessions.py human --human
 .venv/bin/python step2_fetch.py      human          # can be stopped and resumed
@@ -29,6 +39,17 @@ Optional: `export NCBI_API_KEY=...` (free from your NCBI account) downloads abou
 Then run `./dev.sh` in the repository and open `http://localhost:8027/load.html?mapid=local/human.json`.
 
 Step 1 can also take a list: `--file ../maps/json/haplogroups-african.json`, or any text file of accessions.
+
+## Distances for the published haplogroup maps
+
+```
+.venv/bin/python step1_accessions.py hap --file ../maps/json/haplogroups.json
+.venv/bin/python step2_fetch.py hap
+.venv/bin/python matrix_for_published.py haplogroups
+.venv/bin/python matrix_for_published.py haplogroups-african
+```
+
+The existing maps then offer measuring and "build a map from these". The files stay on this computer.
 
 ## Method
 

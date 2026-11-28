@@ -46,6 +46,20 @@ export async function loadDistance(folder, a, b, size) {
     return String(value);
 }
 
+/**
+ * Matrices under dists/local/ exist only where someone generated them. A missing
+ * file may come back as a web page, so the contents are checked too.
+ */
+export async function hasMatrix(folder) {
+    if (!folder.startsWith('local/')) return true;
+    try {
+        const response = await fetch(`dists/${folder}/dSubMat_1_100_1_100.txt`);
+        return response.ok && (await response.text()).startsWith('0.');
+    } catch {
+        return false;
+    }
+}
+
 /** Downloads several files, a few at a time. onProgress(done, total). */
 export async function loadTexts(urls, { signal, onProgress } = {}) {
     const texts = new Map();

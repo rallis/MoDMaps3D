@@ -3,8 +3,10 @@
 import ncbi
 from common import base_accession, parser, read_json, run_dir
 
-# Full-length human mitochondrial genomes.
-HUMAN = '"Homo sapiens"[Organism] AND mitochondrion[filter] AND 15400:16700[SLEN]'
+# Full-length mitochondrial genomes of modern humans. Up to 2020-09-05 this gives
+# 52,924 records, 52,765 of them among the 52,792 in data/ (collected in 2020).
+HUMAN = ('"Homo sapiens"[Organism] AND mitochondrion[filter] AND 15400:16700[SLEN]'
+         ' NOT "Homo sapiens neanderthalensis"[Organism] NOT "Homo sapiens subsp. \'Denisova\'"[Organism]')
 
 
 def from_file(path):
