@@ -295,9 +295,21 @@ function select(index, { hover = false } = {}) {
     showHint({ hover });
     selected.value = index;
     if (!hover) open.results = false;
-    // A drawn selection stays visible around the point being looked at.
-    viewer.highlight(selection.value.length ? [...new Set([...selection.value, index])] : [index]);
+    // A drawn selection stays visible around the point being looked at. So do
+    // search matches while only hovering, or they would vanish at the first move.
+    const matches = hover && query.value.length >= 2 ? hits.value : [];
+    const around = selection.value.length ? selection.value : matches;
+    viewer.highlight(around.length ? [...new Set([...around, index])] : [index]);
 }
+
+// A click anywhere else closes the search results; the matches stay marked.
+function closeResults(e) {
+    if (e.target.closest?.('.search')) return;
+    open.results = false;
+    if (document.activeElement === searchBox.value) searchBox.value.blur();
+}
+
+const showResults = () => (open.results = query.value.length > 0);
 
 function clearSelection() {
     hint.value = false;
@@ -505,6 +517,8 @@ onMounted(async () => {
     window.addEventListener('keydown', onSpace);
     window.addEventListener('keyup', onSpace);
     window.addEventListener('blur', stopPeeking);
+    // Before the canvas sees it, which captures the pointer.
+    document.addEventListener('pointerdown', closeResults, true);
     // For tests and for poking around in the console.
     window.modmaps = { map: map.value, viewer };
 });
@@ -514,6 +528,7 @@ onBeforeUnmount(() => {
     window.removeEventListener('keydown', onSpace);
     window.removeEventListener('keyup', onSpace);
     window.removeEventListener('blur', stopPeeking);
+    document.removeEventListener('pointerdown', closeResults, true);
     viewer?.dispose();
 });
 </script>
@@ -543,7 +558,7 @@ onBeforeUnmount(() => {
         <div class="search">
           <input id="tosearch" ref="searchBox" v-model="query" class="float" type="search" autocomplete="off"
             placeholder="Search accession, name, taxonomy   ( / )" aria-label="Search"
-            @input="onSearch" @keydown="onSearchKey" @focus="open.results = query.length > 0">
+            @input="onSearch" @keydown="onSearchKey" @focus="showResults" @click="showResults">
           <div v-show="open.results && query" id="searchstatus" class="float results">
             <p v-if="query.length < 2" class="muted">Type one more character…</p>
             <p v-else-if="!hits.length" class="muted">Nothing matches your search.</p>
