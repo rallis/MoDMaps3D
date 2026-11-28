@@ -28,8 +28,8 @@ function compute(signatures, offline, onProgress) {
     const worker = new Worker(new URL('../../workers/compute.worker.js', import.meta.url), { type: 'module' });
     return new Promise((resolve, reject) => {
         worker.onmessage = ({ data }) => {
-            if (data.type === 'progress') onProgress('Distances', data.fraction);
-            else if (data.type === 'mds') onProgress('3D coordinates (MDS)', null);
+            if (data.type === 'progress') onProgress('Computing distances', data.fraction);
+            else if (data.type === 'mds') onProgress('Computing 3D coordinates (MDS)', null);
             else if (data.type === 'error') reject(new Error(data.message));
             else resolve(data);
         };
@@ -52,11 +52,17 @@ export async function buildMap({ groups, k, taxonomy, description = 'user-built 
     const client = new NcbiClient();
     const sequences = [];
     let nextFile = 0;
+    // Says where they come from: uploaded files are not "fetched".
+    const uploaded = accessions.filter((a) => a.startsWith('fastaFile')).length;
+    let gathering = 'Fetching sequences from NCBI';
+    if (uploaded === accessions.length) gathering = 'Reading sequences';
+    else if (uploaded) gathering = 'Collecting sequences';
+    onProgress(`${gathering}: 0 of ${accessions.length}`, 0);
     for (const [i, accession] of accessions.entries()) {
         const file = accession.startsWith('fastaFile') ? files[nextFile++] : null;
         if (accession.startsWith('fastaFile') && !file) throw new Error(`No file was loaded for ${accession}`);
         sequences.push(await sequenceInfo(accession, { k, taxonomy, file, client }));
-        onProgress('Sequences', (i + 1) / accessions.length);
+        onProgress(`${gathering}: ${i + 1} of ${accessions.length}`, (i + 1) / accessions.length);
     }
 
     const offline = accessions.length > OFFLINE_ABOVE;
