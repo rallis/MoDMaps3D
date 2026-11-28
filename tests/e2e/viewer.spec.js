@@ -2,8 +2,6 @@ const { test, expect } = require('./fixtures');
 const { read, publishedMaps, parseMap } = require('../helpers');
 
 const PRIMATES = 'Animalia_mtDNA_OrderPrimates.txt';
-// Known bugs: expected to fail until fixed, then the marker must be removed.
-const KNOWN_BAD = { 'Vir4_subsetOf_Vir3.txt': 'queue step 17' };
 
 async function open(page, query) {
     await page.goto(`/load.html?${query}`);
@@ -26,7 +24,6 @@ async function selectBySearch(page, accession) {
 
 for (const name of publishedMaps()) {
     test(`draws every point of ${name}`, async ({ page }) => {
-        test.fail(!!KNOWN_BAD[name], KNOWN_BAD[name]);
         const expected = parseMap(read(`maps/${name}`)).points.length;
         await open(page, `mapid=${name}`);
         const result = await drawn(page);
