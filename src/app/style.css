@@ -122,6 +122,19 @@ pre { overflow: auto; max-height: 320px; background: var(--bg); padding: 10px; b
 .measure { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; white-space: nowrap; z-index: 2; }
 .toast { position: absolute; top: 68px; left: 50%; transform: translateX(-50%); padding: 8px 16px; margin: 0; z-index: 4; }
 
+.lasso { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+.lasso polygon { fill: color-mix(in srgb, var(--accent) 14%, transparent); stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.selection-bar { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; padding: 8px 14px; width: max-content; max-width: min(640px, calc(100vw - 24px)); z-index: 2; }
+.selection-bar.raised { bottom: 68px; }
+.selection-bar p { flex-basis: 100%; margin: 0; text-align: center; font-size: 12px; }
+.dialog-backdrop { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(10, 14, 22, 0.35); }
+.dialog { width: 460px; max-width: 100%; max-height: 100%; overflow-y: auto; padding: 14px 18px; background: var(--card); }
+.dialog header { display: flex; justify-content: space-between; align-items: center; }
+.dialog h2 { font-size: 16px; margin: 0; }
+.dialog h3 { font-size: 13px; margin: 0 0 4px; }
+.dialog .option { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-top: 12px; }
+.dialog progress { width: 100%; accent-color: var(--accent); }
+
 .row.narrow-only { display: none; }
 
 @media (max-width: 760px) {

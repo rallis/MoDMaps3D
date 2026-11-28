@@ -4,6 +4,10 @@ import { MapViewer } from '../../viewer/MapViewer.js';
 import { cgrImage, distanceFolder, findMap } from '../../core/catalog.js';
 import { legendEntries } from '../../core/MoDMap.js';
 import { loadDistance, loadMap, queryParams } from '../../io/mapStore.js';
+import { matrixRows } from '../../core/distances.js';
+import { sourceQualifiers } from '../../core/genbank.js';
+import { combine, pointInPolygon } from '../../core/selection.js';
+import BuildPanel from './BuildPanel.vue';
 import Highlight from '../Highlight.vue';
 import ThemeToggle from '../ThemeToggle.vue';
 import { dark, pointColor } from '../theme.js';
@@ -16,7 +20,7 @@ const known = findMap(requested);
 const mapid = known?.slug ?? requested;
 const number = (value, fallback) => (Number.isFinite(parseFloat(value)) ? parseFloat(value) : fallback);
 const dimension = (value, fallback) => ([1, 2, 3, 4, 5].includes(Number(value)) ? Number(value) : fallback);
-const isLocal = /^local\d*$/.test(mapid);
+const isLocal = /^(local\d*$|sel-)/.test(mapid);
 const folder = distanceFolder(mapid);
 const phone = window.innerWidth <= 700;
 
@@ -41,8 +45,18 @@ const cursor = ref(0);
 const selected = ref(null);
 const measure = reactive({ from: null, to: null, value: '', error: '' });
 const toast = ref('');
+const selection = shallowRef([]);
+const selecting = ref(false);
+const selectMode = ref('new');
+const outline = shallowRef([]);
+const building = shallowRef(null);
+const MODES = [['new', 'New'], ['add', 'Add'], ['remove', 'Remove'], ['keep', 'Overlap']];
 
-const title = computed(() => known?.title ?? (isLocal ? 'Your map' : mapid));
+const title = computed(() => {
+    if (known) return known.title;
+    if (mapid.startsWith('sel-')) return map.value?.caption.split('#')[0] ?? 'Your selection';
+    return isLocal ? 'Your map' : mapid;
+});
 const subtitle = computed(() => {
     const [, material, count, distance, average] = map.value?.caption.split('#') ?? [];
     return [material, count, distance, average && average !== 'NA' ? `average length ${average}` : '']
@@ -60,7 +74,49 @@ document.title = `${title.value} · MoDMaps3D`;
 
 function marked() {
     if (selected.value !== null) return [selected.value];
+    if (selection.value.length) return selection.value;
     return query.value.length >= 2 ? hits.value : [];
+}
+
+function setSelection(indices) {
+    selection.value = indices;
+    selected.value = null;
+    viewer.highlight(marked());
+}
+
+function toggleSelecting() {
+    selecting.value = !selecting.value;
+    outline.value = [];
+    open.results = false;
+    if (selecting.value) selected.value = null;
+    viewer.highlight(marked());
+}
+
+// Drawing an outline on the overlay.
+function drawStart(e) {
+    if (e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    outline.value = [[e.clientX, e.clientY]];
+}
+
+function drawMove(e) {
+    if (outline.value.length) outline.value = [...outline.value, [e.clientX, e.clientY]];
+}
+
+function drawEnd(e) {
+    const polygon = outline.value;
+    outline.value = [];
+    if (polygon.length < 3) return;
+    const mode = e.shiftKey ? 'add' : e.altKey ? 'remove' : selectMode.value;
+    setSelection(combine(selection.value, viewer.pointsInside(polygon, pointInPolygon), mode));
+}
+
+const useMatches = () => setSelection([...hits.value].sort((a, b) => a - b));
+
+function build(indices) {
+    open.results = false;
+    open.settings = false;
+    building.value = [...indices];
 }
 
 function paint() {
@@ -106,7 +162,8 @@ function onSearch() {
     cursor.value = 0;
     hits.value = query.value.length >= 2 ? map.value.search(query.value) : [];
     open.results = query.value.length > 0;
-    viewer.highlight(hits.value);
+    // While typing, show the matches; a drawn selection returns afterwards.
+    viewer.highlight(query.value.length >= 2 ? hits.value : marked());
 }
 
 function onSearchKey(e) {
@@ -132,12 +189,6 @@ const results = computed(() => hits.value.slice(0, RESULTS).map((index) => {
     return row;
 }));
 
-function plotDataset() {
-    const id = Date.now();
-    localStorage.setItem(`dataset${id}`, hits.value.map((i) => map.value.label(i, 'Acc')).join(','));
-    window.location.href = `index.html?dataset=local${id}`;
-}
-
 const details = computed(() => {
     const m = map.value;
     const i = selected.value;
@@ -154,16 +205,20 @@ const details = computed(() => {
         rows: m.labelNames
             .map((label, column) => ({ label, value: String(m.points[i].labels[column]) }))
             .filter((row) => !['Acc', 'Name', 'Index'].includes(row.label) && row.value && row.value !== 'undefined')
-            .map((row) => (row.label === 'Taxa'
-                ? { label: 'Taxonomy', value: row.value.replace(/[{}]/g, '').split(/\s{2,}|;\s*/).filter(Boolean).join(' › ') }
-                : row)),
+            .flatMap((row) => {
+                if (row.label !== 'Taxa') return [row];
+                return sourceQualifiers(row.value) ?? [{
+                    label: 'Taxonomy',
+                    value: row.value.replace(/[{}]/g, '').split(/\s{2,}|;\s*/).filter(Boolean).join(' › '),
+                }];
+            }),
         image: cgrImage(m, mapid, i),
     };
 });
 
 async function setEnd(end) {
     if (selected.value === null) return;
-    measure[end] = { name: map.value.label(selected.value, 'Acc'), row: parseInt(map.value.label(selected.value, 'Index'), 10) };
+    measure[end] = { name: map.value.label(selected.value, 'Acc'), row: matrixRows(map.value)[selected.value] };
     measure.value = '';
     measure.error = '';
     const { from, to } = measure;
@@ -201,6 +256,14 @@ const ARROWS = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, -0.1],
 
 function onKey(e) {
     if (!viewer) return;
+    if (building.value) {
+        if (e.key === 'Escape') building.value = null;
+        return;
+    }
+    if (e.key === 'Escape' && selecting.value) {
+        toggleSelecting();
+        return;
+    }
     const key = e.key.toLowerCase();
     const typing = e.target.closest?.('input, select, textarea');
     if (e.ctrlKey && e.altKey && (e.code === 'KeyM' || e.code === 'KeyN')) {
@@ -271,6 +334,11 @@ onBeforeUnmount(() => {
     <p v-else-if="!map" class="viewer-message">Loading map…</p>
 
     <template v-if="map && !error">
+      <svg v-if="selecting" class="lasso" @pointerdown="drawStart" @pointermove="drawMove" @pointerup="drawEnd"
+        @pointercancel="outline = []" @wheel.prevent="viewer.zoom($event.deltaY * 0.01)">
+        <polygon v-if="outline.length" :points="outline.map((p) => p.join(',')).join(' ')" />
+      </svg>
+
       <header class="topbar">
         <div class="float title">
           <a href="index.html" class="back" aria-label="All maps" title="All maps">‹</a>
@@ -290,7 +358,8 @@ onBeforeUnmount(() => {
             <template v-else>
               <p class="muted summary">
                 {{ hits.length.toLocaleString() }} match{{ hits.length === 1 ? '' : 'es' }}, highlighted on the map
-                <button v-if="hits.length >= 5 && map.label(0, 'Acc')" class="link" @click="plotDataset">Build a map from these</button>
+                <button class="link" @click="useMatches(); open.results = false">Select these</button>
+                <button v-if="hits.length >= 5" class="link" @click="useMatches(); build(selection)">Build a map from these</button>
               </p>
               <ul>
                 <li v-for="(row, i) in results" :key="row.index">
@@ -309,6 +378,7 @@ onBeforeUnmount(() => {
         <div class="actions">
           <ThemeToggle class="float" />
           <button v-if="!isLocal" class="float" title="Copy a link to this view" @click="share">Share</button>
+          <button class="float" :class="{ active: selecting }" :aria-pressed="selecting" title="Draw on the map to select points" @click="toggleSelecting">Select</button>
           <button class="float" :class="{ active: open.settings }" :aria-expanded="open.settings" @click="open.settings = !open.settings">View</button>
         </div>
       </header>
@@ -378,6 +448,21 @@ onBeforeUnmount(() => {
         <span v-if="measure.error" class="problem">{{ measure.error }}</span>
         <button class="close" aria-label="Clear measurement" @click="clearMeasure">×</button>
       </section>
+
+      <section v-if="selecting || selection.length" id="selectionBar" class="float selection-bar" :class="{ raised: measure.from || measure.to }" aria-label="Selection">
+        <strong>{{ selection.length.toLocaleString() }} selected</strong>
+        <template v-if="selecting">
+          <div class="segmented" role="group" aria-label="What drawing does">
+            <button v-for="[value, label] in MODES" :key="value" :class="{ active: selectMode === value }" :aria-pressed="selectMode === value" @click="selectMode = value">{{ label }}</button>
+          </div>
+          <button @click="toggleSelecting">Rotate</button>
+        </template>
+        <button id="buildSelection" class="primary" :disabled="selection.length < 5" @click="build(selection)">Build map</button>
+        <button :disabled="!selection.length" @click="setSelection([])">Clear</button>
+        <p v-if="selecting && !selection.length" class="muted">Draw around points. Those behind are included: rotate and use Overlap to narrow down.</p>
+      </section>
+
+      <BuildPanel v-if="building" :map="map" :map-name="mapid" :folder="folder" :indices="building" @close="building = null" />
 
       <p v-if="toast" class="float toast" role="status">{{ toast }}</p>
     </template>

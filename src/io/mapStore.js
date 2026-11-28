@@ -1,6 +1,8 @@
 // Published maps (fetched) and maps built in this browser (localStorage).
 import { parseMap, serializeMapJson } from '../core/mapFile.js';
 import { distanceLocation, findMap } from '../core/catalog.js';
+import { parseDistance } from '../core/distances.js';
+import { getMap } from './selectionStore.js';
 
 async function fetchOk(url) {
     const response = await fetch(url);
@@ -20,6 +22,11 @@ export async function loadMap(id, base = '') {
         if (!text) throw new Error('this map is not stored in this browser');
         return parseMap(text);
     }
+    if (/^sel-/.test(id)) {
+        const text = await getMap(id);
+        if (!text) throw new Error('this map is not stored in this browser');
+        return parseMap(text);
+    }
     // Published maps are read as JSON, whether asked for by short name or old file name.
     const known = findMap(id);
     // '+' stays as it is: some file names contain it, and static servers do not decode %2B.
@@ -34,7 +41,26 @@ export const loadText = async (url) => (await fetchOk(url)).text();
 
 export async function loadDistance(folder, a, b, size) {
     const { url, line } = distanceLocation(folder, a, b, size);
-    return (await loadText(url)).trim().split('\n')[line]?.trim();
+    const value = parseDistance((await loadText(url)).trim().split('\n')[line]);
+    if (!Number.isFinite(value)) throw new Error('no distance stored for these points');
+    return String(value);
+}
+
+/** Downloads several files, a few at a time. onProgress(done, total). */
+export async function loadTexts(urls, { signal, onProgress } = {}) {
+    const texts = new Map();
+    let next = 0;
+    async function worker() {
+        while (next < urls.length) {
+            const url = urls[next++];
+            const response = await fetch(url, { signal });
+            if (!response.ok) throw new Error(`${url}: status ${response.status}`);
+            texts.set(url, await response.text());
+            onProgress?.(texts.size, urls.length);
+        }
+    }
+    await Promise.all(Array.from({ length: 8 }, worker));
+    return texts;
 }
 
 /** Stores a built map and returns its id. */
