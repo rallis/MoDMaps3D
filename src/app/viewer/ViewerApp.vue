@@ -382,7 +382,9 @@ const details = computed(() => {
     const i = selected.value;
     if (!m || i === null) return null;
     const acc = m.label(i, 'Acc') ?? m.label(i, 'AsmAcc') ?? '';
-    const name = m.label(i, 'Name') ?? acc;
+    // Maps built from sequences start their names with the accession, shown below anyway.
+    let name = m.label(i, 'Name') ?? acc;
+    if (acc && name.startsWith(acc)) name = name.slice(acc.length).replace(/^\.\d+/, '').trim() || name;
     const words = name.replace(/mitochondrion|complete genome|complete sequence/g, ' ').trim();
     return {
         name,
@@ -435,6 +437,19 @@ watch(() => [details.value?.name, showPhotos.value], ([name, on], [previousName,
 function photoArrived(src, ok) {
     if (photo.value.src === src) photo.value = ok ? { ...photo.value, status: 'ready' } : { status: 'none' };
 }
+
+// The title always takes three lines, so that nothing below it moves while the
+// mouse passes over points. A longer one can be opened.
+const titleBox = ref(null);
+const titleCut = ref(false);
+const titleOpen = ref(false);
+
+watch(() => details.value?.name, async () => {
+    titleOpen.value = false;
+    await nextTick();
+    const box = titleBox.value;
+    titleCut.value = !!box && box.scrollHeight > box.clientHeight + 1;
+});
 
 async function setEnd(end) {
     if (selected.value === null) return;
@@ -614,7 +629,14 @@ onBeforeUnmount(() => {
           <ThemeToggle class="float" />
           <button v-if="!isLocal" class="float" title="Copy a link to this view" @click="share">Share</button>
           <button class="float" :class="{ active: selecting }" :aria-pressed="selecting" title="Draw on the map to select points" @click="toggleSelecting">Select</button>
-          <button class="float" :class="{ active: open.settings }" :aria-expanded="open.settings" @click="open.settings = !open.settings">⚙ Settings</button>
+          <button class="float with-icon" :class="{ active: open.settings }" :aria-expanded="open.settings" @click="open.settings = !open.settings">
+            <!-- Drawn rather than typed: the text gear is much smaller than the letters. -->
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            Settings
+          </button>
         </div>
       </header>
 
@@ -656,7 +678,10 @@ onBeforeUnmount(() => {
       <aside v-if="details" id="pointInfoDiv" class="float details">
         <header>
           <span class="swatch" :style="{ background: details.color }"></span>
-          <h2>{{ details.name }}</h2>
+          <div class="title-slot">
+            <h2 ref="titleBox" :class="{ open: titleOpen }" :title="details.name">{{ details.name }}</h2>
+            <button v-if="titleCut" class="link more" :aria-expanded="titleOpen" @click="titleOpen = !titleOpen">{{ titleOpen ? 'less' : '… more' }}</button>
+          </div>
           <button class="close" aria-label="Close" @click="clearSelection">×</button>
         </header>
         <p class="links">
@@ -681,7 +706,8 @@ onBeforeUnmount(() => {
             <template v-else>&nbsp;</template>
           </figcaption>
         </figure>
-        <dl>
+        <!-- A fixed height, so that the buttons and image below stay where they are. -->
+        <dl class="fields">
           <template v-for="row in details.rows" :key="row.label">
             <dt>{{ row.label }}</dt>
             <dd v-if="row.terms" class="terms">

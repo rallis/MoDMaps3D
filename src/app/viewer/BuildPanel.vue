@@ -160,6 +160,7 @@ const n = (value) => value.toLocaleString();
             <p v-else><button id="startBuild" class="primary" @click="start">Start</button></p>
             <p v-if="message" :class="state === 'error' ? 'problem' : 'muted'">{{ message }}</p>
           </template>
+          <p v-else-if="!folder && /^(local|sel-)/.test(mapName)" class="muted">Not possible yet for maps you built: their distances are not kept.</p>
           <p v-else-if="!folder" class="muted">Not possible for this map: it has no published distance matrix.</p>
           <p v-else class="muted">Too large for the browser (more than {{ n(MAX) }} points).</p>
         </div>
