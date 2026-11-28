@@ -294,6 +294,14 @@ test('mouseover carries on after choosing a taxonomy group', async ({ page }) =>
     expect(await marked()).toBeLessThan(chosen);
 });
 
+test('the settings panel has its own close button', async ({ page }) => {
+    await open(page, 'map=primates');
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await expect(page.locator('#radius')).toBeVisible();
+    await page.getByRole('button', { name: 'Close settings' }).click();
+    await expect(page.locator('#radius')).toBeHidden();
+});
+
 test('short names work and matching text is marked', async ({ page }) => {
     await open(page, 'map=primates');
     await page.locator('#tosearch').fill('loris');
