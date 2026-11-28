@@ -250,6 +250,25 @@ test('Esc clears the point and the selection; closing the panel keeps the select
     await expect(page.locator('#tosearch')).toHaveValue('');
 });
 
+test('the point panel keeps its layout whatever the length of the name', async ({ page }) => {
+    await open(page, 'map=primates');
+    const tops = () => page.evaluate(() => ['.details .links', '.details .fields', '#addFrom']
+        .map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top)));
+    const rename = (i, name) => page.evaluate(([index, value]) => {
+        window.modmaps.map.points[index].labels[2] = value;
+    }, [i, name]);
+    await rename(0, 'short');
+    await rename(1, 'a very long name of a species '.repeat(8));
+    await selectBySearch(page, await page.evaluate(() => window.modmaps.map.label(0, 'Acc')));
+    const short = await tops();
+    await expect(page.locator('.title-slot .more')).toHaveCount(0);
+    await selectBySearch(page, await page.evaluate(() => window.modmaps.map.label(1, 'Acc')));
+    await expect(page.locator('.title-slot .more')).toHaveText('… more');
+    expect(await tops()).toEqual(short);
+    await page.locator('.title-slot .more').click();
+    expect((await tops())[0]).toBeGreaterThan(short[0]);
+});
+
 test('short names work and matching text is marked', async ({ page }) => {
     await open(page, 'map=primates');
     await page.locator('#tosearch').fill('loris');

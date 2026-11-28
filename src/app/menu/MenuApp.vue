@@ -36,7 +36,7 @@ const tab = ref(queryParams().dataset ? 'build' : 'explore');
     <section v-show="tab === 'distance'"><DistanceTab /></section>
     <section v-if="tab === 'about'">
       <h2>About</h2>
-      <p>Coded by Rallis Karamichalis, 2016.</p>
+      <p>Built with <span role="img" aria-label="love">❤️</span> by Rallis Karamichalis in 2016. Upgraded in 2026.</p>
       <p>Code: <a href="https://github.com/rallis/MoDMaps3D/" target="_blank" rel="noopener">github.com/rallis/MoDMaps3D</a></p>
       <h3>Viewer shortcuts</h3>
       <ul>
@@ -44,7 +44,7 @@ const tab = ref(queryParams().dataset ? 'build' : 'explore');
         <li>A / D move the camera left and right, W / S up and down, E / Q zoom in and out</li>
         <li>Ctrl + arrows rotate</li>
         <li>/ or Ctrl + F search, Ctrl + Alt + R reset the camera</li>
-        <li>Ctrl + Alt + M view settings, Ctrl + Alt + N legend</li>
+        <li>Ctrl + Alt + M settings, Ctrl + Alt + N legend</li>
       </ul>
     </section>
   </main>
