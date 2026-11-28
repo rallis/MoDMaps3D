@@ -159,15 +159,15 @@ const downloadScript = async (name) => saveAs(new Blob([await loadText(`extra/${
       <textarea :id="`set${i}`" v-model="g.accessions" rows="2" placeholder="Comma separated NCBI accession numbers" aria-label="Accession numbers"></textarea>
     </fieldset>
     <p v-if="total > OFFLINE_ABOVE" class="note">More than {{ OFFLINE_ABOVE }} sequences: the last step (MDS) has to be run offline. You will get the files and instructions.</p>
-    <p v-if="groups.length"><button id="buildmap" class="primary" :disabled="status.running" @click="run">Compute MoDMap</button> <span class="muted">{{ total }} sequences</span></p>
+    <p v-if="groups.length"><button id="buildmap" class="primary" :disabled="status.running" @click="run">{{ status.running ? 'Computing…' : 'Compute MoDMap' }}</button> <span class="muted">{{ total }} sequences</span></p>
   </div>
 
   <div v-if="status.running || status.error || result.id || result.offline" id="stepstatus" class="card" aria-live="polite">
-    <p v-if="status.running">
+    <p v-if="status.running" class="progress-line">
       <span class="spinner" aria-hidden="true"></span>
-      {{ status.step || 'Starting' }}
+      <span>{{ status.step || 'Starting' }}</span>
       <progress v-if="status.fraction !== null" :value="status.fraction" max="1"></progress>
-      <span v-if="status.fraction !== null">{{ Math.round(status.fraction * 100) }}%</span>
+      <span v-if="status.fraction !== null" class="percent">{{ Math.round(status.fraction * 100) }}%</span>
     </p>
     <p v-if="status.error" class="problem">{{ status.error }}</p>
     <template v-if="result.id">
