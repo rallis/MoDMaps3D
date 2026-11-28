@@ -16,7 +16,7 @@ export default defineConfig({
     // Listed up front: finding one later (in the worker) would reload the page mid-computation.
     optimizeDeps: {
         entries: ['index.html', 'load.html', 'extra/input.html'],
-        include: ['vue', 'three', 'ml-matrix', 'jszip', 'file-saver'],
+        include: ['vue', 'three', 'three/addons/geometries/ConvexGeometry.js', 'ml-matrix', 'jszip', 'file-saver'],
     },
     worker: { format: 'es' },
     build: {
