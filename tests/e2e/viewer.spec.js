@@ -232,6 +232,24 @@ test('search results close on a click elsewhere and come back', async ({ page })
     await expect(page.locator('#searchstatus')).toBeVisible();
 });
 
+test('Esc clears the point and the selection; closing the panel keeps the selection', async ({ page }) => {
+    await open(page, 'map=primates');
+    const state = () => page.evaluate(() => ({
+        marked: window.modmaps.viewer.highlighted.length, focus: window.modmaps.viewer.focusedIndex,
+    }));
+    await selectBySearch(page, 'NC_002765');
+    await page.locator('.term', { hasText: /^Strepsirrhini$/ }).click();
+    // The point looked at is marked apart from the 33 selected.
+    expect((await state()).marked).toBe(33);
+    expect((await state()).focus).toBeGreaterThanOrEqual(0);
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+    expect(await state()).toEqual({ marked: 33, focus: -1 });
+    await page.keyboard.press('Escape');
+    expect(await state()).toEqual({ marked: 0, focus: -1 });
+    await expect(page.locator('#selectionBar')).toHaveCount(0);
+    await expect(page.locator('#tosearch')).toHaveValue('');
+});
+
 test('short names work and matching text is marked', async ({ page }) => {
     await open(page, 'map=primates');
     await page.locator('#tosearch').fill('loris');
