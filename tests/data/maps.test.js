@@ -5,14 +5,12 @@ const fs = require('fs');
 const path = require('path');
 const { ROOT, read, publishedMaps, parseMap } = require('../helpers');
 
-const KNOWN_BAD = { 'Vir4_subsetOf_Vir3.txt': 'queue step 17' };
-
 test('the map list names 22 maps', () => {
     assert.strictEqual(publishedMaps().length, 22);
 });
 
 for (const name of publishedMaps()) {
-    test(`map ${name} is well formed`, { todo: KNOWN_BAD[name] }, () => {
+    test(`map ${name} is well formed`, () => {
         const map = parseMap(read(`maps/${name}`));
         assert.strictEqual(map.leftover, 0, 'incomplete last point');
         assert.ok(map.groupSizes.every((n) => /^\d+$/.test(n)), `group sizes: ${map.groupSizes}`);

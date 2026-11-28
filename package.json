@@ -2,13 +2,24 @@
   "name": "modmaps3d",
   "private": true,
   "license": "MIT",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "npm run test:unit && npm run test:e2e",
-    "test:unit": "node --test \"tests/unit/*.test.js\" \"tests/data/*.test.js\"",
+    "test:unit": "node --test \"tests/unit/*.test.js\" \"tests/unit/*.test.mjs\" \"tests/data/*.test.js\"",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1"
+    "@playwright/test": "1.65.1",
+    "@vitejs/plugin-vue": "6.0.11",
+    "vite": "8.4.0"
+  },
+  "dependencies": {
+    "file-saver": "2.0.5",
+    "jszip": "3.10.2",
+    "ml-matrix": "6.15.1",
+    "three": "0.187.0",
+    "vue": "3.5.46"
   }
 }
