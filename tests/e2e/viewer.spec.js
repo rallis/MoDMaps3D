@@ -184,10 +184,12 @@ test('a link with view parameters still works', async ({ page }) => {
     await expect.poll(() => page.evaluate(() => window.modmaps.viewer.getView().cameraZ)).toBeCloseTo(12, 5);
 });
 
-test('the refreshed haplogroup map draws all its points', async ({ page }) => {
-    await open(page, 'map=haplogroups-2026');
-    expect((await drawn(page)).points).toBe(21209);
-});
+for (const [name, points] of [['haplogroups-2026', 21209], ['haplogroups-2026-clean', 16647]]) {
+    test(`${name} draws all its points`, async ({ page }) => {
+        await open(page, `map=${name}`);
+        expect((await drawn(page)).points).toBe(points);
+    });
+}
 
 test('short names work and matching text is marked', async ({ page }) => {
     await open(page, 'map=primates');

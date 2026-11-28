@@ -205,5 +205,14 @@
   "material": "mtDNA, complete genome",
   "points": 21209,
   "groups": 3
+ },
+ {
+  "slug": "haplogroups-2026-clean",
+  "title": "All haplogroups, refreshed 2026 (clean)",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human haplogroups, no unknown bases (Nov 2026)",
+  "material": "mtDNA, complete genome",
+  "points": 16647,
+  "groups": 3
  }
 ]
