@@ -63,6 +63,17 @@ and since every axis is scaled to its farthest point they squash the whole map.
 Then steps 4 to 7, with `--landmarks 5000` in step 5. On 21,209 sequences that approximation
 correlated with the exact result at 0.9999, 0.9992, 0.9989, 0.998 and 0.969 per axis.
 
+## Consistent haplogroup labels
+
+Submitted labels are missing for most records and were made in many ways. Haplogrep 2.4.0 (PhyloTree 17)
+classifies every sequence the same way:
+
+```
+.venv/bin/python get_haplogrep.py                    # once; needs Java 8+
+.venv/bin/python classify_haplogroups.py human-all   # writes work/human-all/haplogroups.tsv
+.venv/bin/python step3_select.py human-all --labels haplogrep --group macro --keep-unlabelled --one-species
+```
+
 ## Method
 
 The same as the web app: which 9-mers occur in a sequence (unknown bases removed),
