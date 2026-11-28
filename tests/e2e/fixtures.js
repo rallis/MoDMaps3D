@@ -22,6 +22,9 @@ const test = base.test.extend({
         page.on('pageerror', (error) => errors.push(error.message));
 
         await context.route(/googletagmanager\.com|google-analytics\.com/, (route) => route.abort());
+        // No photos unless a test provides them: tests do not call Wikipedia.
+        await context.route(/wikipedia\.org|wikimedia\.org/, (route) =>
+            route.fulfill({ status: 404, headers: { 'Access-Control-Allow-Origin': '*' } }));
         await context.route(/eutils\.ncbi\.nlm\.nih\.gov/, (route) => {
             const url = new URL(route.request().url());
             const id = url.searchParams.get('id').trim();

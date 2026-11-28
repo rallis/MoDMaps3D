@@ -4,6 +4,7 @@ import { MapViewer } from '../../viewer/MapViewer.js';
 import { cgrImage, distanceFolder, findMap } from '../../core/catalog.js';
 import { legendEntries } from '../../core/MoDMap.js';
 import { loadDistance, loadMap, queryParams } from '../../io/mapStore.js';
+import { speciesPhoto } from '../../io/photo.js';
 import { matrixRows } from '../../core/distances.js';
 import { sourceQualifiers } from '../../core/genbank.js';
 import { combine, pointInPolygon } from '../../core/selection.js';
@@ -277,6 +278,21 @@ const details = computed(() => {
     };
 });
 
+// Fetched once the selection rests for a moment, so that sweeping the mouse
+// across the map does not ask for every point passed.
+const photo = shallowRef(null);
+let photoTimer = null;
+
+watch(() => details.value?.name, (name) => {
+    clearTimeout(photoTimer);
+    photo.value = null;
+    if (!name) return;
+    photoTimer = setTimeout(async () => {
+        const found = await speciesPhoto(name);
+        if (details.value?.name === name) photo.value = found;
+    }, 250);
+});
+
 async function setEnd(end) {
     if (selected.value === null) return;
     measure[end] = { name: map.value.label(selected.value, 'Acc'), row: matrixRows(map.value)[selected.value] };
@@ -490,6 +506,10 @@ onBeforeUnmount(() => {
           <a v-if="details.ncbi" :href="details.ncbi" target="_blank" rel="noopener">NCBI ↗</a>
           <a :href="details.images" target="_blank" rel="noopener">Images ↗</a>
         </p>
+        <figure v-if="photo" id="speciesPhoto" class="photo">
+          <img :key="photo.src" :src="photo.src" :alt="photo.title">
+          <figcaption>{{ photo.title }} · <a :href="photo.page" target="_blank" rel="noopener">Wikipedia ↗</a></figcaption>
+        </figure>
         <dl>
           <template v-for="row in details.rows" :key="row.label">
             <dt>{{ row.label }}</dt>

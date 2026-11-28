@@ -96,6 +96,22 @@ test('the Esc hint shows until it is closed', async ({ page }) => {
     await expect(page.locator('#escHint')).toHaveCount(0);
 });
 
+test('a selected point shows a photo of its species', async ({ page }) => {
+    await page.route(/en\.wikipedia\.org/, (route) => route.fulfill({
+        headers: { 'Access-Control-Allow-Origin': '*' },
+        json: {
+            type: 'standard',
+            title: 'Slow loris',
+            thumbnail: { source: 'https://thumb.wikimedia.org/loris.jpg' },
+            content_urls: { desktop: { page: 'https://en.wikipedia.org/wiki/Slow_loris' } },
+        },
+    }));
+    await open(page, 'map=primates');
+    await selectBySearch(page, 'NC_002765');
+    await expect(page.locator('#speciesPhoto')).toContainText('Slow loris');
+    await expect(page.locator('#speciesPhoto img')).toHaveAttribute('src', 'https://thumb.wikimedia.org/loris.jpg');
+});
+
 test('distance panel shows the published distance', async ({ page }) => {
     await open(page, `mapid=${PRIMATES}`);
     const map = parseMap(read(`maps/${PRIMATES}`));
