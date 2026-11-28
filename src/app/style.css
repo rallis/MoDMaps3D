@@ -113,6 +113,8 @@ pre { overflow: auto; max-height: 320px; background: var(--bg); padding: 10px; b
 .actions .with-icon { display: inline-flex; align-items: center; gap: 6px; }
 .settings { position: absolute; top: 68px; right: 12px; width: 250px; padding: 8px 14px 12px; z-index: 2; }
 .settings.beside { right: 324px; } /* next to the point details, not over them */
+.settings header { display: flex; justify-content: space-between; align-items: center; }
+.settings { max-height: calc(100vh - 80px); overflow-y: auto; }
 .help { font-size: 12px; margin: 10px 0 0; }
 .legend-card { position: absolute; left: 12px; bottom: 12px; max-width: min(280px, calc(100vw - 24px)); max-height: 55vh; display: flex; flex-direction: column; }
 .legend-toggle { display: flex; justify-content: space-between; gap: 24px; border: 0; background: none; font-weight: 600; }

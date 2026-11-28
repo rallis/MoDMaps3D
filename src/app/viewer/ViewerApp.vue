@@ -643,6 +643,10 @@ onBeforeUnmount(() => {
       </header>
 
       <section v-show="open.settings" class="float settings" :class="{ beside: details }" aria-label="View settings">
+        <header>
+          <strong>Settings</strong>
+          <button class="close" aria-label="Close settings" @click="open.settings = false">×</button>
+        </header>
         <label v-for="(_, axis) in settings.dims" :key="axis" class="row between">
           {{ ['X', 'Y', 'Z'][axis] }} axis
           <select :id="`dim${axis + 1}`" v-model.number="settings.dims[axis]">
