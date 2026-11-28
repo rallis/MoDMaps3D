@@ -1,7 +1,7 @@
 // Published maps (fetched) and maps built in this browser (localStorage).
 import { parseMap, serializeMapJson } from '../core/mapFile.js';
-import { distanceLocation, findMap } from '../core/catalog.js';
-import { parseDistance } from '../core/distances.js';
+import { distanceFolder, distanceLocation, findMap } from '../core/catalog.js';
+import { matrixRows, parseDistance } from '../core/distances.js';
 import { getMap } from './selectionStore.js';
 
 async function fetchOk(url) {
@@ -61,6 +61,26 @@ export async function loadTexts(urls, { signal, onProgress } = {}) {
     }
     await Promise.all(Array.from({ length: 8 }, worker));
     return texts;
+}
+
+/**
+ * Selection maps saved before the origin was recorded: find the published map
+ * with the same title whose points they are (same Index and accession).
+ */
+export async function recoverOrigin(map) {
+    const title = map.caption.split('#')[0].replace(/ \(selection\)$/, '');
+    const index = await loadJson('maps/json/index.json');
+    for (const { slug } of index.filter((entry) => entry.subject === title && distanceFolder(entry.slug))) {
+        const published = await loadMap(slug);
+        const rows = matrixRows(published);
+        const at = new Map(published.points.map((_, i) => [published.label(i, 'Index'), i]));
+        const matches = map.points.map((_, i) => {
+            const j = at.get(map.label(i, 'Index'));
+            return j !== undefined && published.label(j, 'Acc') === map.label(i, 'Acc') ? j : -1;
+        });
+        if (!matches.includes(-1)) return { map: slug, size: published.size, rows: matches.map((j) => rows[j]) };
+    }
+    return null;
 }
 
 /** Stores a built map and returns its id. */

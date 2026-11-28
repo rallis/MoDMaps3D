@@ -1,7 +1,8 @@
 <script setup>
 // Build a new map from the selected points.
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
-import { assembleSubmatrix, matrixRows, submatrixFiles } from '../../core/distances.js';
+import { assembleSubmatrix, submatrixFiles } from '../../core/distances.js';
+import { distanceFolder } from '../../core/catalog.js';
 import { serializeMapJson } from '../../core/mapFile.js';
 import { selectionId, subsetMap } from '../../core/subset.js';
 import { loadTexts } from '../../io/mapStore.js';
@@ -13,7 +14,8 @@ const MAX = 5000;
 const props = defineProps({
     map: { type: Object, required: true },
     mapName: { type: String, required: true },
-    folder: { type: String, default: null },
+    // { map, size, rows } of the published distances, if this map has any.
+    origin: { type: Object, default: null },
     indices: { type: Array, required: true },
 });
 const emit = defineEmits(['close']);
@@ -21,11 +23,11 @@ const emit = defineEmits(['close']);
 // Fixed while the panel is open.
 const indices = [...props.indices].sort((a, b) => a - b);
 const count = indices.length;
-const rows = props.folder ? matrixRows(props.map) : null;
-const chosenRows = rows ? indices.map((i) => rows[i]) : [];
-const files = props.folder && count >= MIN ? submatrixFiles(props.folder, chosenRows, props.map.size) : [];
-const id = selectionId(props.mapName, indices);
-const canReuse = computed(() => props.folder && count >= MIN && count <= MAX);
+const folder = props.origin ? distanceFolder(props.origin.map) : null;
+const chosenRows = props.origin ? indices.map((i) => props.origin.rows[i]) : [];
+const files = folder && count >= MIN ? submatrixFiles(folder, chosenRows, props.origin.size) : [];
+const id = selectionId(props.origin?.map ?? props.mapName, props.origin ? chosenRows : indices);
+const canReuse = computed(() => folder && count >= MIN && count <= MAX);
 const ncbiMinutes = Math.max(1, Math.round((count * 0.5) / 60));
 
 const state = ref('idle'); // idle | loading | computing | done | error
@@ -88,11 +90,11 @@ async function start() {
             signal: controller.signal,
             onProgress: (done, total) => (progress.value = { ...progress.value, done, total }),
         });
-        const distances = assembleSubmatrix(props.folder, chosenRows, props.map.size, texts);
+        const distances = assembleSubmatrix(folder, chosenRows, props.origin.size, texts);
         if (controller.signal.aborted) return;
         state.value = 'computing';
         const points = await runMds(distances);
-        await putMap(id, serializeMapJson(subsetMap(props.map, indices, points)));
+        await putMap(id, serializeMapJson(subsetMap(props.map, indices, points, props.origin)));
         seconds.value = Math.round((Date.now() - started) / 1000);
         finish();
         stored.value = true;

@@ -3,9 +3,9 @@ import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, reactive, ref,
 import { MapViewer } from '../../viewer/MapViewer.js';
 import { cgrImage, distanceFolder, findMap } from '../../core/catalog.js';
 import { legendEntries } from '../../core/MoDMap.js';
-import { loadDistance, loadMap, queryParams } from '../../io/mapStore.js';
+import { loadDistance, loadMap, queryParams, recoverOrigin } from '../../io/mapStore.js';
+import { originOf } from '../../core/subset.js';
 import { speciesPhoto } from '../../io/photo.js';
-import { matrixRows } from '../../core/distances.js';
 import { pointsWithTerm, taxonomyRows } from '../../core/taxonomy.js';
 import { combine, pointInPolygon } from '../../core/selection.js';
 import BuildPanel from './BuildPanel.vue';
@@ -22,7 +22,9 @@ const mapid = known?.slug ?? requested;
 const number = (value, fallback) => (Number.isFinite(parseFloat(value)) ? parseFloat(value) : fallback);
 const dimension = (value, fallback) => ([1, 2, 3, 4, 5].includes(Number(value)) ? Number(value) : fallback);
 const isLocal = /^(local\d*$|sel-)/.test(mapid);
-const folder = distanceFolder(mapid);
+// Where this map's published distances and images are, if anywhere.
+const origin = shallowRef(null);
+const folder = computed(() => (origin.value ? distanceFolder(origin.value.map) : null));
 const phone = window.innerWidth <= 700;
 
 const stage = ref(null);
@@ -282,7 +284,7 @@ const details = computed(() => {
             .map((label, column) => ({ label, value: String(m.points[i].labels[column]) }))
             .filter((row) => !['Acc', 'Name', 'Index'].includes(row.label) && row.value && row.value !== 'undefined')
             .flatMap((row) => (row.label === 'Taxa' ? taxonomyRows(row.value) : [row])),
-        image: cgrImage(m, mapid, i),
+        image: origin.value ? cgrImage(m, origin.value.map, i) : null,
     };
 });
 
@@ -326,13 +328,13 @@ function photoArrived(src, ok) {
 
 async function setEnd(end) {
     if (selected.value === null) return;
-    measure[end] = { name: map.value.label(selected.value, 'Acc'), row: matrixRows(map.value)[selected.value] };
+    measure[end] = { name: map.value.label(selected.value, 'Acc'), row: origin.value.rows[selected.value] };
     measure.value = '';
     measure.error = '';
     const { from, to } = measure;
     if (!from || !to) return;
     try {
-        const value = await loadDistance(folder, from.row, to.row, map.value.size);
+        const value = await loadDistance(folder.value, from.row, to.row, origin.value.size);
         if (measure.from === from && measure.to === to) measure.value = value ?? '';
     } catch (e) {
         measure.error = e.message;
@@ -403,6 +405,10 @@ onMounted(async () => {
     }
     try {
         map.value = markRaw(await loadMap(mapid));
+        origin.value = originOf(map.value, mapid);
+        if (!origin.value && mapid.startsWith('sel-')) {
+            recoverOrigin(map.value).then((found) => (origin.value = found)).catch(() => {});
+        }
         viewer = new MapViewer(stage.value, { onSelect: select });
         viewer.hoverSelect = settings.hover;
         paint();
@@ -604,7 +610,7 @@ onBeforeUnmount(() => {
         <p v-if="selecting" class="muted">{{ modeHelp }} Hold Space to rotate. Points behind your outline are included.</p>
       </section>
 
-      <BuildPanel v-if="building" :map="map" :map-name="mapid" :folder="folder" :indices="building" @close="building = null" />
+      <BuildPanel v-if="building" :map="map" :map-name="mapid" :origin="origin" :indices="building" @close="building = null" />
 
       <div v-if="hint && selected !== null" id="escHint" class="float hint" role="status">
         <span>To deselect the point, press <kbd>Esc</kbd>.</span>

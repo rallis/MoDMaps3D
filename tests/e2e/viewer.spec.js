@@ -220,6 +220,70 @@ test('draw a selection and build a map from it', async ({ page }) => {
     await expect(page.locator('.title')).toContainText('selection');
 });
 
+test('a built map can be measured and built from again', async ({ page }) => {
+    await open(page, 'map=primates');
+    await selectBySearch(page, 'NC_012920'); // a human
+    // The haplorrhines: their rows do not start at 1, so wrong rows would show.
+    await page.locator('.term', { hasText: /^Haplorrhini$/ }).click();
+    await page.locator('#buildSelection').click();
+    await page.locator('#startBuild').click();
+    await page.locator('#openBuilt').click();
+    await page.waitForFunction(() => window.modmaps);
+
+    const map = parseMap(read(`maps/${PRIMATES}`));
+    const [first, second] = await page.evaluate(() => [0, 1].map((i) => window.modmaps.map.label(i, 'Acc')));
+    const rowOf = (acc) => Number(map.points.find((p) => p.labels[1] === acc).labels[0]);
+    const [low, high] = [rowOf(first), rowOf(second)].sort((a, b) => a - b);
+    const column = Math.floor((high - 1) / 100) * 100 + 1;
+    const name = `dists/primates/dSubMat_1_100_${column}_${column + 99}.txt`;
+    expect(low).toBeLessThanOrEqual(100);
+    const width = Math.min(100, 148 - column + 1);
+    const expected = Number(read(name).trim().split('\n')[width * (low - 1) + high - column]);
+
+    await selectBySearch(page, first);
+    await page.locator('#addFrom').click();
+    await selectBySearch(page, second);
+    await page.locator('#addTo').click();
+    await expect(page.locator('#outputDist')).toHaveValue(String(expected));
+
+    // A part of the built map can be built too, still from the published distances.
+    await page.locator('.term', { hasText: /^Catarrhini$/ }).click();
+    await page.locator('#buildSelection').click();
+    await expect(page.locator('#buildPanel')).toContainText('published distances');
+    await page.locator('#startBuild').click();
+    await page.locator('#openBuilt').click();
+    await page.waitForFunction(() => window.modmaps);
+    expect((await drawn(page)).points).toBeLessThan(115);
+    expect(await page.evaluate(() => window.modmaps.map.source.map)).toBe('primates');
+});
+
+test('a map built before the origin was recorded finds it again', async ({ page }) => {
+    await open(page, 'map=primates');
+    await page.locator('#tosearch').fill('lemur');
+    await page.getByRole('button', { name: 'Build a map from these' }).click();
+    await page.locator('#startBuild').click();
+    await page.locator('#openBuilt').click();
+    await page.waitForFunction(() => window.modmaps);
+    // Make the stored map look like one from before.
+    await page.evaluate(async () => {
+        const id = new URLSearchParams(window.location.search).get('mapid');
+        const db = await new Promise((resolve) => {
+            const request = indexedDB.open('modmaps', 1);
+            request.onsuccess = () => resolve(request.result);
+        });
+        const store = () => db.transaction('maps', 'readwrite').objectStore('maps');
+        const done = (request) => new Promise((resolve) => (request.onsuccess = () => resolve(request.result)));
+        const data = JSON.parse(await done(store().get(id)));
+        delete data.source;
+        await done(store().put(JSON.stringify(data), id));
+    });
+    await page.reload();
+    await page.waitForFunction(() => window.modmaps);
+    await page.locator('#tosearch').fill('lemur');
+    await page.locator('.hit').first().click();
+    await expect(page.locator('#addFrom')).toBeVisible();
+});
+
 test('search matches can be built into a map', async ({ page }) => {
     await open(page, 'map=primates');
     await page.locator('#tosearch').fill('lemur');
