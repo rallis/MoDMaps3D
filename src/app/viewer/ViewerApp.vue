@@ -24,7 +24,8 @@ const dimension = (value, fallback) => ([1, 2, 3, 4, 5].includes(Number(value)) 
 const isLocal = /^(local\d*$|sel-)/.test(mapid);
 // Where this map's published distances and images are, if anywhere.
 const origin = shallowRef(null);
-const folder = computed(() => (origin.value ? distanceFolder(origin.value.map) : null));
+// Maps made by the Python pipeline name their own folder.
+const folder = computed(() => (origin.value ? origin.value.folder ?? distanceFolder(origin.value.map) : null));
 const phone = window.innerWidth <= 700;
 
 const stage = ref(null);

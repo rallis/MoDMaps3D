@@ -1,4 +1,10 @@
 node_modules/
+# Python pipeline: environment, downloads and generated maps
+pipeline/.venv/
+pipeline/work/
+__pycache__/
+maps/local/
+dists/local/
 site/
 test-results/
 playwright-report/

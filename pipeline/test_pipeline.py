@@ -1,0 +1,64 @@
+"""Quick checks without network: .venv/bin/python -m unittest -v test_pipeline"""
+import unittest
+
+import numpy as np
+
+from ncbi import parse_fasta, parse_summary
+from step3_select import grouped
+from step4_signatures import signature
+from step5_distances import Distances
+from step6_mds import full_mds, landmark_mds
+
+def sequences(count=40, length=3000, seed=3):
+    """Variants of one sequence, like genomes of one species."""
+    rng = np.random.default_rng(seed)
+    base = rng.integers(0, 4, length)
+    out = []
+    for i in range(count):
+        copy = base.copy()
+        where = rng.choice(length, size=5 + i, replace=False)
+        copy[where] = rng.integers(0, 4, len(where))
+        out.append("".join("ACGT"[c] for c in copy))
+    return out
+
+
+class PipelineTest(unittest.TestCase):
+    def test_fasta_and_summary(self):
+        self.assertEqual(parse_fasta(">AB123.2 Homo sapiens\nacgtn\nACGTA\n>gb|CD9.1| x\nAC\n"),
+                         {"AB123": "ACGTNACGTA", "CD9": "AC"})
+        record = parse_summary({"accessionversion": "AB123.2", "title": "Homo sapiens isolate A", "organism": "Homo sapiens",
+                                "subtype": "isolate|country|haplogroup", "subname": "A|Peru|D1f"})
+        self.assertEqual(record["accession"], "AB123")
+        self.assertEqual(record["qualifiers"], {"organism": "Homo sapiens", "isolate": "A", "country": "Peru", "haplogroup": "D1f"})
+
+    def test_signature_drops_unknown_bases(self):
+        self.assertEqual(signature("AANAA", 2).tolist(), [0])
+        self.assertEqual(signature("acgt", 2).tolist(), [1, 6, 11])
+
+    def test_distances_equal_the_set_formula(self):
+        signatures = [signature(s, 9) for s in sequences()]
+        engine = Distances(np.concatenate(signatures), np.cumsum([0] + [len(s) for s in signatures]), 9)
+        got = engine.rows(np.arange(len(signatures)))
+        for i, a in enumerate(signatures):
+            for j, b in enumerate(signatures):
+                a_set, b_set = set(a.tolist()), set(b.tolist())
+                self.assertAlmostEqual(float(got[i, j]), 1 - len(a_set & b_set) / len(a_set | b_set), places=6)
+
+    def test_landmarks_with_every_point_equal_full_mds(self):
+        cloud = np.random.default_rng(5).random((60, 6)) * [9, 7, 5, 4, 3, 2]
+        distances = np.linalg.norm(cloud[:, None] - cloud[None], axis=2)
+        full, _ = full_mds(distances)
+        landmark, _ = landmark_mds(distances, np.arange(60))
+        for axis in range(5):
+            self.assertGreater(abs(np.corrcoef(full[:, axis], landmark[:, axis])[0, 1]), 0.9999)
+
+    def test_macro_groups_match_the_published_legend(self):
+        records = [{"qualifiers": {"haplogroup": h}} for h in ["L2", "H1", "H2", "M7", "C4", "U5"]]
+        args = type("Args", (), {"group": "macro", "min_count": 1})
+        groups = grouped(records, args)
+        self.assertEqual([(label, color) for label, color, _ in groups],
+                         [("L (1)", "green"), ("H (2) / U (1)", "blue"), ("M (1) / C (1)", "red")])
+
+
+if __name__ == "__main__":
+    unittest.main()

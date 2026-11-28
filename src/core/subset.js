@@ -42,7 +42,7 @@ export function subsetMap(source, indices, points, origin = null) {
         legendLabels: legend,
         caption: `${title.replace(/ \(selection\)$/, '')} (selection)#${material}#${indices.length} sequences#${distance}#NA`,
         points: indices.map((index, i) => ({ coords: points[i], labels: source.points[index].labels })),
-        source: origin && { map: origin.map, size: origin.size, rows: indices.map((i) => origin.rows[i]) },
+        source: origin && { ...origin, rows: indices.map((i) => origin.rows[i]) },
     });
 }
 
