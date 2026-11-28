@@ -194,17 +194,17 @@ export class MapViewer {
 
     /**
      * Translucent shells around groups of points, with lines between them.
-     * bubbles: [{ color, parts }], each part a list of positions in -1..1 to wrap.
-     * links: [[a, b]] between bubbles. strong: the bubble to emphasise.
+     * hulls: [{ color, parts }], each part a list of positions in -1..1 to wrap.
+     * links: [[a, b]] between hulls. strong: the hull to emphasise.
      */
-    setBubbles(bubbles, links = [], strong = -1) {
-        this.clearBubbles();
-        this.bubbles = new THREE.Group();
+    setHulls(hulls, links = [], strong = -1) {
+        this.clearHulls();
+        this.hulls = new THREE.Group();
         const vector = ([x, y, z]) => new THREE.Vector3(x * SCALE, y * SCALE, z * SCALE);
         const middle = (points) => points.reduce((sum, p) => sum.add(p), new THREE.Vector3()).divideScalar(points.length);
-        // Links meet at the middle of each bubble's largest part.
-        const centres = bubbles.map(({ parts }) => middle(parts.reduce((a, b) => (b.length > a.length ? b : a)).map(vector)));
-        bubbles.flatMap(({ color, parts }, n) => parts.map((part) => ({ color, part, n }))).forEach(({ color, part, n }) => {
+        // Links meet at the middle of each hull's largest part.
+        const centres = hulls.map(({ parts }) => middle(parts.reduce((a, b) => (b.length > a.length ? b : a)).map(vector)));
+        hulls.flatMap(({ color, parts }, n) => parts.map((part) => ({ color, part, n }))).forEach(({ color, part, n }) => {
             const points = part.map(vector);
             const centre = middle(points);
             let geometry = null;
@@ -227,27 +227,27 @@ export class MapViewer {
             }));
             const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 15),
                 new THREE.LineBasicMaterial({ color, transparent: true, opacity: emphasis ? 0.9 : 0.35 }));
-            this.bubbles.add(shell, edges);
+            this.hulls.add(shell, edges);
         });
         if (links.length) {
             const ends = links.flatMap(([a, b]) => [centres[a], centres[b]]);
-            this.bubbles.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ends),
+            this.hulls.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ends),
                 new THREE.LineBasicMaterial({ color: this.edges.color, depthTest: false })));
         }
-        this.bubbleCount = bubbles.length;
-        this.group.add(this.bubbles);
+        this.hullCount = hulls.length;
+        this.group.add(this.hulls);
         this.dirty = true;
     }
 
-    clearBubbles() {
-        if (!this.bubbles) return;
-        this.group.remove(this.bubbles);
-        this.bubbles.traverse((object) => {
+    clearHulls() {
+        if (!this.hulls) return;
+        this.group.remove(this.hulls);
+        this.hulls.traverse((object) => {
             object.geometry?.dispose();
             object.material?.dispose();
         });
-        this.bubbles = null;
-        this.bubbleCount = 0;
+        this.hulls = null;
+        this.hullCount = 0;
         this.dirty = true;
     }
 

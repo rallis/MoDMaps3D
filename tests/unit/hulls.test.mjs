@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
 import { createRequire } from 'node:module';
-import { childGroups, clouds, hierarchy,spanningTree, startPath, trimmed } from '../../src/core/bubbles.js';
+import { childGroups, clouds, hierarchy,spanningTree, startPath, trimmed } from '../../src/core/hulls.js';
 import { parseMapJson } from '../../src/core/mapFile.js';
 
 const require = createRequire(import.meta.url);

@@ -1,9 +1,9 @@
-// Groups for "bubbles": the sub-groups under a place in a hierarchy, and how
+// Groups for convex hulls: the sub-groups under a place in a hierarchy, and how
 // they are linked. No drawing here.
 import { sourceQualifiers } from './genbank.js';
 import { lineage } from './taxonomy.js';
 
-export const MAX_BUBBLES = 8;
+export const MAX_HULLS = 8;
 
 /**
  * The path of every point from the top of its hierarchy:
@@ -43,7 +43,7 @@ export function hierarchy(map) {
 
 const under = (path, prefix) => prefix.every((name, i) => path[i] === name);
 
-/** The part all points share, which would otherwise be a single bubble. */
+/** The part all points share, which would otherwise be a single hull. */
 export function startPath({ paths }, prefix = []) {
     const path = [...prefix];
     for (;;) {
@@ -63,7 +63,7 @@ export function startPath({ paths }, prefix = []) {
  * The sub-groups directly under `prefix`, largest first:
  * { groups: [{ name, indices }], others: number of points in smaller groups }
  */
-export function childGroups({ paths }, prefix, limit = MAX_BUBBLES) {
+export function childGroups({ paths }, prefix, limit = MAX_HULLS) {
     const found = new Map();
     paths.forEach((path, i) => {
         if (path.length <= prefix.length || !under(path, prefix)) return;
@@ -84,7 +84,7 @@ export function centroid(map, indices) {
 
 /**
  * The points without the farthest few, so that one stray does not inflate a
- * bubble. Small groups are kept whole.
+ * hull. Small groups are kept whole.
  */
 export function trimmed(positions, fraction = 0.02) {
     if (positions.length < 50) return positions;
