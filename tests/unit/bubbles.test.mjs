@@ -44,7 +44,10 @@ test('the highlight colour avoids the colours of the map', async () => {
     assert.strictEqual(contrastColor(['green', 'blue', 'red', 'silver']), '#ffe600');
     // Vertebrata already has yellow.
     assert.strictEqual(contrastColor(load('vertebrata').colors), '#ff1fd1');
-    assert.notStrictEqual(contrastColor(['orange']), '#ffe600');
+    // Never a colour of a family the map already uses.
+    for (const slug of ['haplogroups-african', 'mammals', 'protists-mtdna']) {
+        assert.strictEqual(contrastColor(load(slug).colors), '#ff1fd1', slug);
+    }
 });
 
 test('separate clusters are wrapped separately', () => {

@@ -9,8 +9,14 @@ const NAMED = {
 
 // Bright colours, in order of preference.
 export const HIGHLIGHTS = ['#ffe600', '#ff1fd1', '#00e5ff', '#28ee2f', '#ff8c00'];
+// A highlight is not used on a map that has a colour of the same family:
+// a brighter green still reads as green.
+const FAMILY = {
+    '#ffe600': ['yellow'], '#ff1fd1': ['magenta'], '#00e5ff': ['cyan'],
+    '#28ee2f': ['green', 'lime', 'seagreen'], '#ff8c00': ['orange'],
+};
 // Far enough apart to tell at a glance (CIE76 difference).
-const ENOUGH = 60;
+const ENOUGH = 40;
 
 function lab(hex) {
     const [r, g, b] = [1, 3, 5].map((at) => {
@@ -35,6 +41,9 @@ export function contrastColor(used) {
         .map((name) => (/^#[0-9a-f]{6}$/i.test(name) ? name : NAMED[String(name).toLowerCase()]))
         .filter(Boolean);
     const nearest = (candidate) => Math.min(...taken.map((color) => difference(candidate, color)));
-    return HIGHLIGHTS.find((c) => nearest(c) >= ENOUGH)
-        ?? HIGHLIGHTS.reduce((best, c) => (nearest(c) > nearest(best) ? c : best));
+    const names = new Set(used.map((name) => String(name).toLowerCase()));
+    const free = HIGHLIGHTS.filter((c) => !FAMILY[c].some((name) => names.has(name)));
+    const candidates = free.length ? free : HIGHLIGHTS;
+    return candidates.find((c) => nearest(c) >= ENOUGH)
+        ?? candidates.reduce((best, c) => (nearest(c) > nearest(best) ? c : best));
 }
