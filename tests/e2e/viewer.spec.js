@@ -106,10 +106,38 @@ test('a selected point shows a photo of its species', async ({ page }) => {
             content_urls: { desktop: { page: 'https://en.wikipedia.org/wiki/Slow_loris' } },
         },
     }));
+    // The picture itself, held back so that the spinner can be seen.
+    let release;
+    const held = new Promise((resolve) => (release = resolve));
+    await page.route(/thumb\.wikimedia\.org/, async (route) => {
+        await held;
+        await route.fulfill({
+            contentType: 'image/svg+xml',
+            body: '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"/>',
+        });
+    });
     await open(page, 'map=primates');
     await selectBySearch(page, 'NC_002765');
+    await expect(page.locator('#speciesPhoto .spinner')).toBeVisible();
+    release();
+    await expect(page.locator('#speciesPhoto')).toHaveAttribute('data-status', 'ready');
     await expect(page.locator('#speciesPhoto')).toContainText('Slow loris');
     await expect(page.locator('#speciesPhoto img')).toHaveAttribute('src', 'https://thumb.wikimedia.org/loris.jpg');
+});
+
+test('without a photo the frame says so, and photos can be switched off', async ({ page }) => {
+    await open(page, 'map=primates'); // the shared setup answers 404
+    await selectBySearch(page, 'NC_002765');
+    await expect(page.locator('#speciesPhoto')).toHaveAttribute('data-status', 'none');
+    await expect(page.locator('#speciesPhoto')).toContainText('No photo available');
+    await page.getByRole('button', { name: 'View', exact: true }).click();
+    await page.getByLabel('Species photos').uncheck();
+    await expect(page.locator('#speciesPhoto')).toHaveCount(0);
+    await page.reload();
+    await page.waitForFunction(() => window.modmaps);
+    await selectBySearch(page, 'NC_002765');
+    await expect(page.locator('#pointInfoDiv')).toBeVisible();
+    await expect(page.locator('#speciesPhoto')).toHaveCount(0);
 });
 
 test('distance panel shows the published distance', async ({ page }) => {
