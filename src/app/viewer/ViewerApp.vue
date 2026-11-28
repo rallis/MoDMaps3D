@@ -193,7 +193,8 @@ function selectTerm(label, term, e) {
     const mode = e.shiftKey ? 'add' : e.altKey ? 'remove' : 'new';
     selection.value = combine(selection.value, pointsWithTerm(map.value, label, term), mode);
     chosenTerm.value = `${label}:${term}`;
-    pinned = true;
+    // The group is now marked in its own colour: mouseover carries on.
+    pinned = false;
     // With bubbles on, the name clicked also becomes the place they show.
     if (bubbles.on && tree.value?.kind === 'taxonomy' && label === 'Taxonomy') {
         const path = tree.value.paths[selected.value] ?? [];
@@ -535,7 +536,8 @@ onMounted(async () => {
         if (!origin.value && mapid.startsWith('sel-')) {
             recoverOrigin(map.value).then((found) => (origin.value = found)).catch(() => {});
         }
-        viewer = new MapViewer(stage.value, { onSelect: select });
+        // A click on empty space releases a kept point, so mouseover takes over again.
+        viewer = new MapViewer(stage.value, { onSelect: select, onMiss: () => (pinned = false) });
         viewer.hoverSelect = settings.hover;
         paint();
     } catch (e) {
