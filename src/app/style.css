@@ -122,6 +122,10 @@ pre { overflow: auto; max-height: 320px; background: var(--bg); padding: 10px; b
 .details dl { margin: 0 0 10px; }
 .details dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-top: 10px; }
 .details dd { margin: 0; overflow-wrap: anywhere; }
+.details dd.terms { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 3px; }
+.term { background: none; border: 1px solid transparent; border-radius: 6px; padding: 0 3px; text-align: left; text-decoration: underline dotted var(--muted); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.term:hover:not(:disabled) { background: var(--line); border-color: var(--line); }
+.term.chosen { border-color: var(--accent); text-decoration: none; font-weight: 600; }
 .details figure { margin: 12px 0 0; }
 /* A fixed frame, so that the panel does not jump while a photo loads. */
 .photo-frame { display: flex; align-items: center; justify-content: center; height: 180px; overflow: hidden; background: var(--line); border-radius: 8px; }

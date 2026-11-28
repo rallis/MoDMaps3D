@@ -6,7 +6,7 @@ import { legendEntries } from '../../core/MoDMap.js';
 import { loadDistance, loadMap, queryParams } from '../../io/mapStore.js';
 import { speciesPhoto } from '../../io/photo.js';
 import { matrixRows } from '../../core/distances.js';
-import { sourceQualifiers } from '../../core/genbank.js';
+import { pointsWithTerm, taxonomyRows } from '../../core/taxonomy.js';
 import { combine, pointInPolygon } from '../../core/selection.js';
 import BuildPanel from './BuildPanel.vue';
 import Highlight from '../Highlight.vue';
@@ -122,6 +122,7 @@ function marked() {
 }
 
 function setSelection(indices) {
+    chosenTerm.value = '';
     selection.value = indices;
     selected.value = null;
     viewer.highlight(marked());
@@ -167,7 +168,20 @@ function drawEnd(e) {
     setSelection(combine(selection.value, viewer.pointsInside(polygon, pointInPolygon), mode));
 }
 
-const useMatches = () => setSelection([...hits.value].sort((a, b) => a - b));
+// The term last used to select, to mark it in the panel.
+const chosenTerm = ref('');
+
+// Click a taxonomy name to select everything sharing it; Shift adds, Alt removes.
+// The details stay open, so one can go on up or down the lineage.
+function selectTerm(label, term, e) {
+    const mode = e.shiftKey ? 'add' : e.altKey ? 'remove' : 'new';
+    selection.value = combine(selection.value, pointsWithTerm(map.value, label, term), mode);
+    chosenTerm.value = `${label}:${term}`;
+    pinned = true;
+    viewer.highlight(selected.value === null ? selection.value : [...new Set([...selection.value, selected.value])]);
+}
+
+const useMatches = () =>setSelection([...hits.value].sort((a, b) => a - b));
 
 function build(indices) {
     open.results = false;
@@ -267,13 +281,7 @@ const details = computed(() => {
         rows: m.labelNames
             .map((label, column) => ({ label, value: String(m.points[i].labels[column]) }))
             .filter((row) => !['Acc', 'Name', 'Index'].includes(row.label) && row.value && row.value !== 'undefined')
-            .flatMap((row) => {
-                if (row.label !== 'Taxa') return [row];
-                return sourceQualifiers(row.value) ?? [{
-                    label: 'Taxonomy',
-                    value: row.value.replace(/[{}]/g, '').split(/\s{2,}|;\s*/).filter(Boolean).join(' › '),
-                }];
-            }),
+            .flatMap((row) => (row.label === 'Taxa' ? taxonomyRows(row.value) : [row])),
         image: cgrImage(m, mapid, i),
     };
 });
@@ -550,7 +558,15 @@ onBeforeUnmount(() => {
         <dl>
           <template v-for="row in details.rows" :key="row.label">
             <dt>{{ row.label }}</dt>
-            <dd>{{ row.value }}</dd>
+            <dd v-if="row.terms" class="terms">
+              <template v-for="(term, i) in row.terms" :key="i">
+                <span v-if="i" class="muted" aria-hidden="true">›</span>
+                <button class="term" :class="{ chosen: chosenTerm === `${row.label}:${term}` && selection.length }"
+                  :title="`Select all points with ${row.label.toLowerCase()} ${term} (Shift adds, Alt removes)`"
+                  @click="selectTerm(row.label, term, $event)">{{ term }}</button>
+              </template>
+            </dd>
+            <dd v-else>{{ row.value }}</dd>
           </template>
         </dl>
         <template v-if="folder">

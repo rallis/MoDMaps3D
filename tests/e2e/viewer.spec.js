@@ -140,6 +140,18 @@ test('without a photo the frame says so, and photos can be switched off', async 
     await expect(page.locator('#speciesPhoto')).toHaveCount(0);
 });
 
+test('a taxonomy name selects the points that share it', async ({ page }) => {
+    await open(page, 'map=primates');
+    await selectBySearch(page, 'NC_002765');
+    await page.locator('.term', { hasText: /^Strepsirrhini$/ }).click();
+    await expect(page.locator('#selectionBar')).toContainText('33 selected');
+    // The details stay, so the next level up can be tried at once.
+    await page.locator('.term', { hasText: /^Primates$/ }).click();
+    await expect(page.locator('#selectionBar')).toContainText('148 selected');
+    await page.locator('.term', { hasText: /^Strepsirrhini$/ }).click({ modifiers: ['Alt'] });
+    await expect(page.locator('#selectionBar')).toContainText('115 selected');
+});
+
 test('distance panel shows the published distance', async ({ page }) => {
     await open(page, `mapid=${PRIMATES}`);
     const map = parseMap(read(`maps/${PRIMATES}`));
