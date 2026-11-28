@@ -164,6 +164,7 @@ const downloadScript = async (name) => saveAs(new Blob([await loadText(`extra/${
 
   <div v-if="status.running || status.error || result.id || result.offline" id="stepstatus" class="card" aria-live="polite">
     <p v-if="status.running">
+      <span class="spinner" aria-hidden="true"></span>
       {{ status.step || 'Starting' }}
       <progress v-if="status.fraction !== null" :value="status.fraction" max="1"></progress>
       <span v-if="status.fraction !== null">{{ Math.round(status.fraction * 100) }}%</span>
