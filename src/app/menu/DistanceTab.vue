@@ -46,7 +46,7 @@ function sample(first, second) {
     <button id="computedist" type="submit" class="primary" :disabled="running">Compute AID distance</button>
   </form>
   <div v-if="running || error || result" id="aidinfo" class="card" aria-live="polite">
-    <p v-if="running">Fetching from NCBI…</p>
+    <p v-if="running"><span class="spinner" aria-hidden="true"></span>Fetching from NCBI and computing…</p>
     <p v-if="error" class="problem">{{ error }}</p>
     <template v-if="result">
       <p v-for="info in result.infos" :key="info.accession_number">

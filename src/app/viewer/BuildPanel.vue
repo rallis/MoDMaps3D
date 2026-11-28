@@ -142,6 +142,7 @@ const n = (value) => value.toLocaleString();
               Nothing is fetched from NCBI. Downloads {{ n(files.length) }} matrix file{{ files.length === 1 ? '' : 's' }}.</p>
             <template v-if="state === 'loading' || state === 'computing'">
               <p aria-live="polite">
+                <span class="spinner" aria-hidden="true"></span>
                 <span v-if="state === 'loading'">Collecting distances: {{ progress.done }} of {{ progress.total }} files</span>
                 <span v-else>Running MDS<span v-if="progress.step">, step {{ progress.step }}</span></span>
                 · {{ seconds }} s
