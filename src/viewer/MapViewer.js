@@ -174,6 +174,22 @@ export class MapViewer {
         return hit ? hit.instanceId : -1;
     }
 
+    /** Indices of the points drawn inside a polygon given in page coordinates. */
+    pointsInside(polygon, contains) {
+        const rect = this.renderer.domElement.getBoundingClientRect();
+        this.scene.updateMatrixWorld();
+        this.camera.updateMatrixWorld();
+        const p = new THREE.Vector3();
+        const inside = [];
+        this.positions.forEach((position, i) => {
+            p.copy(position).applyMatrix4(this.group.matrixWorld).project(this.camera);
+            if (p.z > 1) return;
+            const at = [rect.left + ((p.x + 1) / 2) * rect.width, rect.top + ((1 - p.y) / 2) * rect.height];
+            if (contains(at, polygon)) inside.push(i);
+        });
+        return inside;
+    }
+
     bindPointer() {
         const canvas = this.renderer.domElement;
         canvas.style.touchAction = 'none';

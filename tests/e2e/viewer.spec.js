@@ -103,6 +103,44 @@ test('the theme choice is applied and remembered', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
+test('draw a selection and build a map from it', async ({ page }) => {
+    await open(page, 'map=primates');
+    await page.getByRole('button', { name: 'Select', exact: true }).click();
+    // An outline around the whole middle of the screen.
+    const { width, height } = page.viewportSize();
+    await page.mouse.move(width * 0.15, height * 0.15);
+    await page.mouse.down();
+    for (const [x, y] of [[0.85, 0.15], [0.85, 0.85], [0.15, 0.85], [0.15, 0.16]]) {
+        await page.mouse.move(width * x, height * y, { steps: 5 });
+    }
+    await page.mouse.up();
+    await expect(page.locator('#selectionBar')).toContainText('148 selected');
+    await page.locator('#buildSelection').click();
+    await expect(page.locator('#buildPanel')).toContainText('148 × 148');
+    await page.locator('#startBuild').click();
+    await page.locator('#openBuilt').click();
+    await expect(page).toHaveURL(/mapid=sel-/);
+    await page.waitForFunction(() => window.modmaps);
+    expect((await drawn(page)).points).toBe(148);
+    await expect(page.locator('.title')).toContainText('selection');
+});
+
+test('search matches can be built into a map', async ({ page }) => {
+    await open(page, 'map=primates');
+    await page.locator('#tosearch').fill('lemur');
+    await page.getByRole('button', { name: 'Build a map from these' }).click();
+    await page.locator('#startBuild').click();
+    await expect(page.locator('#openBuilt')).toBeVisible();
+});
+
+test('a map without a distance matrix says so', async ({ page }) => {
+    await open(page, 'map=haplogroups-african');
+    await page.locator('#tosearch').fill('L2b2');
+    await page.getByRole('button', { name: 'Build a map from these' }).click();
+    await expect(page.locator('#buildPanel')).toContainText('no published distance matrix');
+    await expect(page.locator('#fromNcbi')).toBeVisible();
+});
+
 test('an address outside maps/ is refused', async ({ page }) => {
     await page.goto('/load.html?mapid=..%2Fpackage.json');
     await expect(page.locator('.viewer-error')).toContainText('not valid');
