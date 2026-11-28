@@ -1,5 +1,6 @@
 // The 3D scene: draws points, rotates, zooms and picks. Knows nothing about Vue.
 import * as THREE from 'three';
+import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
 
 // Coordinates are -1..1; the box around them is -3.5..3.5.
 export const SCALE = 3;
@@ -172,6 +173,65 @@ export class MapViewer {
         this.raycaster.setFromCamera(pointer, this.camera);
         const hit = this.raycaster.intersectObject(this.mesh)[0];
         return hit ? hit.instanceId : -1;
+    }
+
+    /**
+     * Translucent shells around groups of points, with lines between them.
+     * bubbles: [{ color, parts }], each part a list of positions in -1..1 to wrap.
+     * links: [[a, b]] between bubbles. strong: the bubble to emphasise.
+     */
+    setBubbles(bubbles, links = [], strong = -1) {
+        this.clearBubbles();
+        this.bubbles = new THREE.Group();
+        const vector = ([x, y, z]) => new THREE.Vector3(x * SCALE, y * SCALE, z * SCALE);
+        const middle = (points) => points.reduce((sum, p) => sum.add(p), new THREE.Vector3()).divideScalar(points.length);
+        // Links meet at the middle of each bubble's largest part.
+        const centres = bubbles.map(({ parts }) => middle(parts.reduce((a, b) => (b.length > a.length ? b : a)).map(vector)));
+        bubbles.flatMap(({ color, parts }, n) => parts.map((part) => ({ color, part, n }))).forEach(({ color, part, n }) => {
+            const points = part.map(vector);
+            const centre = middle(points);
+            let geometry = null;
+            if (points.length >= 4) {
+                try {
+                    geometry = new ConvexGeometry(points);
+                    if (!geometry.attributes.position?.count) geometry = null;
+                } catch {
+                    geometry = null; // all in one plane
+                }
+            }
+            if (!geometry) {
+                const reach = points.reduce((max, p) => Math.max(max, p.distanceTo(centre)), 0);
+                geometry = new THREE.SphereGeometry(Math.max(reach, 3 * this.radius), 24, 16);
+                geometry.translate(centre.x, centre.y, centre.z);
+            }
+            const emphasis = n === strong;
+            const shell = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
+                color, transparent: true, opacity: emphasis ? 0.34 : 0.14, depthWrite: false, side: THREE.DoubleSide,
+            }));
+            const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 15),
+                new THREE.LineBasicMaterial({ color, transparent: true, opacity: emphasis ? 0.9 : 0.35 }));
+            this.bubbles.add(shell, edges);
+        });
+        if (links.length) {
+            const ends = links.flatMap(([a, b]) => [centres[a], centres[b]]);
+            this.bubbles.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ends),
+                new THREE.LineBasicMaterial({ color: this.edges.color, depthTest: false })));
+        }
+        this.bubbleCount = bubbles.length;
+        this.group.add(this.bubbles);
+        this.dirty = true;
+    }
+
+    clearBubbles() {
+        if (!this.bubbles) return;
+        this.group.remove(this.bubbles);
+        this.bubbles.traverse((object) => {
+            object.geometry?.dispose();
+            object.material?.dispose();
+        });
+        this.bubbles = null;
+        this.bubbleCount = 0;
+        this.dirty = true;
     }
 
     /** Indices of the points drawn inside a polygon given in page coordinates. */

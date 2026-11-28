@@ -192,6 +192,23 @@ for (const [name, points] of [['haplogroups-2026', 21209], ['haplogroups-2026-cl
     });
 }
 
+test('bubbles are off until asked for, then follow the taxonomy', async ({ page }) => {
+    await open(page, 'map=primates');
+    await expect(page.locator('#bubbleCard')).toHaveCount(0);
+    const shells = () => page.evaluate(() => window.modmaps.viewer.bubbleCount ?? 0);
+    expect(await shells()).toBe(0);
+    await page.getByRole('button', { name: 'View', exact: true }).click();
+    await page.getByLabel('Bubbles around sub-groups').check();
+    await expect(page.locator('#bubbleCard')).toContainText('Haplorrhini');
+    expect(await shells()).toBe(2);
+    await page.locator('#bubbleCard .bubble-name', { hasText: 'Strepsirrhini' }).click();
+    await expect(page.locator('#bubbleCard .crumbs')).toContainText('Strepsirrhini');
+    await page.locator('#bubbleCard').getByRole('button', { name: /^Select / }).first().click();
+    await expect(page.locator('#selectionBar')).toContainText('selected');
+    await page.getByRole('button', { name: 'Turn bubbles off' }).click();
+    expect(await shells()).toBe(0);
+});
+
 test('short names work and matching text is marked', async ({ page }) => {
     await open(page, 'map=primates');
     await page.locator('#tosearch').fill('loris');
