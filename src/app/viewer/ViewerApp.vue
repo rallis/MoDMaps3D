@@ -31,7 +31,7 @@ const radius = number(params.radius, 0.04);
 const settings = reactive({
     dims: [dimension(params.dim1, 1), dimension(params.dim2, 2), dimension(params.dim3, 3)],
     radius: radius > 0 && radius <= 0.1 ? radius : 0.04,
-    color: /^[0-9a-f]{6}$/i.test(params.highlightcolor) ? `#${params.highlightcolor.toLowerCase()}` : '#ff7a00',
+    color: /^[0-9a-f]{6}$/i.test(params.highlightcolor) ? `#${params.highlightcolor.toLowerCase()}` : '#28ee2f',
     hover: false,
 });
 const open = reactive({ legend: !phone, settings: false, results: false });
@@ -313,7 +313,7 @@ onBeforeUnmount(() => {
         </div>
       </header>
 
-      <section v-show="open.settings" class="float settings" aria-label="View settings">
+      <section v-show="open.settings" class="float settings" :class="{ beside: details }" aria-label="View settings">
         <label v-for="(_, axis) in settings.dims" :key="axis" class="row between">
           {{ ['X', 'Y', 'Z'][axis] }} axis
           <select :id="`dim${axis + 1}`" v-model.number="settings.dims[axis]">

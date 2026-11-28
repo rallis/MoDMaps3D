@@ -100,6 +100,7 @@ pre { overflow: auto; max-height: 320px; background: var(--bg); padding: 10px; b
 .actions { display: flex; gap: 8px; justify-self: end; }
 .actions button.active { border-color: var(--accent); }
 .settings { position: absolute; top: 68px; right: 12px; width: 250px; padding: 8px 14px 12px; z-index: 2; }
+.settings.beside { right: 324px; } /* next to the point details, not over them */
 .help { font-size: 12px; margin: 10px 0 0; }
 .legend-card { position: absolute; left: 12px; bottom: 12px; max-width: min(280px, calc(100vw - 24px)); max-height: 55vh; display: flex; flex-direction: column; }
 .legend-toggle { display: flex; justify-content: space-between; gap: 24px; border: 0; background: none; font-weight: 600; }
@@ -129,7 +130,7 @@ pre { overflow: auto; max-height: 320px; background: var(--bg); padding: 10px; b
   .search { grid-column: 1 / -1; grid-row: 2; }
   .title p { display: none; }
   .actions .segmented { display: none; }
-  .settings { top: 118px; }
+  .settings, .settings.beside { top: 118px; right: 12px; z-index: 4; }
   .details { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 55vh; z-index: 3; }
   .legend-card { max-height: 40vh; }
   .measure { bottom: 60px; white-space: normal; flex-wrap: wrap; width: calc(100vw - 24px); }
