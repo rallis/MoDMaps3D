@@ -57,6 +57,25 @@ test('clicking a point selects it', async ({ page }) => {
     await expect(page.locator('#pointInfoDiv')).toContainText('NCBI');
 });
 
+test('hovering shows a point, and a click keeps it', async ({ page }) => {
+    await open(page, 'map=primates');
+    const at = (i) => page.evaluate((index) => {
+        const { viewer } = window.modmaps;
+        viewer.camera.updateMatrixWorld();
+        const p = viewer.positions[index].clone().project(viewer.camera);
+        return { x: ((p.x + 1) / 2) * window.innerWidth, y: ((1 - p.y) / 2) * window.innerHeight };
+    }, i);
+    const first = await at(0);
+    await page.mouse.move(first.x, first.y);
+    await expect(page.locator('#pointInfoDiv')).toBeVisible();
+    await page.mouse.click(first.x, first.y);
+    const kept = await page.locator('#pointInfoDiv h2').innerText();
+    const other = await at(147);
+    await page.mouse.move(other.x, other.y);
+    await page.waitForTimeout(300);
+    await expect(page.locator('#pointInfoDiv h2')).toHaveText(kept);
+});
+
 test('distance panel shows the published distance', async ({ page }) => {
     await open(page, `mapid=${PRIMATES}`);
     const map = parseMap(read(`maps/${PRIMATES}`));
