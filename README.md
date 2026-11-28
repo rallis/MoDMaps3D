@@ -34,3 +34,6 @@ General Shortcuts:
 <li>Ctrl + Alt + N = Toggle visibility of left menu</li>
 </ul>
 
+
+#### Run locally:
+`./dev.sh` (needs Python 3.7+), then open http://localhost:8027. Pass a port to use another one: `./dev.sh 8100`.
