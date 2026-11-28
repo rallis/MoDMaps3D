@@ -3,7 +3,7 @@ import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, reactive, ref,
 import { MapViewer } from '../../viewer/MapViewer.js';
 import { cgrImage, distanceFolder, findMap } from '../../core/catalog.js';
 import { legendEntries } from '../../core/MoDMap.js';
-import { loadDistance, loadMap, queryParams, recoverOrigin } from '../../io/mapStore.js';
+import { hasMatrix, loadDistance, loadMap, queryParams, recoverOrigin } from '../../io/mapStore.js';
 import { originOf } from '../../core/subset.js';
 import { speciesPhoto } from '../../io/photo.js';
 import { pointsWithTerm, taxonomyRows } from '../../core/taxonomy.js';
@@ -25,7 +25,16 @@ const isLocal = /^(local\d*$|sel-)/.test(mapid);
 // Where this map's published distances and images are, if anywhere.
 const origin = shallowRef(null);
 // Maps made by the Python pipeline name their own folder.
-const folder = computed(() => (origin.value ? origin.value.folder ?? distanceFolder(origin.value.map) : null));
+const matrixPresent = ref(false);
+const folder = computed(() => {
+    const name = origin.value ? origin.value.folder ?? distanceFolder(origin.value.map) : null;
+    return name && matrixPresent.value ? name : null;
+});
+watch(origin, async (value) => {
+    matrixPresent.value = false;
+    const name = value ? value.folder ?? distanceFolder(value.map) : null;
+    if (name) matrixPresent.value = await hasMatrix(name);
+});
 const phone = window.innerWidth <= 700;
 
 const stage = ref(null);
@@ -611,7 +620,7 @@ onBeforeUnmount(() => {
         <p v-if="selecting" class="muted">{{ modeHelp }} Hold Space to rotate. Points behind your outline are included.</p>
       </section>
 
-      <BuildPanel v-if="building" :map="map" :map-name="mapid" :origin="origin" :indices="building" @close="building = null" />
+      <BuildPanel v-if="building" :map="map" :map-name="mapid" :origin="folder ? origin : null" :indices="building" @close="building = null" />
 
       <div v-if="hint && selected !== null" id="escHint" class="float hint" role="status">
         <span>To deselect the point, press <kbd>Esc</kbd>.</span>
