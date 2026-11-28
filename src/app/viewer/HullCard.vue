@@ -1,5 +1,5 @@
 <script setup>
-// The list of bubbles: where we are in the hierarchy, and its sub-groups.
+// The list of hulls: where we are in the hierarchy, and its sub-groups.
 import { computed } from 'vue';
 
 const props = defineProps({
@@ -18,10 +18,10 @@ const crumbs = computed(() => props.path.map((name, i) => ({ name, depth: i + 1 
 </script>
 
 <template>
-  <section id="bubbleCard" class="float bubble-card" aria-label="Bubbles">
+  <section id="hullCard" class="float hull-card" aria-label="Convex hulls">
     <header>
-      <strong>Bubbles · {{ LEVEL[kind] }}</strong>
-      <button class="close" aria-label="Turn bubbles off" @click="emit('close')">×</button>
+      <strong>Convex hulls · {{ LEVEL[kind] }}</strong>
+      <button class="close" aria-label="Turn convex hulls off" @click="emit('close')">×</button>
     </header>
     <p class="crumbs">
       <button class="link" @click="emit('go', 0)">Top</button>
@@ -34,16 +34,16 @@ const crumbs = computed(() => props.path.map((name, i) => ({ name, depth: i + 1 
     <ul v-if="groups.length">
       <li v-for="(group, i) in groups" :key="group.name" @mouseenter="emit('hover', i)" @mouseleave="emit('hover', -1)">
         <span class="swatch" :style="{ background: group.color }"></span>
-        <button class="bubble-name" :title="`Show the sub-groups of ${group.name}`" @click="emit('go', path.length + 1, group.name)">{{ group.name }}</button>
+        <button class="hull-name" :title="`Show the sub-groups of ${group.name}`" @click="emit('go', path.length + 1, group.name)">{{ group.name }}</button>
         <span class="muted">{{ group.indices.length.toLocaleString() }}</span>
-        <button class="bubble-select" :aria-label="`Select ${group.name}`" @click="emit('select', group)">Select</button>
+        <button class="hull-select" :aria-label="`Select ${group.name}`" @click="emit('select', group)">Select</button>
       </li>
     </ul>
     <p v-else class="muted">No further sub-groups here.</p>
     <p v-if="others" class="muted">{{ others.toLocaleString() }} more points in smaller groups, not drawn.</p>
     <label class="check"><input type="checkbox" :checked="split" @change="emit('split', $event.target.checked)"> Wrap separate clusters separately</label>
-    <label class="check"><input type="checkbox" :checked="links" @change="emit('links', $event.target.checked)"> Link nearest bubbles</label>
-    <p class="muted note-small">Shells leave out the farthest 2% of a group. Links join the closest group centres
+    <label class="check"><input type="checkbox" :checked="links" @change="emit('links', $event.target.checked)"> Link nearest convex hulls</label>
+    <p class="muted note-small">Hulls leave out the farthest 2% of a group. Links join the closest group centres
       (in the map's 5 dimensions); they are not an evolutionary tree.</p>
   </section>
 </template>

@@ -8,9 +8,9 @@ import { originOf } from '../../core/subset.js';
 import { speciesPhoto } from '../../io/photo.js';
 import { pointsWithTerm, taxonomyRows } from '../../core/taxonomy.js';
 import { combine, pointInPolygon } from '../../core/selection.js';
-import { centroid, childGroups, clouds,hierarchy, spanningTree, startPath, trimmed } from '../../core/bubbles.js';
+import { centroid, childGroups, clouds,hierarchy, spanningTree, startPath, trimmed } from '../../core/hulls.js';
 import { contrastColor } from '../../core/colors.js';
-import BubbleCard from './BubbleCard.vue';
+import HullCard from './HullCard.vue';
 import BuildPanel from './BuildPanel.vue';
 import SaveDialog from './SaveDialog.vue';
 import Highlight from '../Highlight.vue';
@@ -199,13 +199,13 @@ function selectTerm(label, term, e) {
     chosenTerm.value = `${label}:${term}`;
     // The group is now marked in its own colour: mouseover carries on.
     pinned = false;
-    // With bubbles on, the name clicked also becomes the place they show.
-    if (bubbles.on && tree.value?.kind === 'taxonomy' && label === 'Taxonomy') {
+    // With hulls on, the name clicked also becomes the place they show.
+    if (hulls.on && tree.value?.kind === 'taxonomy' && label === 'Taxonomy') {
         const path = tree.value.paths[selected.value] ?? [];
         const at = path.indexOf(term);
         if (at >= 0) {
-            bubbles.hover = -1;
-            bubbles.path = path.slice(0, at + 1);
+            hulls.hover = -1;
+            hulls.path = path.slice(0, at + 1);
         }
     }
     if (selected.value === null) viewer.highlight(selection.value);
@@ -220,53 +220,53 @@ function build(indices) {
     building.value = [...indices];
 }
 
-// Bubbles: off by default on every map.
-const BUBBLE_COLORS = ['#e8590c', '#7048e8', '#0ca678', '#d6336c', '#1c7ed6', '#f59f00', '#5c940d', '#495057'];
-const bubbles = reactive({ on: false, path: [], links: true, split: true, hover: -1 });
+// Hulls: off by default on every map.
+const HULL_COLORS = ['#e8590c', '#7048e8', '#0ca678', '#d6336c', '#1c7ed6', '#f59f00', '#5c940d', '#495057'];
+const hulls = reactive({ on: false, path: [], links: true, split: true, hover: -1 });
 const tree = shallowRef(null);
 
-const bubbleGroups = computed(() => {
-    if (!bubbles.on || !tree.value) return { groups: [], others: 0 };
-    const { groups, others } = childGroups(tree.value, bubbles.path);
-    return { groups: groups.map((g, i) => ({ ...g, color: BUBBLE_COLORS[i % BUBBLE_COLORS.length] })), others };
+const hullGroups = computed(() => {
+    if (!hulls.on || !tree.value) return { groups: [], others: 0 };
+    const { groups, others } = childGroups(tree.value, hulls.path);
+    return { groups: groups.map((g, i) => ({ ...g, color: HULL_COLORS[i % HULL_COLORS.length] })), others };
 });
 
-function drawBubbles() {
+function drawHulls() {
     if (!viewer) return;
-    if (!bubbles.on) {
-        viewer.clearBubbles();
+    if (!hulls.on) {
+        viewer.clearHulls();
         return;
     }
     const m = map.value;
     const [x, y, z] = settings.dims;
-    const { groups } = bubbleGroups.value;
+    const { groups } = hullGroups.value;
     const shells = groups.map((g) => {
         const positions = trimmed(g.indices.map((i) => {
             const c = m.points[i].coords;
             return [c[x - 1] || 0, c[y - 1] || 0, c[z - 1] || 0];
         }));
-        return { color: g.color, parts: bubbles.split ? clouds(positions) : [positions] };
+        return { color: g.color, parts: hulls.split ? clouds(positions) : [positions] };
     });
-    const links = bubbles.links ? spanningTree(groups.map((g) => centroid(m, g.indices))) : [];
-    viewer.setBubbles(shells, links, bubbles.hover);
+    const links = hulls.links ? spanningTree(groups.map((g) => centroid(m, g.indices))) : [];
+    viewer.setHulls(shells, links, hulls.hover);
 }
 
-watch(() => bubbles.on, (on) => {
+watch(() => hulls.on, (on) => {
     if (on && !tree.value) {
         tree.value = hierarchy(map.value);
-        bubbles.path = startPath(tree.value);
+        hulls.path = startPath(tree.value);
     }
     // The card takes the legend's side of the screen.
     if (on) open.legend = false;
-    drawBubbles();
+    drawHulls();
 });
-watch(() => [bubbles.path, bubbles.links, bubbles.split, bubbles.hover], drawBubbles);
+watch(() => [hulls.path, hulls.links, hulls.split, hulls.hover], drawHulls);
 
-function goBubbles(depth, name) {
-    bubbles.hover = -1;
-    if (name !== undefined) bubbles.path = [...bubbles.path, name];
+function goHulls(depth, name) {
+    hulls.hover = -1;
+    if (name !== undefined) hulls.path = [...hulls.path, name];
     // "Top" skips the levels every point shares.
-    else bubbles.path = depth ? bubbles.path.slice(0, depth) : startPath(tree.value);
+    else hulls.path = depth ? hulls.path.slice(0, depth) : startPath(tree.value);
 }
 
 function paint() {
@@ -281,7 +281,7 @@ function paint() {
         m.pointColors().map((name) => pointColor(name, dark.value)),
         Math.max(0.005, Math.min(0.1, number(settings.radius, 0.04))));
     viewer.highlight(marked());
-    drawBubbles();
+    drawHulls();
 }
 
 watch(dark, () => nextTick(paint));
@@ -665,17 +665,17 @@ onBeforeUnmount(() => {
         </label>
         <label class="row between">Highlight colour <input v-model="settings.color" type="color"></label>
         <label class="check"><input v-model="settings.hover" type="checkbox"> Select on mouseover</label>
-        <label class="check"><input v-model="bubbles.on" type="checkbox"> Bubbles around sub-groups</label>
+        <label class="check"><input v-model="hulls.on" type="checkbox"> Convex hulls around sub-groups</label>
         <label class="check"><input v-model="showPhotos" type="checkbox"> Species photos (from Wikipedia)</label>
         <div class="row between narrow-only">Theme <ThemeToggle /></div>
         <button @click="viewer.resetCamera()">Reset camera</button>
         <p class="muted help">Drag to rotate, scroll or pinch to zoom.<br>A D W S move, Q E zoom, Ctrl + arrows rotate.</p>
       </section>
 
-      <BubbleCard v-if="bubbles.on && tree" :kind="tree.kind" :path="bubbles.path" :groups="bubbleGroups.groups"
-        :others="bubbleGroups.others" :links="bubbles.links" :split="bubbles.split" @go="goBubbles"
-        @links="bubbles.links = $event" @split="bubbles.split = $event"
-        @hover="bubbles.hover = $event" @select="setSelection($event.indices)" @close="bubbles.on = false" />
+      <HullCard v-if="hulls.on && tree" :kind="tree.kind" :path="hulls.path" :groups="hullGroups.groups"
+        :others="hullGroups.others" :links="hulls.links" :split="hulls.split" @go="goHulls"
+        @links="hulls.links = $event" @split="hulls.split = $event"
+        @hover="hulls.hover = $event" @select="setSelection($event.indices)" @close="hulls.on = false" />
 
       <section class="float legend-card">
         <button class="legend-toggle" :aria-expanded="open.legend" @click="open.legend = !open.legend">

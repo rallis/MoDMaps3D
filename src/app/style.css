@@ -171,15 +171,15 @@ pre { overflow: auto; max-height: 320px; background: var(--bg); padding: 10px; b
 .hint { position: absolute; top: 84px; left: 12px; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); padding: 8px 8px 8px 14px; border-color: var(--accent); z-index: 4; }
 kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; background: var(--card); }
 
-.bubble-card { position: absolute; top: 84px; left: 12px; width: 280px; max-width: calc(100vw - 24px); max-height: calc(100vh - 150px); overflow-y: auto; padding: 10px 12px; font-size: 13px; z-index: 1; }
-.bubble-card header { display: flex; justify-content: space-between; align-items: center; }
-.bubble-card .crumbs { margin: 4px 0 6px; }
-.bubble-card .crumbs .link { margin: 0 3px; }
-.bubble-card ul { list-style: none; margin: 0; padding: 0; }
-.bubble-card li { display: flex; align-items: center; gap: 6px; padding: 1px 0; }
-.bubble-card li:hover { background: var(--line); border-radius: 6px; }
-.bubble-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; background: none; border: 0; padding: 2px 0; }
-.bubble-select { font-size: 11px; padding: 1px 6px; }
+.hull-card { position: absolute; top: 84px; left: 12px; width: 280px; max-width: calc(100vw - 24px); max-height: calc(100vh - 150px); overflow-y: auto; padding: 10px 12px; font-size: 13px; z-index: 1; }
+.hull-card header { display: flex; justify-content: space-between; align-items: center; }
+.hull-card .crumbs { margin: 4px 0 6px; }
+.hull-card .crumbs .link { margin: 0 3px; }
+.hull-card ul { list-style: none; margin: 0; padding: 0; }
+.hull-card li { display: flex; align-items: center; gap: 6px; padding: 1px 0; }
+.hull-card li:hover { background: var(--line); border-radius: 6px; }
+.hull-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; background: none; border: 0; padding: 2px 0; }
+.hull-select { font-size: 11px; padding: 1px 6px; }
 .note-small { font-size: 11px; margin: 4px 0 0; }
 
 .save-home { position: absolute; right: 12px; bottom: 12px; z-index: 1; }
@@ -194,7 +194,7 @@ kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--line); 
   .actions .segmented { display: none; }
   .settings, .settings.beside { top: 118px; right: 12px; z-index: 4; }
   .hint { top: 118px; }
-  .bubble-card { top: 118px; max-height: 40vh; }
+  .hull-card { top: 118px; max-height: 40vh; }
   .details { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 55vh; z-index: 3; }
   .legend-card { max-height: 40vh; }
   .measure { bottom: 60px; white-space: normal; flex-wrap: wrap; width: calc(100vw - 24px); }
