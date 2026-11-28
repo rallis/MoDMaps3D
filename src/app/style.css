@@ -123,7 +123,11 @@ pre { overflow: auto; max-height: 320px; background: var(--bg); padding: 10px; b
 .details dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-top: 10px; }
 .details dd { margin: 0; overflow-wrap: anywhere; }
 .details figure { margin: 12px 0 0; }
-.details .photo img { height: 180px; object-fit: contain; background: var(--line); }
+/* A fixed frame, so that the panel does not jump while a photo loads. */
+.photo-frame { display: flex; align-items: center; justify-content: center; height: 180px; overflow: hidden; background: var(--line); border-radius: 8px; }
+.details .photo img { height: 100%; object-fit: contain; background: none; }
+.photo-frame .spinner { width: 26px; height: 26px; margin: 0; border-color: var(--card); border-top-color: var(--accent); }
+.no-photo { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .details .photo figcaption { margin: 4px 0 0; }
 .details figcaption { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
 .details img { width: 100%; height: auto; background: #fff; border-radius: 8px; }

@@ -278,20 +278,43 @@ const details = computed(() => {
     };
 });
 
+// Species photos are on unless switched off under View; the choice is kept.
+const PHOTOS_KEY = 'species-photos';
+const showPhotos = ref(true);
+try {
+    showPhotos.value = localStorage.getItem(PHOTOS_KEY) !== 'off';
+} catch {
+    // without storage the switch lasts for the visit
+}
+watch(showPhotos, (on) => {
+    try {
+        localStorage.setItem(PHOTOS_KEY, on ? 'on' : 'off');
+    } catch {
+        // see above
+    }
+});
+
+// status: loading (frame with spinner), ready, or none (grey placeholder).
 // Fetched once the selection rests for a moment, so that sweeping the mouse
 // across the map does not ask for every point passed.
-const photo = shallowRef(null);
+const photo = shallowRef({ status: 'loading' });
 let photoTimer = null;
 
-watch(() => details.value?.name, (name) => {
+watch(() => [details.value?.name, showPhotos.value], ([name, on], [previousName, wasOn] = []) => {
+    if (name === previousName && on === wasOn) return;
     clearTimeout(photoTimer);
-    photo.value = null;
-    if (!name) return;
+    photo.value = { status: 'loading' };
+    if (!name || !on) return;
     photoTimer = setTimeout(async () => {
         const found = await speciesPhoto(name);
-        if (details.value?.name === name) photo.value = found;
+        if (details.value?.name === name) photo.value = found ? { status: 'loading', ...found } : { status: 'none' };
     }, 250);
 });
+
+// The spinner stays until the picture itself has arrived.
+function photoArrived(src, ok) {
+    if (photo.value.src === src) photo.value = ok ? { ...photo.value, status: 'ready' } : { status: 'none' };
+}
 
 async function setEnd(end) {
     if (selected.value === null) return;
@@ -479,6 +502,7 @@ onBeforeUnmount(() => {
         </label>
         <label class="row between">Highlight colour <input v-model="settings.color" type="color"></label>
         <label class="check"><input v-model="settings.hover" type="checkbox"> Select on mouseover</label>
+        <label class="check"><input v-model="showPhotos" type="checkbox"> Species photos (from Wikipedia)</label>
         <div class="row between narrow-only">Theme <ThemeToggle /></div>
         <button @click="viewer.resetCamera()">Reset camera</button>
         <p class="muted help">Drag to rotate, scroll or pinch to zoom.<br>A D W S move, Q E zoom, Ctrl + arrows rotate.</p>
@@ -506,9 +530,22 @@ onBeforeUnmount(() => {
           <a v-if="details.ncbi" :href="details.ncbi" target="_blank" rel="noopener">NCBI ↗</a>
           <a :href="details.images" target="_blank" rel="noopener">Images ↗</a>
         </p>
-        <figure v-if="photo" id="speciesPhoto" class="photo">
-          <img :key="photo.src" :src="photo.src" :alt="photo.title">
-          <figcaption>{{ photo.title }} · <a :href="photo.page" target="_blank" rel="noopener">Wikipedia ↗</a></figcaption>
+        <figure v-if="showPhotos" id="speciesPhoto" class="photo" :data-status="photo.status">
+          <div class="photo-frame" :aria-busy="photo.status === 'loading'">
+            <img v-if="photo.src" v-show="photo.status === 'ready'" :key="photo.src" :src="photo.src" :alt="photo.title"
+              @load="photoArrived(photo.src, true)" @error="photoArrived(photo.src, false)">
+            <span v-if="photo.status === 'loading'" class="spinner" role="status" aria-label="Loading photo"></span>
+            <span v-else-if="photo.status === 'none'" class="no-photo">
+              <svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true">
+                <path fill="none" stroke="currentColor" stroke-width="1.5" d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01" />
+              </svg>
+              No photo available
+            </span>
+          </div>
+          <figcaption>
+            <template v-if="photo.status === 'ready'">{{ photo.title }} · <a :href="photo.page" target="_blank" rel="noopener">Wikipedia ↗</a></template>
+            <template v-else>&nbsp;</template>
+          </figcaption>
         </figure>
         <dl>
           <template v-for="row in details.rows" :key="row.label">
