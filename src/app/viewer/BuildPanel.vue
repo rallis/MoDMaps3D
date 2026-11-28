@@ -23,7 +23,7 @@ const emit = defineEmits(['close']);
 // Fixed while the panel is open.
 const indices = [...props.indices].sort((a, b) => a - b);
 const count = indices.length;
-const folder = props.origin ? distanceFolder(props.origin.map) : null;
+const folder = props.origin ? props.origin.folder ?? distanceFolder(props.origin.map) : null;
 const chosenRows = props.origin ? indices.map((i) => props.origin.rows[i]) : [];
 const files = folder && count >= MIN ? submatrixFiles(folder, chosenRows, props.origin.size) : [];
 const id = selectionId(props.origin?.map ?? props.mapName, props.origin ? chosenRows : indices);
