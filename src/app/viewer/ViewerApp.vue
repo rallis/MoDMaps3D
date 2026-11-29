@@ -4,7 +4,8 @@ import { MapViewer } from '../../viewer/MapViewer.js';
 import { cgrImage, distanceFolder, findMap } from '../../core/catalog.js';
 import { legendEntries } from '../../core/MoDMap.js';
 import { hasMatrix, loadDistance, loadMap, queryParams, recoverOrigin } from '../../io/mapStore.js';
-import { originOf } from '../../core/subset.js';
+import { originOf, selectionId } from '../../core/subset.js';
+import { getMap } from '../../io/selectionStore.js';
 import { speciesPhoto } from '../../io/photo.js';
 import { pointsWithTerm, taxonomyRows } from '../../core/taxonomy.js';
 import { combine, pointInPolygon } from '../../core/selection.js';
@@ -22,12 +23,16 @@ import { CHOICES, choice, dark, pointColor, setTheme } from '../theme.js';
 const RESULTS = 50;
 const params = queryParams();
 // ?map=<short name> is the current form; ?mapid=<file> is kept for old links.
-const requested = params.map ?? params.mapid ?? '';
+// ?from=<map>&of=<size>&rows=<bits> says how to rebuild a map made from a selection.
+// With only that, the source map is shown and the selection built from it.
+const rebuilding = !!(params.from && params.rows && !params.map && !params.mapid);
+const requested = params.map ?? params.mapid ?? params.from ?? '';
 const known = findMap(requested);
 const mapid = known?.slug ?? requested;
 const number = (value, fallback) => (Number.isFinite(parseFloat(value)) ? parseFloat(value) : fallback);
 const dimension = (value, fallback) => ([1, 2, 3, 4, 5].includes(Number(value)) ? Number(value) : fallback);
 const isLocal = /^(local\d*$|sel-)/.test(mapid);
+const onward = window.location.search.slice(1).split('&').filter((p) => !/^(map|mapid)=/.test(p)).join('&');
 // Where this map's published distances and images are, if anywhere.
 const origin = shallowRef(null);
 // Maps made by the Python pipeline name their own folder.
@@ -514,13 +519,47 @@ async function setEnd(end, index = selected.value) {
 
 const clearMeasure = () => Object.assign(measure, { from: null, to: null, value: '', error: '' });
 
+// How to rebuild this map elsewhere, for maps made from a published map's distances.
+const rebuildPairs = shallowRef(null);
+watch(origin, async (value) => {
+    rebuildPairs.value = null;
+    const folder = value && findMap(value.map) && distanceFolder(value.map);
+    // Matrices under local/ are not published, so nobody else could build from them.
+    if (!isLocal || !folder || folder.startsWith('local/')) return;
+    if (!value.rows.every((row) => row >= 1 && row <= value.size)) return;
+    const rows = await encodePick(value.rows.map((row) => row - 1), value.size);
+    rebuildPairs.value = [['from', value.map], ['of', value.size], ['rows', rows]];
+});
+
+/** Shows the source of a shared map with its points selected, ready to build. */
+async function openRebuild() {
+    try {
+        const source = origin.value;
+        if (!source || source.size !== Number(params.of)) throw new Error('it was made for a different version of the map');
+        const wanted = new Set((await decodePick(params.rows, source.size)).map((i) => i + 1));
+        const indices = source.rows.flatMap((row, i) => (wanted.has(row) ? [i] : []));
+        if (indices.length !== wanted.size) throw new Error('some of its points are not in this map');
+        const id = selectionId(source.map, indices.map((i) => source.rows[i]));
+        if (await getMap(id).catch(() => null)) {
+            window.location.replace(`load.html?mapid=${id}&${onward}`);
+            return;
+        }
+        setSelection(indices);
+        building.value = indices;
+    } catch (e) {
+        toast.value = `The shared map could not be rebuilt: ${e.message}.`;
+    }
+}
+
 // Longer than this and a link stops being practical.
 const LINK_LIMIT = 8000;
 const HOME = { cameraX: 0, cameraY: 0, cameraZ: 15, meshesRotX: 0, meshesRotY: 0 };
 
 /** Everything on screen that differs from how the map opens, as a query string. */
 async function viewQuery({ forSharing = false } = {}) {
-    const pairs = [[known ? 'map' : 'mapid', mapid]];
+    // A built map exists only here, so a link for others says how to build it.
+    const rebuild = rebuildPairs.value ?? [];
+    const pairs = forSharing && rebuild.length ? [...rebuild] : [[known ? 'map' : 'mapid', mapid], ...rebuild];
     const add = (name, value) => pairs.push([name, value]);
     const [dim1, dim2, dim3] = settings.dims;
     if (dim1 !== 1 || dim2 !== 2 || dim3 !== 3) pairs.push(['dim1', dim1], ['dim2', dim2], ['dim3', dim3]);
@@ -574,6 +613,7 @@ function remember() {
         const turn = ++latest;
         let text = await viewQuery();
         if (text.length > LINK_LIMIT) text = text.replace(/&pick=[^&]*/, '');
+        if (text.length > LINK_LIMIT) text = text.replace(/&(from|of|rows)=[^&]*/g, '');
         // Browsers limit how often the address may change, so only real changes count.
         if (turn === latest && window.location.search !== `?${text}`) window.history.replaceState(null, '', `load.html?${text}`);
     }, 250);
@@ -581,7 +621,7 @@ function remember() {
 
 watch(() => [...settings.dims, settings.radius, settings.color, settings.hover, showPhotos.value, choice.value,
     open.legend, query.value, selection.value, chosenTerm.value, selected.value, pinned.value, measure.from, measure.to,
-    hulls.on, hulls.path, hulls.links, hulls.split], remember);
+    hulls.on, hulls.path, hulls.links, hulls.split, rebuildPairs.value], remember);
 
 /** Applies the parts of a link that need the map to be loaded. */
 async function restore() {
@@ -639,6 +679,10 @@ async function share() {
         text = text.replace(/&pick=[^&]*/, '');
         note = 'Link copied. The selection is too large to put in a link.';
     }
+    if (text.length > LINK_LIMIT) {
+        toast.value = 'This map has too many scattered points to put in a link.';
+        return;
+    }
     const link = `${window.location.origin}${window.location.pathname}?${text}`;
     try {
         await navigator.clipboard.writeText(link);
@@ -695,6 +739,11 @@ onMounted(async () => {
         error.value = 'Please choose a map to load from the main page.';
         return;
     }
+    // A link to a built map that is not stored here: build it from its source.
+    if (params.from && params.rows && /^sel-/.test(mapid) && !(await getMap(mapid).catch(() => null))) {
+        window.location.replace(`load.html?${onward}`);
+        return;
+    }
     try {
         map.value = markRaw(await loadMap(mapid));
         defaultColor = contrastColor(map.value.colors);
@@ -711,24 +760,30 @@ onMounted(async () => {
         error.value = `Cannot load the map "${requested}": ${e.message}`;
         return;
     }
-    await restore();
-    const view = {
-        cameraX: number(params.cameraX, 0),
-        cameraY: number(params.cameraY, 0),
-        cameraZ: number(params.cameraZ, 15),
-        meshesRotX: number(params.meshesRotX, 0),
-        meshesRotY: number(params.meshesRotY, 0),
-    };
-    if (params.autonavigate === 'true') {
-        viewer.setView({ cameraX: 0, cameraY: 0, cameraZ: 10 });
-        viewer.animateTo(view);
-        setTimeout(() => {
-            ready = true;
-            remember();
-        }, 2300);
+    if (rebuilding) {
+        // The rest of the link is about the map still to be built.
+        await openRebuild();
     } else {
-        viewer.setView(view);
-        ready = true;
+        await restore();
+        const view = {
+            cameraX: number(params.cameraX, 0),
+            cameraY: number(params.cameraY, 0),
+            cameraZ: number(params.cameraZ, 15),
+            meshesRotX: number(params.meshesRotX, 0),
+            meshesRotY: number(params.meshesRotY, 0),
+        };
+        if (params.autonavigate === 'true') {
+            viewer.setView({ cameraX: 0, cameraY: 0, cameraZ: 10 });
+            viewer.animateTo(view);
+            setTimeout(() => {
+                ready = true;
+                remember();
+            }, 2300);
+        } else {
+            viewer.setView(view);
+            ready = true;
+        }
+        if (isLocal) remember(); // the address then says how to rebuild it
     }
     window.addEventListener('keydown', onKey);
     window.addEventListener('keydown', onSpace);
@@ -801,7 +856,7 @@ onBeforeUnmount(() => {
 
         <div class="actions">
           <ThemeToggle class="float" />
-          <button v-if="!isLocal" class="float" title="Copy a link to this view" @click="share">Share</button>
+          <button v-if="!isLocal || rebuildPairs" class="float" title="Copy a link to this view" @click="share">Share</button>
           <button class="float" :class="{ active: selecting }" :aria-pressed="selecting" title="Draw on the map to select points" @click="toggleSelecting">Select</button>
           <button class="float with-icon" :class="{ active: settingsShown }" :aria-expanded="settingsShown" @click="toggleSettings">
             <!-- Drawn rather than typed: the text gear is much smaller than the letters. -->
@@ -943,7 +998,7 @@ onBeforeUnmount(() => {
         <p v-if="selecting" class="muted">{{ modeHelp }} Hold Space to rotate. Points behind your outline are included.</p>
       </section>
 
-      <BuildPanel v-if="building" :map="map" :map-name="mapid" :origin="folder ? origin : null" :indices="building" @close="building = null" />
+      <BuildPanel v-if="building" :map="map" :map-name="mapid" :origin="folder || rebuilding ? origin : null" :indices="building" :then="rebuilding ? onward : null" @close="building = null" />
 
       <div v-if="hint && selected !== null" id="escHint" class="float hint" role="status">
         <span>To clear the selection, press <kbd>Esc</kbd>.</span>
