@@ -80,12 +80,8 @@ pre { overflow: auto; max-height: 320px; background: var(--bg); padding: 10px; b
 .hero { padding: 24px 0 8px; }
 .hero h1 { font-size: 30px; margin: 0; }
 .hero p { margin: 6px 0; font-size: 15px; }
-.watch { margin: 4px 0 10px; }
-.video-dialog { width: min(1100px, 94vw); padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: inherit; }
-.video-dialog::backdrop { background: rgba(10, 14, 22, 0.65); }
-.video-dialog video { display: block; width: 100%; max-height: 80vh; border-radius: 8px; }
-.video-close { display: block; margin: 0 0 8px auto; }
-.filter { display: block; width: 100%; max-width: 340px; }
+.home-video { display: block; width: 100%; aspect-ratio: 16 / 9; margin: 8px 0 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.filter { width: 100%; max-width: 340px; }
 .category { font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin: 26px 0 0; }
 .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); margin-top: 10px; }
 .map-card { display: flex; flex-direction: column; gap: 2px; margin: 0; color: inherit; text-decoration: none; transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s; }

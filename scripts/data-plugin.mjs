@@ -30,6 +30,17 @@ export default function dataPlugin(root) {
                 }
                 response.setHeader('Content-Type', TYPES[extname(file)] ?? 'application/octet-stream');
                 response.setHeader('Cache-Control', 'no-cache');
+                // Parts of a file: Safari will not play a video without them.
+                const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? '');
+                if (range) {
+                    const { size } = statSync(file);
+                    const start = Number(range[1]);
+                    const end = Math.min(range[2] ? Number(range[2]) : size - 1, size - 1);
+                    if (start <= end) {
+                        response.writeHead(206, { 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': end - start + 1 });
+                        return createReadStream(file, { start, end }).pipe(response);
+                    }
+                }
                 createReadStream(file).pipe(response);
             });
         },

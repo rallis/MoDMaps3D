@@ -4,7 +4,7 @@ import ExploreTab from './ExploreTab.vue';
 import BuildTab from './BuildTab.vue';
 import DistanceTab from './DistanceTab.vue';
 import ThemeToggle from '../ThemeToggle.vue';
-import VideoButton from './VideoButton.vue';
+import HomeVideo from './HomeVideo.vue';
 import { queryParams } from '../../io/mapStore.js';
 import { trackTab } from '../analytics.js';
 
@@ -57,8 +57,8 @@ onBeforeUnmount(() => {
       <div class="hero">
         <h1>Molecular Distance Maps in 3D</h1>
         <p class="muted">Each point is a DNA sequence. Sequences with similar composition sit close together.</p>
-        <VideoButton />
       </div>
+      <HomeVideo :shown="tab === 'explore'" />
       <ExploreTab />
     </section>
     <section v-show="tab === 'build'"><BuildTab /></section>
