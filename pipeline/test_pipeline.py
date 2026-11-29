@@ -8,6 +8,7 @@ from ncbi import parse_fasta, parse_summary
 from relabel_map import relabelled
 from step8_differences import difference, encode, reference_of, varints
 from step3_select import check_species, grouped
+from step3_taxa import parse_genbank
 from step4_signatures import reverse_complement, signature
 from step5_distances import Distances
 from step6_mds import full_mds, landmark_mds
@@ -94,6 +95,13 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(agreement("H1e1a5", "H1e1a"), "submitter is more detailed")
         self.assertEqual(agreement("H3", "H20c"), "same major branch")
         self.assertEqual(agreement("L1b", "L3a"), "different major branch")
+
+    def test_lineage_stops_before_the_references(self):
+        text = ("LOCUS       NC_1\nACCESSION   NC_1 REGION: 1\nSOURCE      mitochondrion Squalus (dogfish)\n"
+                "  ORGANISM  Squalus with a long\n            name (dogfish)\n            Eukaryota; Metazoa;\n            Squalus.\n"
+                "REFERENCE   1\n  AUTHORS   Someone\n            continued; here.\nORIGIN\n        1 g\n//\n")
+        self.assertEqual(parse_genbank(text),
+                         {"NC_1": ("mitochondrion Squalus (dogfish)", ["Eukaryota", "Metazoa", "Squalus"])})
 
     def test_macro_groups_match_the_published_legend(self):
         records = [{"qualifiers": {"haplogroup": h}} for h in ["L2", "H1", "H2", "M7", "C4", "U5"]]

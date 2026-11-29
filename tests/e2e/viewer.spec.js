@@ -289,7 +289,7 @@ for (const name of ['tmp/animalia01.txt', 'tmp/Representatives_3Kingdoms_1.txt']
 
 for (const [name, points] of [['haplogroups-2026', 21209], ['haplogroups-2026-clean', 16647],
     ['haplogroups-all-2026', 73107], ['haplogroups-all-2026-clean', 53371],
-    ['haplogroups-2026-haplogrep', 21209], ['haplogroups-all-2026-haplogrep', 73107]]) {
+    ['haplogroups-2026-haplogrep', 21209], ['haplogroups-all-2026-haplogrep', 73107], ['vertebrata-2026', 7745]]) {
     test(`${name} draws all its points`, async ({ page }) => {
         await open(page, `map=${name}`);
         expect((await drawn(page)).points).toBe(points);
@@ -555,8 +555,8 @@ test('search matches can be built into a map', async ({ page }) => {
 });
 
 test('a map without a distance matrix says so', async ({ page }) => {
-    await open(page, 'mapid=tmp/animalia01.txt');
-    await page.locator('#tosearch').fill('mitochondrion');
+    await open(page, 'map=vertebrata-2026');
+    await page.locator('#tosearch').fill('Crocodylia');
     await page.getByRole('button', { name: 'Build a map from these' }).click();
     await expect(page.locator('#buildPanel')).toContainText('no published distance matrix');
     await expect(page.locator('#fromNcbi')).toBeVisible();

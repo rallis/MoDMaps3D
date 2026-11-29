@@ -78,6 +78,24 @@ classifies every sequence the same way:
 .venv/bin/python step3_select.py human-all --labels haplogrep --group macro --keep-unlabelled --one-species
 ```
 
+## Maps of many species, grouped by taxonomy
+
+`data/taxa/<run>.json` holds the NCBI query, its date, and the groups and colours.
+`step3_taxa.py` takes the place of step 3, and `step7_taxa.py` writes `maps/json/<run>.json`:
+
+```
+.venv/bin/python step1_accessions.py vertebrata-2026 --search "<the query in data/taxa/vertebrata-2026.json>"
+.venv/bin/python step2_fetch.py      vertebrata-2026
+.venv/bin/python step3_taxa.py       vertebrata-2026
+.venv/bin/python step4_signatures.py vertebrata-2026
+.venv/bin/python step5_distances.py  vertebrata-2026
+.venv/bin/python step6_mds.py        vertebrata-2026
+.venv/bin/python step7_taxa.py       vertebrata-2026
+```
+
+The accessions used are kept in `data/*_accessions_2026.txt` (step 1 takes them with `--file`).
+Then add the map to `src/core/catalog.js` and run `node scripts/convert-maps.mjs`. No distance files are published.
+
 ## Method
 
 The same as the web app: which 9-mers occur in a sequence (unknown bases removed),

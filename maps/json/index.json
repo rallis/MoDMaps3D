@@ -10,6 +10,17 @@
   "year": 2016
  },
  {
+  "slug": "vertebrata-2026",
+  "title": "Vertebrata, refreshed 2026",
+  "category": "Kingdoms",
+  "subject": "Subphylum Vertebrata",
+  "material": "mtDNA, complete genome",
+  "points": 7745,
+  "groups": 11,
+  "about": "Reference mitochondrial genomes in NCBI today. No distance measuring on this map.",
+  "year": 2026
+ },
+ {
   "slug": "insects-mammals-amphibians",
   "title": "Insects, mammals and amphibians",
   "category": "Kingdoms",

@@ -16,6 +16,8 @@ export const isDifferences = (folder) => DIFFERENCES.has(folder);
 
 export const CATALOG = [
     entry('vertebrata', 'Animalia_mtDNA_Vertebrata.txt', 'Vertebrata', 'Kingdoms', 'vertebrata', 'mtDNA'),
+    // Made with pipeline/ from NCBI RefSeq on 2026-11-29; JSON only, no distances or CGR images.
+    entry('vertebrata-2026', null, 'Vertebrata, refreshed 2026', 'Kingdoms'),
     entry('insects-mammals-amphibians', 'Animalia_mtDNA_Ins_Mam_Amph.txt', 'Insects, mammals and amphibians', 'Kingdoms', 'ins_mam_amphi', 'mtDNA'),
     entry('mammals', 'Animalia_mtDNA_ClassMammalia.txt', 'Mammalia', 'Kingdoms', 'mammals', 'mtDNA'),
     entry('amphibians', 'Animalia_mtDNA_ClassAmphibia.txt', 'Amphibia', 'Kingdoms', 'amphibians', 'mtDNA'),
@@ -60,6 +62,7 @@ const CLEAN = 'without sequences that have unknown letters';
 const GREP = 'coloured by the haplogroup the Haplogrep tool finds; grey where it is not sure.';
 
 export const ABOUT = {
+    'vertebrata-2026': 'Reference mitochondrial genomes in NCBI today. No distance measuring on this map.',
     'haplogroups': 'The original set.',
     'haplogroups-african': 'The original set of African (L) haplogroups only.',
     'haplogroups-2026': STATED,
