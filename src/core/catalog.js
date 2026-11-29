@@ -79,9 +79,8 @@ export const ABOUT = {
     'haplogroups-all-2026-clean-haplogrep': `Same points as “All human mtDNA 2026 (clean)”, ${GREP}`,
 };
 
-// When each map was made: the JSON-only ones in 2026, five originals in 2017, the rest in 2016.
-const MADE_2017 = new Set(['insects-mammals-amphibians', 'viruses', 'viruses-subset-2', 'viruses-subset-3', 'viruses-subset-4']);
-export const yearOf = ({ slug, file }) => (file ? (MADE_2017.has(slug) ? 2017 : 2016) : 2026);
+// The originals are the 2016 work; the maps without a .txt file were made in 2026.
+export const yearOf = ({ file }) => (file ? 2016 : 2026);
 
 /** By short name or by original file name; null for other maps. */
 export const findMap = (id) => CATALOG.find((m) => m.slug === id || m.file === id) ?? null;

@@ -17,7 +17,7 @@
   "material": "mtDNA, complete genome",
   "points": 2171,
   "groups": 3,
-  "year": 2017
+  "year": 2016
  },
  {
   "slug": "mammals",
@@ -178,7 +178,7 @@
   "material": "genomic sequence",
   "points": 2542,
   "groups": 5,
-  "year": 2017
+  "year": 2016
  },
  {
   "slug": "viruses-subset-2",
@@ -188,7 +188,7 @@
   "material": "genomic sequence",
   "points": 1462,
   "groups": 4,
-  "year": 2017
+  "year": 2016
  },
  {
   "slug": "viruses-subset-3",
@@ -198,7 +198,7 @@
   "material": "genomic sequence",
   "points": 984,
   "groups": 3,
-  "year": 2017
+  "year": 2016
  },
  {
   "slug": "viruses-subset-4",
@@ -208,7 +208,7 @@
   "material": "genomic sequence",
   "points": 793,
   "groups": 2,
-  "year": 2017
+  "year": 2016
  },
  {
   "slug": "viruses-2026",
