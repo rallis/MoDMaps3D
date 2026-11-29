@@ -34,6 +34,8 @@ export const CATALOG = [
     entry('escherichia', 'E.coli_E.fergusonii_nDNA+pDNA.txt', 'E. coli and E. fergusonii', 'Closely related species', 'index_bacteria', 'index_bacteria'),
     entry('hiv-1', 'Viruses_HIV1.txt', 'HIV-1 subtypes', 'Viruses', 'hiv1', 'hiv1'),
     entry('viruses', 'Vir1_NCBI.txt', 'Viruses', 'Viruses', 'vir1', 'vir'),
+    // As vertebrata-2026: from NCBI RefSeq, 2026-11-29.
+    entry('viruses-2026', null, 'Viruses, refreshed 2026', 'Viruses'),
     entry('viruses-subset-2', 'Vir2_subsetOf_Vir1.txt', 'Viruses, subset 2', 'Viruses', 'vir2', 'vir'),
     entry('viruses-subset-3', 'Vir3_subsetOf_Vir2.txt', 'Viruses, subset 3', 'Viruses', 'vir3', 'vir'),
     entry('viruses-subset-4', 'Vir4_subsetOf_Vir3.txt', 'Viruses, subset 4', 'Viruses', 'vir4', 'vir'),
@@ -62,6 +64,7 @@ const CLEAN = 'without sequences that have unknown letters';
 const GREP = 'coloured by the haplogroup the Haplogrep tool finds; grey where it is not sure.';
 
 export const ABOUT = {
+    'viruses-2026': 'The same five groups as “Viruses”, under today’s names, from NCBI reference genomes. No distance measuring on this map.',
     'vertebrata-2026': 'Reference mitochondrial genomes in NCBI today. No distance measuring on this map.',
     'haplogroups': 'The original set.',
     'haplogroups-african': 'The original set of African (L) haplogroups only.',
