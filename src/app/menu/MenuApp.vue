@@ -29,6 +29,7 @@ const tab = ref(queryParams().dataset ? 'build' : 'explore');
       <div class="hero">
         <h1>Molecular Distance Maps in 3D</h1>
         <p class="muted">Each point is a DNA sequence. Sequences with similar composition sit close together.</p>
+        <p class="muted">Prefer the 2016 version? <a href="classic/index.html">Open the classic MoDMaps3D</a>.</p>
       </div>
       <ExploreTab />
     </section>
