@@ -34,7 +34,7 @@ onMounted(async () => {
 
 const categories = computed(() => {
     const needle = filter.value.trim().toLowerCase();
-    const shown = maps.value.filter((m) => `${m.title} ${m.subject} ${m.material} ${m.category}`.toLowerCase().includes(needle));
+    const shown = maps.value.filter((m) => `${m.title} ${m.subject} ${m.material} ${m.category} ${m.about ?? ''} ${m.year}`.toLowerCase().includes(needle));
     return [...new Set(shown.map((m) => m.category))].map((name) => ({ name, maps: shown.filter((m) => m.category === name) }));
 });
 
@@ -54,7 +54,8 @@ const pretty = (file) => file.replace(/^tmp\//, '').replace(/\.txt$/, '').replac
     <div class="cards">
       <a v-for="map in category.maps" :key="map.slug" class="card map-card" :href="`load.html?map=${map.slug}`">
         <strong>{{ map.title }}</strong>
-        <span class="muted">{{ map.material }}</span>
+        <span v-if="map.about" class="about">{{ map.about }}</span>
+        <span class="muted">{{ map.material }} ({{ map.year }})</span>
         <span class="count">{{ map.points.toLocaleString() }} points</span>
       </a>
     </div>
