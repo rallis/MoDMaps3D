@@ -40,7 +40,7 @@ const origin = shallowRef(null);
 const matrixPresent = ref(false);
 const folder = computed(() => {
     const name = origin.value ? origin.value.folder ?? distanceFolder(origin.value.map) : null;
-    return name && matrixPresent.value ? name : null;
+    return name && matrixPresent.value && map.value?.distMatrixAvailable !== false ? name : null;
 });
 watch(origin, async (value) => {
     matrixPresent.value = false;
@@ -461,7 +461,7 @@ const details = computed(() => {
             .map((label, column) => ({ label, value: String(m.points[i].labels[column]) }))
             .filter((row) => !['Acc', 'Name', 'Index'].includes(row.label) && row.value && row.value !== 'undefined')
             .flatMap((row) => (row.label === 'Taxa' ? taxonomyRows(row.value) : [row])),
-        image: origin.value ? cgrImage(m, origin.value.map, i) : null,
+        image: origin.value && m.cgrsAvailable !== false ? cgrImage(m, origin.value.map, i) : null,
     };
 });
 
@@ -679,7 +679,7 @@ async function restore() {
     const kept = index(params.point);
     if (kept !== null) select(kept);
     if (params.measure) await originKnown;
-    if (params.measure && origin.value) {
+    if (params.measure && origin.value && m.distMatrixAvailable !== false) {
         const [from, to] = params.measure.split(',').map(index);
         const name = origin.value.folder ?? distanceFolder(origin.value.map);
         if (name && (await hasMatrix(name))) {
