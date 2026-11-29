@@ -1,7 +1,7 @@
 <script setup>
 // Build a new map from the selected points.
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
-import { assembleSubmatrix, submatrixFiles } from '../../core/distances.js';
+import { submatrixFiles } from '../../core/distances.js';
 import { distanceFolder } from '../../core/catalog.js';
 import { serializeMapJson } from '../../core/mapFile.js';
 import { selectionId, subsetMap } from '../../core/subset.js';
@@ -39,6 +39,16 @@ const target = `load.html?mapid=${id}${shared ? `&${props.then}` : ''}`;
 const state = ref('idle'); // idle | loading | computing | done | error
 const message = ref('');
 const progress = ref({ done: 0, total: 0, step: 0 });
+// What is happening once the files are in: none of these can say how far along it is.
+const phase = ref('assembling');
+const PHASES = {
+    assembling: `Putting together the ${count.toLocaleString()} × ${count.toLocaleString()} distance matrix`,
+    preparing: 'Preparing MDS',
+    mds: 'Running MDS',
+    saving: 'Saving the map',
+};
+// Lets the text on screen change before work that holds the page up.
+const shown = () => new Promise((resolve) => setTimeout(resolve, 50));
 const seconds = ref(0);
 const stored = ref(false);
 const worker = shallowRef(null);
@@ -69,17 +79,21 @@ function stop() {
     message.value = 'Stopped.';
 }
 
-function runMds(distances) {
+function compute(published) {
     return new Promise((resolve, reject) => {
         const w = new Worker(new URL('../../workers/compute.worker.js', import.meta.url), { type: 'module' });
         worker.value = w;
         w.onmessage = ({ data }) => {
-            if (data.type === 'step') progress.value = { ...progress.value, step: data.step };
+            if (data.type === 'phase') phase.value = data.phase;
+            else if (data.type === 'step') {
+                phase.value = 'mds';
+                progress.value = { ...progress.value, step: data.step };
+            }
             else if (data.type === 'error') reject(new Error(data.message));
             else if (data.type === 'done') resolve(data.points);
         };
         w.onerror = (e) => reject(new Error(e.message || 'the computation failed (out of memory?)'));
-        w.postMessage({ distances });
+        w.postMessage({ published });
     });
 }
 
@@ -97,10 +111,14 @@ async function start() {
             signal: controller.signal,
             onProgress: (done, total) => (progress.value = { ...progress.value, done, total }),
         });
-        const distances = assembleSubmatrix(folder, chosenRows, props.origin.size, texts);
         if (controller.signal.aborted) return;
+        phase.value = 'assembling';
         state.value = 'computing';
-        const points = await runMds(distances);
+        await shown(); // handing the files to the worker takes a moment
+        if (controller.signal.aborted) return;
+        const points = await compute({ folder, rows: chosenRows, size: props.origin.size, texts });
+        phase.value = 'saving';
+        await shown();
         await putMap(id, serializeMapJson(subsetMap(props.map, indices, points, props.origin)));
         seconds.value = Math.round((Date.now() - started) / 1000);
         finish();
@@ -154,11 +172,12 @@ const n = (value) => value.toLocaleString();
               <p aria-live="polite">
                 <span class="spinner" aria-hidden="true"></span>
                 <span v-if="state === 'loading'">Collecting distances: {{ progress.done }} of {{ progress.total }} files</span>
-                <span v-else>Running MDS<span v-if="progress.step">, step {{ progress.step }}</span></span>
+                <span v-else id="buildPhase">{{ PHASES[phase] }}<span v-if="phase === 'mds'">, step {{ progress.step }}</span></span>
                 · {{ seconds }} s
               </p>
               <progress v-if="state === 'loading'" :value="progress.done" :max="progress.total"></progress>
               <progress v-else></progress>
+              <p v-if="state === 'computing'" class="muted">Still working: large maps can take a while at each stage.</p>
               <p><button id="stopBuild" @click="stop">Stop</button></p>
             </template>
             <template v-else-if="state === 'done'">
