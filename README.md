@@ -3,6 +3,10 @@ Build your Molecular Distance Map and visualize it in 3D!
 
 See it in action, here http://rallis.github.io/MoDMaps3D
 
+<a href="https://rallis.github.io/MoDMaps3D/img/video/modmaps3d.mp4"><img src="img/video/poster.jpg" width="640" alt="Watch the MoDMaps3D video (68 seconds)"></a>
+
+<a href="https://rallis.github.io/MoDMaps3D/img/video/modmaps3d.mp4">▶ Watch the video (68 seconds)</a>
+
 Samples:
 <ul>
 <li>Phylum Vertebrata with its five subphyla. (<a href="http://rallis.github.io/MoDMaps3D/load.html?mapid=Animalia_mtDNA_Vertebrata.txt">4322 points here</a>)</li>
