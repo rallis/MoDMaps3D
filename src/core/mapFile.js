@@ -61,7 +61,9 @@ export function serializeMapJson(map) {
         groups: map.groupSizes.map((size, i) => ({ size, color: map.colors[i] })),
         legend: map.legendLabels.map((label, i) => ({ label, color: map.legendColors[i] })),
         labels: map.labelNames,
-        source: map.source, // left out when there is none
+        source: map.source, // left out when there is none, as are the two below
+        cgrsAvailable: map.cgrsAvailable,
+        distMatrixAvailable: map.distMatrixAvailable,
     };
     const points = map.points.map((p) => JSON.stringify([p.coords, p.labels])).join(',\n');
     return `${JSON.stringify(head).slice(0, -1)},"caption":${JSON.stringify(map.caption)},"points":[\n${points}\n]}\n`;
@@ -93,6 +95,8 @@ export function parseMapJson(text) {
         caption: data.caption,
         points: data.points.map(([coords, labels]) => ({ coords, labels })),
         source: data.source,
+        cgrsAvailable: data.cgrsAvailable,
+        distMatrixAvailable: data.distMatrixAvailable,
     });
 }
 

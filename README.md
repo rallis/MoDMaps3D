@@ -32,6 +32,12 @@ The 2016 version is still available under <code>classic/</code>.
 <li>Ctrl + Alt + R reset the camera, Ctrl + Alt + M settings, Ctrl + Alt + N legend</li>
 </ul>
 
+#### Map settings:
+A map file (`maps/json/<name>.json`) may set `cgrsAvailable` and `distMatrixAvailable`.
+`false` hides the CGR images, or measuring and building from a selection, on that map.
+Left out, a map has them when `src/core/catalog.js` (or the map's source) names a folder for them;
+`true` alone does not create the files.
+
 #### Run locally:
 `./dev.sh` (needs Node.js 22+), then open http://localhost:8027. Pass a port to use another one: `./dev.sh 8100`.
 

@@ -566,3 +566,15 @@ test('an address outside maps/ is refused', async ({ page }) => {
     await page.goto('/load.html?mapid=..%2Fpackage.json');
     await expect(page.locator('.viewer-error')).toContainText('not valid');
 });
+
+test('a map can switch off its distances and images', async ({ page }) => {
+    await page.route('**/maps/json/primates.json', async (route) => {
+        const body = await (await route.fetch()).text();
+        await route.fulfill({ body: body.replace('{', '{"cgrsAvailable":false,"distMatrixAvailable":false,') });
+    });
+    await open(page, 'map=primates');
+    await selectBySearch(page, 'NC_002765');
+    await expect(page.locator('#pointInfoDiv')).toContainText('NC_002765.1');
+    await expect(page.locator('#addFrom')).toHaveCount(0);
+    await expect(page.locator('#pointInfoDiv')).not.toContainText('Chaos game');
+});

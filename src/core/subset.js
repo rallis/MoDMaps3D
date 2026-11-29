@@ -43,6 +43,8 @@ export function subsetMap(source, indices, points, origin = null) {
         caption: `${title.replace(/ \(selection\)$/, '')} (selection)#${material}#${indices.length} sequences#${distance}#NA`,
         points: indices.map((index, i) => ({ coords: points[i], labels: source.points[index].labels })),
         source: origin && { ...origin, rows: indices.map((i) => origin.rows[i]) },
+        cgrsAvailable: source.cgrsAvailable,
+        distMatrixAvailable: source.distMatrixAvailable,
     });
 }
 
