@@ -226,7 +226,7 @@ function build(indices) {
     building.value = [...indices];
 }
 
-// Hulls: off by default on every map.
+// Hulls: on by default on every map.
 const HULL_COLORS = ['#e8590c', '#7048e8', '#0ca678', '#d6336c', '#1c7ed6', '#f59f00', '#5c940d', '#495057'];
 const hulls = reactive({ on: false, path: [], links: true, split: true, hover: -1 });
 const tree = shallowRef(null);
@@ -262,8 +262,6 @@ watch(() => hulls.on, (on) => {
         tree.value = hierarchy(map.value);
         hulls.path = startPath(tree.value);
     }
-    // The card takes the legend's side of the screen.
-    if (on) open.legend = false;
     drawHulls();
 });
 watch(() => [hulls.path, hulls.links, hulls.split, hulls.hover], drawHulls);
@@ -494,7 +492,7 @@ async function viewQuery({ forSharing = false } = {}) {
     if (!settings.hover) add('hover', 0);
     if (!showPhotos.value) add('photos', 0);
     if (choice.value !== 'system') add('theme', choice.value);
-    if (!open.legend && !hulls.on && !phone) add('legend', 0);
+    if (!open.legend && !phone) add('legend', 0);
     if (query.value.length >= 2) add('search', query.value);
 
     const kept = pinned.value && selected.value !== null ? selected.value : null;
@@ -507,9 +505,9 @@ async function viewQuery({ forSharing = false } = {}) {
     }
     if (kept !== null) add('point', kept);
     if (from || to) add('measure', `${from?.index ?? ''},${to?.index ?? ''}`);
-    if (hulls.on) {
-        add('hulls', 1);
-        if (hulls.path.length) add('hullpath', hulls.path.join('|'));
+    if (!hulls.on) add('hulls', 0);
+    else {
+        if (hulls.path.join('|') !== startPath(tree.value).join('|')) add('hullpath', hulls.path.join('|'));
         if (!hulls.links) add('links', 0);
         if (!hulls.split) add('split', 0);
     }
@@ -567,7 +565,7 @@ async function restore() {
             }
         }
     }
-    if (params.hulls === '1') {
+    if (params.hulls !== '0') {
         tree.value = hierarchy(m);
         hulls.path = params.hullpath ? params.hullpath.split('|') : startPath(tree.value);
         hulls.links = params.links !== '0';
@@ -792,7 +790,8 @@ onBeforeUnmount(() => {
         <p class="muted help">Drag to rotate, scroll or pinch to zoom.<br>A D W S move, Q E zoom, Ctrl + arrows rotate.</p>
       </section>
 
-      <HullCard v-if="hulls.on && tree" :kind="tree.kind" :path="hulls.path" :groups="hullGroups.groups"
+      <div class="left-column">
+      <HullCard v-if="hulls.on && tree" v-show="!selecting" :kind="tree.kind" :path="hulls.path" :groups="hullGroups.groups"
         :others="hullGroups.others" :links="hulls.links" :split="hulls.split" @go="goHulls"
         @links="hulls.links = $event" @split="hulls.split = $event"
         @hover="hulls.hover = $event" @select="setSelection($event.indices)" @close="hulls.on = false" />
@@ -807,6 +806,7 @@ onBeforeUnmount(() => {
           </li>
         </ul>
       </section>
+      </div>
 
       <aside v-if="details" id="pointInfoDiv" class="float details">
         <header>

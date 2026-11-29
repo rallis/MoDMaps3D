@@ -1,6 +1,6 @@
 <script setup>
 // The list of hulls: where we are in the hierarchy, and its sub-groups.
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 const props = defineProps({
     kind: { type: String, required: true },
@@ -12,6 +12,9 @@ const props = defineProps({
 });
 const emit = defineEmits(['go', 'links', 'split', 'hover', 'select', 'close']);
 
+// On a phone the card starts folded, so that it does not cover the map.
+const shown = ref(window.innerWidth > 700);
+
 const LEVEL = { taxonomy: 'Taxonomy', haplogroup: 'Haplogroups', group: 'Map groups' };
 // Long lineages keep their last few levels.
 const crumbs = computed(() => props.path.map((name, i) => ({ name, depth: i + 1 })).slice(-3));
@@ -20,9 +23,12 @@ const crumbs = computed(() => props.path.map((name, i) => ({ name, depth: i + 1 
 <template>
   <section id="hullCard" class="float hull-card" aria-label="Convex hulls">
     <header>
-      <strong>Convex hulls · {{ LEVEL[kind] }}</strong>
+      <button class="hull-toggle" :aria-expanded="shown" @click="shown = !shown">
+        Convex hulls · {{ LEVEL[kind] }} <span>{{ shown ? '▾' : '▸' }}</span>
+      </button>
       <button class="close" aria-label="Turn convex hulls off" @click="emit('close')">×</button>
     </header>
+    <div v-show="shown">
     <p class="crumbs">
       <button class="link" @click="emit('go', 0)">Top</button>
       <span v-if="path.length > crumbs.length" class="muted">… </span>
@@ -45,5 +51,6 @@ const crumbs = computed(() => props.path.map((name, i) => ({ name, depth: i + 1 
     <label class="check"><input type="checkbox" :checked="links" @change="emit('links', $event.target.checked)"> Link nearest convex hulls</label>
     <p class="muted note-small">Hulls contain every point of their group. Links join the closest group centres
       (in the map's 5 dimensions); they are not an evolutionary tree.</p>
+    </div>
   </section>
 </template>
