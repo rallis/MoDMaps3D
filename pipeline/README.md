@@ -1,0 +1,107 @@
+# Map pipeline (Python)
+
+Builds a map from NCBI accession numbers on your own computer, for maps too large for the browser.
+Each step is a script that reads and writes `work/<run>/`, so any one can be changed and run again.
+
+`work/` is not in the repository: it is in a folder named `MoDMaps3D-data` next to it
+(set `MODMAPS_DATA` to put it elsewhere). `data/` holds the accession lists that are kept in git.
+
+## Setup
+
+```
+cd pipeline
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+
+Optional: `export NCBI_API_KEY=...` (free from your NCBI account) downloads about 3 times faster.
+
+## All human mitochondrial genomes
+
+The query (in `step1_accessions.py`):
+
+```
+"Homo sapiens"[Organism] AND mitochondrion[filter] AND 15400:16700[SLEN]
+NOT "Homo sapiens neanderthalensis"[Organism] NOT "Homo sapiens subsp. 'Denisova'"[Organism]
+```
+
+It returned 73,118 records on 2026-11-28. `data/human_mtdna_accessions_2020.txt` holds the 52,792 collected in 2020;
+use `--file data/human_mtdna_accessions_2020.txt` to repeat that set.
+
+```
+.venv/bin/python step1_accessions.py human --human
+.venv/bin/python step2_fetch.py      human          # can be stopped and resumed
+.venv/bin/python step3_select.py     human --group macro
+.venv/bin/python step4_signatures.py human          # add --images for CGR pictures
+.venv/bin/python step5_distances.py  human          # --landmarks 5000 above 40,000 sequences
+.venv/bin/python step6_mds.py        human
+.venv/bin/python step7_export.py     human --title "Human haplogroups"
+.venv/bin/python validate.py         human --published haplogroups
+```
+
+Then run `./dev.sh` in the repository and open `http://localhost:8027/load.html?mapid=local/human.json`.
+
+Step 1 can also take a list: `--file ../maps/json/haplogroups-african.json`, or any text file of accessions.
+
+## Distances for the published haplogroup maps
+
+```
+.venv/bin/python step1_accessions.py hap --file ../maps/json/haplogroups.json
+.venv/bin/python step2_fetch.py hap
+.venv/bin/python matrix_for_published.py haplogroups
+.venv/bin/python matrix_for_published.py haplogroups-african
+```
+
+The existing maps then offer measuring and "build a map from these". The files stay on this computer.
+
+## Every human record (73,000), as published on 2026-11-28
+
+```
+.venv/bin/python step3_select.py human-all --group macro --keep-unlabelled --one-species
+.venv/bin/python step3_select.py human-all-clean --group macro --keep-unlabelled --one-species --max-ambiguous 0 --min-length 16400
+```
+
+`--one-species` matters: a few records are deposited as the other DNA strand, or are nothing like the rest,
+and since every axis is scaled to its farthest point they squash the whole map.
+Then steps 4 to 7, with `--landmarks 5000` in step 5. On 21,209 sequences that approximation
+correlated with the exact result at 0.9999, 0.9992, 0.9989, 0.998 and 0.969 per axis.
+
+## Consistent haplogroup labels
+
+Submitted labels are missing for most records and were made in many ways. Haplogrep 2.4.0 (PhyloTree 17)
+classifies every sequence the same way:
+
+```
+.venv/bin/python get_haplogrep.py                    # once; needs Java 8+
+.venv/bin/python classify_haplogroups.py human-all   # writes work/human-all/haplogroups.tsv
+.venv/bin/python relabel_map.py human-all ../maps/json/haplogroups-2026.json ../maps/json/haplogroups-2026-haplogrep.json
+.venv/bin/python step3_select.py human-all --labels haplogrep --group macro --keep-unlabelled --one-species
+```
+
+## Method
+
+The same as the web app: which 9-mers occur in a sequence (unknown bases removed),
+distance = 1 - shared / all, then classical MDS into 5 dimensions scaled to -1..1.
+
+`validate.py` checks distances against the plain formula, and coordinates against a published map.
+
+## Large runs
+
+| Sequences | Full distance matrix | How |
+|---|---|---|
+| up to about 40,000 | up to 6.4 GB | full, exact |
+| more | too large | `step5_distances.py --landmarks 5000`: approximate placement |
+
+Downloads stay in the data folder. Maps and distances for the local site are written to `../maps/local/` and
+`../dists/local/`; git ignores both (they may be links into the data folder).
+
+## Distances the website can use, for one species
+
+A matrix grows with the square of the number of sequences, so the human maps use
+k-mer differences instead (24 MB for 73,107 sequences):
+
+    .venv/bin/python step8_differences.py human-all human-mtdna-2026   # writes dists/human-mtdna-2026/
+
+The folder is named in `src/core/catalog.js` (`HUMAN`). A map finds its points in it by
+accession, so one folder serves every map whose sequences are all in it. Step 8 refuses
+sets too varied to gain anything, such as mixed species: those keep a matrix.
