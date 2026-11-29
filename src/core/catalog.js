@@ -38,6 +38,12 @@ export const CATALOG = [
     // 5,000 reference sequences (an approximation).
     entry('haplogroups-all-2026', null, 'All human mtDNA 2026', 'Human mitochondrial haplogroups'),
     entry('haplogroups-all-2026-clean', null, 'All human mtDNA 2026 (clean)', 'Human mitochondrial haplogroups'),
+    // The four above with the same points, coloured by Haplogrep's haplogroups
+    // instead of the submitted ones (pipeline/relabel_map.py).
+    entry('haplogroups-2026-haplogrep', null, 'All haplogroups 2026, Haplogrep labels', 'Human mitochondrial haplogroups'),
+    entry('haplogroups-2026-clean-haplogrep', null, 'All haplogroups 2026 (clean), Haplogrep labels', 'Human mitochondrial haplogroups'),
+    entry('haplogroups-all-2026-haplogrep', null, 'All human mtDNA 2026, Haplogrep labels', 'Human mitochondrial haplogroups'),
+    entry('haplogroups-all-2026-clean-haplogrep', null, 'All human mtDNA 2026 (clean), Haplogrep labels', 'Human mitochondrial haplogroups'),
 ];
 
 /** By short name or by original file name; null for other maps. */

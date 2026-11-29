@@ -5,6 +5,7 @@ import numpy as np
 
 from classify_haplogroups import agreement
 from ncbi import parse_fasta, parse_summary
+from relabel_map import relabelled
 from step3_select import check_species, grouped
 from step4_signatures import reverse_complement, signature
 from step5_distances import Distances
@@ -24,6 +25,19 @@ def sequences(count=40, length=3000, seed=3):
 
 
 class PipelineTest(unittest.TestCase):
+    def test_relabelled_map_keeps_the_points(self):
+        source = {"title": "T", "caption": "T#a#b", "labels": ["Index", "Acc", "Name", "Length", "Taxa"], "points": [
+            [[1, 0], ["1", "AA1", "n", "9", '/haplogroup="H1" /country="Peru"']],
+            [[2, 0], ["2", "BB2", "n", "9", ""]],
+            [[3, 0], ["3", "CC3", "n", "9", '/haplogroup="U5"']]]}
+        new = relabelled(source, {"AA1": ("L2a", 0.95), "BB2": ("M7", 0.9), "CC3": ("U5", 0.5)}, 0.8)
+        self.assertEqual([g["color"] for g in new["legend"]], ["green", "red", "silver"])
+        self.assertEqual([p[0] for p in new["points"]], [[1, 0], [2, 0], [3, 0]])
+        self.assertEqual(new["points"][0][1][4], '/haplogroup="L2a" /submitted_haplogroup="H1" /country="Peru"')
+        self.assertEqual(new["points"][2][1][4], '/submitted_haplogroup="U5"')
+        self.assertEqual(new["caption"], "T, Haplogrep labels#a#b")
+        self.assertEqual(source["points"][0][1][0], "1")
+
     def test_fasta_and_summary(self):
         self.assertEqual(parse_fasta(">AB123.2 Homo sapiens\nacgtn\nACGTA\n>gb|CD9.1| x\nAC\n"),
                          {"AB123": "ACGTNACGTA", "CD9": "AC"})

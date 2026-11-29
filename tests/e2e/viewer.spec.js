@@ -224,7 +224,8 @@ test('a drawn selection, the camera and the colour travel in the address', async
 });
 
 for (const [name, points] of [['haplogroups-2026', 21209], ['haplogroups-2026-clean', 16647],
-    ['haplogroups-all-2026', 73107], ['haplogroups-all-2026-clean', 53371]]) {
+    ['haplogroups-all-2026', 73107], ['haplogroups-all-2026-clean', 53371],
+    ['haplogroups-2026-haplogrep', 21209], ['haplogroups-all-2026-haplogrep', 73107]]) {
     test(`${name} draws all its points`, async ({ page }) => {
         await open(page, `map=${name}`);
         expect((await drawn(page)).points).toBe(points);
