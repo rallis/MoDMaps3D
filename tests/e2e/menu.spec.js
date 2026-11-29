@@ -106,20 +106,6 @@ test('too few sequences gives a message', async ({ page }) => {
     await expect(page.locator('#stepstatus')).toContainText('at least 5');
 });
 
-test('the offline paste page opens the viewer', async ({ page }) => {
-    const ids = ['a', 'b'];
-    await page.goto('/extra/input.html');
-    await page.locator('#inputmap').fill(JSON.stringify({
-        description: 'offline',
-        groups: [{ name: 'g', color: 'red', accession_numbers: ids }],
-        points: [[0, 0, 0, 0, 0], [1, 1, 1, 1, 1]],
-        all_sequences_info: ids.map((id) => ({ accession_number: id, header: id, sequence_length: 4, taxa_info: '' })),
-    }));
-    await page.getByRole('button', { name: 'View Map!' }).click();
-    await page.waitForFunction(() => window.modmaps);
-    expect(await page.evaluate(() => window.modmaps.map.size)).toBe(2);
-});
-
 test('a running build can be stopped', async ({ page }) => {
     let requests = 0;
     // A slow NCBI, so that there is something to interrupt.

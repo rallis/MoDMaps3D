@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 
 execFileSync('npm', ['run', '--silent', 'build'], { stdio: 'inherit' });
-const changed = execFileSync('git', ['status', '--porcelain', '--', 'index.html', 'load.html', 'extra/input.html', 'assets'], { encoding: 'utf8' });
+const changed = execFileSync('git', ['status', '--porcelain', '--', 'index.html', 'load.html', 'assets'], { encoding: 'utf8' });
 if (changed) {
     console.error(`The published pages were out of date:\n${changed}`);
     process.exit(1);

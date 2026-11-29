@@ -26,7 +26,7 @@ onMounted(async () => {
     try {
         maps.value = await loadJson('maps/json/index.json');
         // ?dev=true also lists the experimental maps.
-        if (queryParams().dev === 'true') extra.value = (await loadJson('extra/maps.json')).dev;
+        if (queryParams().dev === 'true') extra.value = (await loadJson('maps/maps.json')).dev;
     } catch (e) {
         error.value = e.message;
     }

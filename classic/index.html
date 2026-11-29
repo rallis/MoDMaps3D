@@ -491,7 +491,7 @@
 		// POPULATE LEFT MENU WITH CATEGORIES AND MAPS IN THEM
 		( async () => {
 			let utils =  new FileUtils();
-			let maps_collection = await utils.fetch_file("../extra/maps.json");
+			let maps_collection = await utils.fetch_file("../maps/maps.json");
 			console.log("maps_collection=", maps_collection);
 
 			let maps_collection_groups = [];
