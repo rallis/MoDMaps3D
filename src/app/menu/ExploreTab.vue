@@ -25,23 +25,32 @@ onMounted(async () => {
     ];
     try {
         maps.value = await loadJson('maps/json/index.json');
-        // ?dev=true also lists the experimental maps.
-        if (queryParams().dev === 'true') extra.value = (await loadJson('maps/maps.json')).dev;
+        if (dev) extra.value = (await loadJson('maps/maps.json')).dev;
     } catch (e) {
         error.value = e.message;
     }
 });
 
-const categories = computed(() => {
+// ?dev=true also lists the experimental maps, among them those made in 2026.
+const dev = queryParams().dev === 'true';
+const isNew = (m) => m.year >= 2026;
+const matching = (list, text) => {
     const needle = filter.value.trim().toLowerCase();
-    const shown = maps.value.filter((m) => `${m.title} ${m.subject} ${m.material} ${m.category} ${m.about ?? ''} ${m.year}`.toLowerCase().includes(needle));
+    return list.filter((m) => text(m).toLowerCase().includes(needle));
+};
+const words = (m) => `${m.title} ${m.subject} ${m.material} ${m.category} ${m.about ?? ''} ${m.year}`;
+
+const categories = computed(() => {
+    const shown = matching(maps.value.filter((m) => !isNew(m)), words);
     return [...new Set(shown.map((m) => m.category))].map((name) => ({ name, maps: shown.filter((m) => m.category === name) }));
 });
 
-const experiments = computed(() => {
-    const needle = filter.value.trim().toLowerCase();
-    return experimental.value.filter((m) => `${m.title} ${m.material} experimental`.toLowerCase().includes(needle));
-});
+const experiments = computed(() => [
+    ...matching(dev ? maps.value.filter(isNew) : [], (m) => `${words(m)} experimental`)
+        .map((m) => ({ ...m, key: m.slug, href: `load.html?map=${m.slug}` })),
+    ...matching(experimental.value, (m) => `${m.title} ${m.material} experimental`)
+        .map((m) => ({ ...m, key: `${m.folder}/${m.slug}`, href: `load.html?mapid=${m.folder}/${m.slug}.json` })),
+]);
 
 const pretty = (file) => file.replace(/^tmp\//, '').replace(/\.txt$/, '').replace(/_/g, ' ');
 </script>
@@ -66,11 +75,15 @@ const pretty = (file) => file.replace(/^tmp\//, '').replace(/\.txt$/, '').replac
   <section v-if="experiments.length" id="experimental">
     <h3 class="category">Experimental maps</h3>
     <div class="cards">
-      <a v-for="map in experiments" :key="`${map.folder}/${map.slug}`" class="card map-card" :href="`load.html?mapid=${map.folder}/${map.slug}.json`">
+      <a v-for="map in experiments" :key="map.key" class="card map-card" :href="map.href">
         <strong>{{ map.title }}</strong>
+        <span v-if="map.about" class="about">{{ map.about }}</span>
         <span class="muted">{{ map.material }}</span>
         <span v-if="map.local" class="muted">On this computer only</span>
-        <span class="foot"><span class="count">{{ map.points.toLocaleString() }} points</span></span>
+        <span class="foot">
+          <span class="count">{{ map.points.toLocaleString() }} points</span>
+          <span v-if="map.year" class="year" :class="{ new: isNew(map) }">{{ map.year }}</span>
+        </span>
       </a>
     </div>
   </section>
