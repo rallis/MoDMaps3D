@@ -5,7 +5,7 @@ import { ABOUT, CATALOG, yearOf } from '../src/core/catalog.js';
 import { parseMapJson, parseMapText, serializeMapJson } from '../src/core/mapFile.js';
 
 mkdirSync('maps/json', { recursive: true });
-const index = CATALOG.map(({ slug, file, title, category }) => {
+const index = CATALOG.map(({ slug, file, title, category, distances, images }) => {
     const year = yearOf({ slug, file });
     // Newer maps exist as JSON only.
     const map = file
@@ -15,11 +15,10 @@ const index = CATALOG.map(({ slug, file, title, category }) => {
     if (problems.length) throw new Error(`${slug}: ${problems[0]}`);
     if (file) {
         const path = `maps/json/${slug}.json`;
-        // The .txt format has no settings: keep those of the JSON.
-        if (existsSync(path)) {
-            const { cgrsAvailable, distMatrixAvailable } = parseMapJson(readFileSync(path, 'utf8'));
-            Object.assign(map, JSON.parse(JSON.stringify({ cgrsAvailable, distMatrixAvailable })));
-        }
+        // The .txt format has no settings: keep those of the JSON, or take them from the catalog.
+        const old = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
+        map.cgrsAvailable = old.cgrsAvailable ?? !!images;
+        map.distMatrixAvailable = old.distMatrixAvailable ?? !!distances;
         writeFileSync(path, serializeMapJson(map));
     }
     const [subject, material] = map.caption.split('#');

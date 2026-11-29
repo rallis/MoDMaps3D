@@ -570,7 +570,7 @@ test('an address outside maps/ is refused', async ({ page }) => {
 test('a map can switch off its distances and images', async ({ page }) => {
     await page.route('**/maps/json/primates.json', async (route) => {
         const body = await (await route.fetch()).text();
-        await route.fulfill({ body: body.replace('{', '{"cgrsAvailable":false,"distMatrixAvailable":false,') });
+        await route.fulfill({ body: body.replace(/("(?:cgrs|distMatrix)Available": ?)true/g, '$1false') });
     });
     await open(page, 'map=primates');
     await selectBySearch(page, 'NC_002765');

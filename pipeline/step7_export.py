@@ -57,6 +57,8 @@ def main():
         "groups": [{"size": len(g["accessions"]), "color": g["color"]} for g in groups],
         "legend": [{"label": g["label"], "color": g["color"]} for g in groups],
         "labels": ["Index", "Acc", "Name", "Length", "Taxa"],
+        # No CGR images are exported. Distances: set false for a map that will have none.
+        "cgrsAvailable": False, "distMatrixAvailable": True,
         "caption": caption,
     }
     if args.blocks:
