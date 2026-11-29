@@ -17,7 +17,18 @@
 	window.dataLayer = window.dataLayer || [];
 	function gtag(){dataLayer.push(arguments);}
 	gtag('js', new Date());
-	gtag('config', 'G-R0H3YXMEBS');
+    // Search text, selections and camera positions live in the address: send only which map it is,
+    // and what says where a visitor came from.
+    function gaAddress(address) {
+      var url = new URL(address);
+      if (url.origin !== location.origin) return address;
+      var keep = url.search.slice(1).split('&').filter(function (p) { return /^(map|mapid|utm_[a-z]+|gclid)=/.test(p); });
+      return url.origin + url.pathname + (keep.length ? '?' + keep.join('&') : '');
+    }
+    gtag('config', 'G-R0H3YXMEBS', {
+      page_location: gaAddress(location.href),
+      page_referrer: document.referrer ? gaAddress(document.referrer) : ''
+    });
 	</script>
 
 
