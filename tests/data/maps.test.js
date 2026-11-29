@@ -53,3 +53,11 @@ test('every JSON map holds the same data as its .txt file', async () => {
         assert.deepStrictEqual(parseMapJson(read(`maps/json/${slug}.json`)).validate(), [], slug);
     }
 });
+
+// The homepage reads index.json, which is generated: adding a map to the catalog
+// does not list it until scripts/convert-maps.mjs has run.
+test('the homepage lists every map of the catalog', async () => {
+    const { CATALOG } = await import('../../src/core/catalog.js');
+    const listed = JSON.parse(read('maps/json/index.json'));
+    assert.deepStrictEqual(listed.map((m) => m.slug), CATALOG.map((m) => m.slug));
+});

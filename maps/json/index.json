@@ -232,5 +232,41 @@
   "material": "mtDNA, complete genome",
   "points": 53371,
   "groups": 4
+ },
+ {
+  "slug": "haplogroups-2026-haplogrep",
+  "title": "All haplogroups 2026, Haplogrep labels",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human haplogroups, November 2026, Haplogrep labels",
+  "material": "mtDNA, complete genome",
+  "points": 21209,
+  "groups": 4
+ },
+ {
+  "slug": "haplogroups-2026-clean-haplogrep",
+  "title": "All haplogroups 2026 (clean), Haplogrep labels",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human haplogroups, no unknown bases (Nov 2026), Haplogrep labels",
+  "material": "mtDNA, complete genome",
+  "points": 16647,
+  "groups": 4
+ },
+ {
+  "slug": "haplogroups-all-2026-haplogrep",
+  "title": "All human mtDNA 2026, Haplogrep labels",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "All human mtDNA 2026, Haplogrep labels",
+  "material": "mtDNA, complete genome",
+  "points": 73107,
+  "groups": 4
+ },
+ {
+  "slug": "haplogroups-all-2026-clean-haplogrep",
+  "title": "All human mtDNA 2026 (clean), Haplogrep labels",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "All human mtDNA 2026, clean, Haplogrep labels",
+  "material": "mtDNA, complete genome",
+  "points": 53371,
+  "groups": 4
  }
 ]
