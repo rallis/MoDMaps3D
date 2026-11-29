@@ -52,15 +52,6 @@
       ]
     },
     {
-      "category": "MitoMap",
-      "files": [
-        "tmp/mitomap_2k.txt",
-        "tmp/mitomap_5k.txt",
-        "tmp/mitomap_10k.txt",
-        "tmp/mitomap_23k.txt"
-      ]
-    },
-    {
       "category": "mtDNA_various",
       "files": [
         "tmp/mtDNA_Hominidae_Hylobatidae.txt"
