@@ -40,7 +40,7 @@ Tests: see `tests/README.md`.
 #### Publishing:
 The `gh-pages` branch is both the source and the live site, https://rallis.github.io/MoDMaps3D.
 `index.html`, `load.html`, `extra/input.html` and `assets/` are built files: edit the sources in `pages/` and `src/`,
-then run `npm run build` and commit the result. Pushing to `gh-pages` publishes.
+then run `./build.sh` and commit the result. Pushing to `gh-pages` publishes.
 Changes under `maps/`, `dists/`, `fcgrs/` and `classic/` are published as they are.
 
 #### Code layout:
