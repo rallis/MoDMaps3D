@@ -631,7 +631,8 @@ function remember() {
         if (text.length > LINK_LIMIT) text = text.replace(/&pick=[^&]*/, '');
         if (text.length > LINK_LIMIT) text = text.replace(/&(from|of|rows)=[^&]*/g, '');
         // Browsers limit how often the address may change, so only real changes count.
-        if (turn === latest && window.location.search !== `?${text}`) window.history.replaceState(null, '', `load.html?${text}`);
+        // Analytics wraps history.replaceState and would count each rewrite as a page view.
+        if (turn === latest && window.location.search !== `?${text}`) History.prototype.replaceState.call(window.history, null, '', `load.html?${text}`);
     }, 250);
 }
 
