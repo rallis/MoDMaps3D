@@ -1,11 +1,13 @@
 // Distances and MDS off the main thread, so the page stays responsive.
-// Send { signatures, offline } to build from sequences, or { published } to
+// Send { signatures } to build from sequences, or { published } to
 // build from downloaded matrix files; the latter reports each phase it enters.
 import { distanceMatrix } from '../core/distance.js';
 import { assembleSubmatrix } from '../core/distances.js';
-import { centre, mds, mdsLargest } from '../core/mds.js';
+import { mds, mdsLargest } from '../core/mds.js';
 
-self.onmessage = ({ data: { signatures, offline, published } }) => {
+const FULL_MDS_UP_TO = 2000;
+
+self.onmessage = ({ data: { signatures, published } }) => {
     try {
         if (published) {
             const { folder, rows, size, texts } = published;
@@ -23,12 +25,11 @@ self.onmessage = ({ data: { signatures, offline, published } }) => {
                 self.postMessage({ type: 'progress', fraction });
             }
         });
-        if (offline) {
-            self.postMessage({ type: 'done', centred: centre(distances) });
-        } else {
-            self.postMessage({ type: 'mds' });
-            self.postMessage({ type: 'done', points: mds(distances) });
-        }
+        self.postMessage({ type: 'mds' });
+        // The full method as before for smaller maps, so their results stay the same;
+        // above that it is too slow, and only the largest axes are computed.
+        const points = distances.length > FULL_MDS_UP_TO ? mdsLargest(distances) : mds(distances);
+        self.postMessage({ type: 'done', points });
     } catch (error) {
         self.postMessage({ type: 'error', message: error.message });
     }

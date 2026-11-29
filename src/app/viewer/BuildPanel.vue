@@ -3,13 +3,13 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 import { submatrixFiles } from '../../core/distances.js';
 import { distanceFolder } from '../../core/catalog.js';
+import { memoryNeeded } from '../../core/memory.js';
 import { serializeMapJson } from '../../core/mapFile.js';
 import { selectionId, subsetMap } from '../../core/subset.js';
 import { loadTexts } from '../../io/mapStore.js';
 import { getMap, putMap } from '../../io/selectionStore.js';
 
 const MIN = 5;
-const MAX = 5000;
 // A shared map needing no more matrix files than this (a few MB) is built without asking.
 const AUTO_FILES = 50;
 
@@ -31,7 +31,8 @@ const folder = props.origin ? props.origin.folder ?? distanceFolder(props.origin
 const chosenRows = props.origin ? indices.map((i) => props.origin.rows[i]) : [];
 const files = folder && count >= MIN ? submatrixFiles(folder, chosenRows, props.origin.size) : [];
 const id = selectionId(props.origin?.map ?? props.mapName, props.origin ? chosenRows : indices);
-const canReuse = computed(() => folder && count >= MIN && count <= MAX);
+const canReuse = computed(() => folder && count >= MIN);
+const memory = memoryNeeded(count);
 const ncbiMinutes = Math.max(1, Math.round((count * 0.5) / 60));
 
 const shared = props.then !== null;
@@ -166,6 +167,7 @@ const n = (value) => value.toLocaleString();
         <div class="option">
           <h3>On the fly, in your browser</h3>
           <template v-if="canReuse">
+            <p v-if="memory >= 1" class="note">Very large: it needs roughly {{ memory.toFixed(1) }} GB of memory, and the browser may run out.</p>
             <p>Uses the published distances, then runs MDS for the new {{ n(count) }} × {{ n(count) }} distance matrix.
               Nothing is fetched from NCBI. Downloads {{ n(files.length) }} matrix file{{ files.length === 1 ? '' : 's' }}.</p>
             <template v-if="state === 'loading' || state === 'computing'">
@@ -189,7 +191,6 @@ const n = (value) => value.toLocaleString();
           </template>
           <p v-else-if="!folder && /^(local|sel-)/.test(mapName)" class="muted">Not possible yet for maps you built: their distances are not kept.</p>
           <p v-else-if="!folder" class="muted">Not possible for this map: it has no published distance matrix.</p>
-          <p v-else class="muted">Too large for the browser (more than {{ n(MAX) }} points).</p>
         </div>
 
         <div v-if="!shared && map.label(0, 'Acc')" class="option">

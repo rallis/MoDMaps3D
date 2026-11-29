@@ -119,3 +119,39 @@ test('the offline paste page opens the viewer', async ({ page }) => {
     await page.waitForFunction(() => window.modmaps);
     expect(await page.evaluate(() => window.modmaps.map.size)).toBe(2);
 });
+
+test('a running build can be stopped', async ({ page }) => {
+    let requests = 0;
+    // A slow NCBI, so that there is something to interrupt.
+    await page.route(/eutils\.ncbi\.nlm\.nih\.gov/, async (route) => {
+        requests++;
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        const id = new URL(route.request().url()).searchParams.get('id');
+        await route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, body: `>${id} fake\n${fakeSequence(id)}\n` })
+            .catch(() => {}); // the page may have given up on it
+    });
+    await openTab(page, 'Build or extend');
+    await page.locator('#mode-build').check();
+    await page.locator('#dataset1').click();
+    await page.locator('#buildmap').click();
+    await expect(page.locator('#stepstatus')).toContainText('2 of 62');
+    await page.locator('#stopbuild').click();
+    await expect(page.locator('#stepstatus')).toContainText('Stopped');
+    await expect(page.locator('#buildmap')).toBeEnabled();
+    const asked = requests;
+    await page.waitForTimeout(1500);
+    expect(requests).toBe(asked);
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /^local\d+$/.test(k)))).toEqual([]);
+});
+
+test('a large build says how long it will take', async ({ page }) => {
+    await openTab(page, 'Build or extend');
+    await page.locator('#mode-build').check();
+    await page.locator('#numofsets').selectOption('1');
+    await page.locator('#set0').fill(Array.from({ length: 2500 }, (_, i) => `X${i}`).join(','));
+    await expect(page.locator('.note')).toContainText('takes about 30 minutes');
+    // No limit: it only says what it will cost.
+    await page.locator('#set0').fill(Array.from({ length: 12000 }, (_, i) => `X${i}`).join(','));
+    await expect(page.locator('.note')).toContainText('GB of memory');
+    await expect(page.locator('#buildmap')).toBeEnabled();
+});

@@ -1,10 +1,10 @@
 <script setup>
 import { computed, reactive, ref, shallowRef } from 'vue';
-import JSZip from 'jszip';
-import { saveAs } from 'file-saver';
-import { accessionList, buildMap, OFFLINE_ABOVE } from './buildMap.js';
+import { accessionList, buildMap, keepMap } from './buildMap.js';
+import { memoryNeeded } from '../../core/memory.js';
 import { readableMapJson } from '../../core/mapFile.js';
-import { loadJson, loadText, queryParams, saveMap } from '../../io/mapStore.js';
+import { loadJson, queryParams } from '../../io/mapStore.js';
+import { getMap } from '../../io/selectionStore.js';
 
 const COLORS = ['blue', 'red', 'green', 'orange', 'magenta', 'yellow', 'brown', 'lime', 'gray', 'pink', 'cyan', 'seagreen', 'olive', 'purple', 'black'];
 const REFERENCE_MAPS = [
@@ -20,8 +20,13 @@ const k = ref(9);
 const taxonomy = ref(false);
 const extend = reactive({ reference: 'Animalia_mtDNA_ClassAmphibia', source: 'ncbi', accessions: '' });
 const files = shallowRef([]);
-const status = reactive({ running: false, step: '', fraction: null, error: '' });
-const result = reactive({ id: '', text: '', offline: false, showText: false });
+// From here a build takes long enough to say so.
+const LARGE = 2000;
+const status = reactive({ running: false, step: '', fraction: null, error: '', stopped: false });
+// Of the run in progress, for its Stop button.
+let controller = null;
+const stop = () => controller?.abort();
+const result = reactive({ id: '', text: '', showText: false });
 
 const group = (name, color, accessions = '') => ({ name, color, accessions });
 const blank = (i) => group(`Set[${i}]`, COLORS[i]);
@@ -32,13 +37,17 @@ const count = computed({
     },
 });
 const total = computed(() => groups.value.reduce((sum, g) => sum + accessionList(g.accessions).length, 0));
+// NCBI is asked for one sequence at a time, a little under one a second.
+const minutes = computed(() => Math.ceil((total.value * 0.7) / 60));
+const memory = computed(() => memoryNeeded(total.value, k.value));
 const fromJson = (g) => group(g.name, g.color, g.accession_numbers.join(','));
 
 function reset() {
     status.error = '';
     status.step = '';
+    status.fraction = null;
+    status.stopped = false;
     result.id = '';
-    result.offline = false;
 }
 
 function setMode(next) {
@@ -72,6 +81,8 @@ async function loadReference() {
 async function run() {
     reset();
     status.running = true;
+    controller = new AbortController();
+    const { signal } = controller;
     try {
         const built = await buildMap({
             groups: groups.value.map((g) => ({ name: g.name, color: g.color, accession_numbers: accessionList(g.accessions) })),
@@ -81,18 +92,12 @@ async function run() {
         }, (step, fraction) => {
             status.step = step;
             status.fraction = fraction;
-        });
-        if (built.offline) {
-            const zip = new JSZip();
-            Object.entries(built.offline).forEach(([name, content]) => zip.file(name, content));
-            saveAs(await zip.generateAsync({ type: 'blob' }), 'dataForMMA.zip');
-            result.offline = true;
-        } else {
-            result.id = saveMap(built.map);
-            result.text = readableMapJson(localStorage.getItem(result.id));
-        }
+        }, signal);
+        result.id = await keepMap(built);
+        result.text = readableMapJson(localStorage.getItem(result.id) ?? await getMap(result.id));
     } catch (e) {
-        status.error = e.message;
+        if (signal.aborted) status.stopped = true;
+        else status.error = e.message;
     } finally {
         status.running = false;
     }
@@ -108,7 +113,6 @@ if (dataset?.startsWith('local')) {
     }
 }
 
-const downloadScript = async (name) => saveAs(new Blob([await loadText(`extra/${name}`)]), name);
 </script>
 
 <template>
@@ -159,31 +163,27 @@ const downloadScript = async (name) => saveAs(new Blob([await loadText(`extra/${
       </div>
       <textarea :id="`set${i}`" v-model="g.accessions" rows="2" placeholder="Comma separated NCBI accession numbers" aria-label="Accession numbers"></textarea>
     </fieldset>
-    <p v-if="total > OFFLINE_ABOVE" class="note">More than {{ OFFLINE_ABOVE }} sequences: the last step (MDS) has to be run offline. You will get the files and instructions.</p>
+    <div v-if="total > LARGE" class="note">
+      A large build: fetching {{ total.toLocaleString() }} sequences from NCBI takes about {{ minutes.toLocaleString() }} minutes, and computing the distances adds to that. Keep this tab open.
+      <span v-if="memory >= 1">It needs roughly {{ memory.toFixed(1) }} GB of memory: the browser may run out, and the work would be lost.</span>
+    </div>
     <p v-if="groups.length"><button id="buildmap" class="primary" :disabled="status.running" @click="run">{{ status.running ? 'Computing…' : 'Compute MoDMap' }}</button> <span class="muted">{{ total }} sequences</span></p>
   </div>
 
-  <div v-if="status.running || status.error || result.id || result.offline" id="stepstatus" class="card" aria-live="polite">
+  <div v-if="status.running || status.error || status.stopped || result.id" id="stepstatus" class="card" aria-live="polite">
     <p v-if="status.running" class="progress-line">
       <span class="spinner" aria-hidden="true"></span>
       <span>{{ status.step || 'Starting' }}</span>
       <progress v-if="status.fraction !== null" :value="status.fraction" max="1"></progress>
       <span v-if="status.fraction !== null" class="percent">{{ Math.round(status.fraction * 100) }}%</span>
+      <button id="stopbuild" type="button" @click="stop">Stop</button>
     </p>
+    <p v-if="status.stopped" class="muted">Stopped. Nothing was saved.</p>
     <p v-if="status.error" class="problem">{{ status.error }}</p>
     <template v-if="result.id">
       <p>Done. <a :href="`load.html?mapid=${result.id}`" target="_blank">Show MoDMap</a>
         or <button class="link" @click="result.showText = !result.showText">view contents</button></p>
       <pre v-if="result.showText">{{ result.text }}</pre>
     </template>
-    <div v-if="result.offline">
-      <p><strong>Continue offline.</strong> <code>dataForMMA.zip</code> was downloaded.</p>
-      <ol>
-        <li>Extract it into a folder.</li>
-        <li>Put <button class="link" @click="downloadScript('mds.py')">mds.py</button> or
-          <button class="link" @click="downloadScript('mds.nb')">mds.nb</button> in the same folder and run it.</li>
-        <li>Paste the contents of <code>json_mapfile.json</code> into <a href="extra/input.html" target="_blank">this page</a>.</li>
-      </ol>
-    </div>
   </div>
 </template>
