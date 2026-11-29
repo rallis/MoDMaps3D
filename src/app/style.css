@@ -209,3 +209,7 @@ kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--line); 
   .legend-card { max-height: 40%; }
   .measure { bottom: 60px; white-space: normal; flex-wrap: wrap; width: calc(100vw - 24px); }
 }
+
+/* A form locked while its map is being computed. */
+fieldset.lock { border: 0; margin: 0; padding: 0; min-width: 0; }
+fieldset.lock:disabled { opacity: 0.55; }

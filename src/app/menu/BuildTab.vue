@@ -117,6 +117,8 @@ if (dataset?.startsWith('local')) {
 
 <template>
   <h2>Build your map, for your dataset</h2>
+  <!-- Nothing can be changed while a map is being computed: only Stop works. -->
+  <fieldset id="buildform" class="lock" :disabled="status.running">
   <div class="card">
     <label class="check"><input id="mode-build" type="radio" name="mode" :checked="mode === 'build'" @change="setMode('build')"> Build a MoDMap from your dataset</label>
     <label class="check"><input id="mode-extend" type="radio" name="mode" :checked="mode === 'extend'" @change="setMode('extend')"> Extend an existing MoDMap</label>
@@ -169,6 +171,8 @@ if (dataset?.startsWith('local')) {
     </div>
     <p v-if="groups.length"><button id="buildmap" class="primary" :disabled="status.running" @click="run">{{ status.running ? 'Computing…' : 'Compute MoDMap' }}</button> <span class="muted">{{ total }} sequences</span></p>
   </div>
+
+  </fieldset>
 
   <div v-if="status.running || status.error || status.stopped || result.id" id="stepstatus" class="card" aria-live="polite">
     <p v-if="status.running" class="progress-line">

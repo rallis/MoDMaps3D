@@ -135,9 +135,12 @@ test('a running build can be stopped', async ({ page }) => {
     await page.locator('#dataset1').click();
     await page.locator('#buildmap').click();
     await expect(page.locator('#stepstatus')).toContainText('2 of 62');
+    await expect(page.locator('#mode-extend')).toBeDisabled();
+    await expect(page.locator('#set0')).toBeDisabled();
     await page.locator('#stopbuild').click();
     await expect(page.locator('#stepstatus')).toContainText('Stopped');
     await expect(page.locator('#buildmap')).toBeEnabled();
+    await expect(page.locator('#mode-extend')).toBeEnabled();
     const asked = requests;
     await page.waitForTimeout(1500);
     expect(requests).toBe(asked);
