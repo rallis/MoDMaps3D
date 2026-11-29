@@ -1,11 +1,29 @@
 """Shared paths and small helpers. Every step reads and writes work/<run>/."""
 import argparse
 import json
+import os
 from pathlib import Path
 
 PIPELINE = Path(__file__).resolve().parent
 REPO = PIPELINE.parent
-WORK = PIPELINE / "work"
+
+
+def data_folder():
+    """Where downloads and results go: outside the repository, as they are large.
+
+    MODMAPS_DATA if set, otherwise a folder named <repository>-data next to the
+    repository (the main one, when this is a git worktree).
+    """
+    if os.environ.get("MODMAPS_DATA"):
+        return Path(os.environ["MODMAPS_DATA"]).expanduser().resolve()
+    repo = REPO
+    dot_git = repo / ".git"
+    if dot_git.is_file():  # a worktree: "gitdir: <repository>/.git/worktrees/<name>"
+        repo = Path(dot_git.read_text().split(":", 1)[1].strip()).parents[2]
+    return repo.parent / f"{repo.name}-data"
+
+
+WORK = data_folder() / "work"
 RECORDS = WORK / "records"  # downloaded sequences, shared by all runs
 
 
