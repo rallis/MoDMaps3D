@@ -88,6 +88,18 @@ On 2026-11-29, of 63,426 sequences with Haplogrep quality 0.8 or better, the nea
 haplogroup for 92.6% and the same main branch for 99.8% (89.1% and 99.7% leaving out sequences with an identical
 twin). The neighbours' haplogroups are Haplogrep's own calls, so this is not an independent way of labelling.
 
+Whether a tree built from the distances has the branches of PhyloTree 17 (after step 4):
+
+```
+.venv/bin/python tree_haplogroups.py human-all  # writes work/human-all/tree/, about 25 minutes
+```
+
+On 2026-11-29, over 200 sets of about 600 sequences of different haplogroups, neighbour joining recovered on
+average 73.1% of the published branches from the k-mer distance (73.0% after the Mash correction) and 75.2% from
+counts of differing mutations. A branch counts only if it separates exactly the same sequences. Resampling k-mers
+overstates the support: of 281 branches found in 95% or more of resamplings, 73 are not in the published tree
+(mutations: 3 of 83). The reference is the 2016 tree, and the sequences' haplogroups come from Haplogrep.
+
 ## Maps of many species, grouped by taxonomy
 
 `data/taxa/<run>.json` holds the NCBI query, its date, and the groups and colours.
