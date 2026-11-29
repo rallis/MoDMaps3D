@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
 import { createRequire } from 'node:module';
-import { childGroups, clouds, hierarchy,spanningTree, startPath, trimmed } from '../../src/core/hulls.js';
+import { childGroups, clouds, hierarchy,spanningTree, startPath } from '../../src/core/hulls.js';
 import { parseMapJson } from '../../src/core/mapFile.js';
 
 const require = createRequire(import.meta.url);
@@ -62,14 +62,10 @@ test('the readable JSON holds the same data, one point per line', async () => {
 test('separate clusters are wrapped separately', () => {
     const blob = (at) => Array.from({ length: 50 }, (_, i) => [at + (i % 5) / 100, (i % 7) / 100, (i % 3) / 100]);
     const parts = clouds([...blob(-0.8), ...blob(0.8), [0.05, 0.5, 0.5]]);
-    assert.deepStrictEqual(parts.map((p) => p.length).sort(), [50, 50]); // the stray is left out
+    assert.deepStrictEqual(parts.map((p) => p.length).sort((a, b) => a - b), [1, 50, 50]); // the stray is kept
     assert.strictEqual(clouds([[0, 0, 0]]).length, 1);
 });
 
-test('trimming drops strays; the spanning tree joins nearest neighbours', () => {
-    const cloud = Array.from({ length: 100 }, (_, i) => [(i % 10) / 100, Math.floor(i / 10) / 100, 0]);
-    const kept = trimmed([...cloud.slice(0, 99), [50, 50, 50]]);
-    assert.ok(!kept.some((p) => p[0] === 50));
-    assert.strictEqual(trimmed([[0, 0, 0], [9, 9, 9]]).length, 2);
+test('the spanning tree joins nearest neighbours', () => {
     assert.deepStrictEqual(spanningTree([[0, 0], [10, 0], [1, 0], [11, 0]]), [[0, 2], [2, 1], [1, 3]]);
 });

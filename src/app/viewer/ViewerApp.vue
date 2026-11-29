@@ -8,7 +8,7 @@ import { originOf } from '../../core/subset.js';
 import { speciesPhoto } from '../../io/photo.js';
 import { pointsWithTerm, taxonomyRows } from '../../core/taxonomy.js';
 import { combine, pointInPolygon } from '../../core/selection.js';
-import { centroid, childGroups, clouds,hierarchy, spanningTree, startPath, trimmed } from '../../core/hulls.js';
+import { centroid, childGroups, clouds,hierarchy, spanningTree, startPath } from '../../core/hulls.js';
 import { contrastColor } from '../../core/colors.js';
 import HullCard from './HullCard.vue';
 import BuildPanel from './BuildPanel.vue';
@@ -247,10 +247,10 @@ function drawHulls() {
     const [x, y, z] = settings.dims;
     const { groups } = hullGroups.value;
     const shells = groups.map((g) => {
-        const positions = trimmed(g.indices.map((i) => {
+        const positions = g.indices.map((i) => {
             const c = m.points[i].coords;
             return [c[x - 1] || 0, c[y - 1] || 0, c[z - 1] || 0];
-        }));
+        });
         return { color: g.color, parts: hulls.split ? clouds(positions) : [positions] };
     });
     const links = hulls.links ? spanningTree(groups.map((g) => centroid(m, g.indices))) : [];
