@@ -6,6 +6,7 @@ import { distanceFolder, isDifferences } from '../../core/catalog.js';
 import { loadDifferences, partsOf } from '../../io/differences.js';
 import { memoryNeeded } from '../../core/memory.js';
 import { serializeMapJson } from '../../core/mapFile.js';
+import { trackBuilt } from '../analytics.js';
 import { selectionId, subsetMap } from '../../core/subset.js';
 import { loadTexts } from '../../io/mapStore.js';
 import { getMap, putMap } from '../../io/selectionStore.js';
@@ -128,6 +129,7 @@ async function start() {
         phase.value = 'saving';
         await shown();
         await putMap(id, serializeMapJson(subsetMap(props.map, indices, points, props.origin)));
+        trackBuilt('selection', indices.length);
         seconds.value = Math.round((Date.now() - started) / 1000);
         finish();
         stored.value = true;

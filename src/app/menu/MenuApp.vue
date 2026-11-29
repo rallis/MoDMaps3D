@@ -1,10 +1,11 @@
 <script setup>
-import { onBeforeUnmount, ref } from 'vue';
+import { onBeforeUnmount, ref, watch } from 'vue';
 import ExploreTab from './ExploreTab.vue';
 import BuildTab from './BuildTab.vue';
 import DistanceTab from './DistanceTab.vue';
 import ThemeToggle from '../ThemeToggle.vue';
 import { queryParams } from '../../io/mapStore.js';
+import { trackTab } from '../analytics.js';
 
 const TABS = [
     ['explore', 'Maps'],
@@ -19,6 +20,8 @@ const fromAddress = () => {
     return TABS.some(([id]) => id === name) ? name : null;
 };
 const tab = ref(fromAddress() ?? (queryParams().dataset ? 'build' : 'explore'));
+// The first one is counted by the page load itself.
+watch(tab, (id) => trackTab(id, TABS.find(([name]) => name === id)[1]));
 
 function open(id) {
     if (id === tab.value) return;
