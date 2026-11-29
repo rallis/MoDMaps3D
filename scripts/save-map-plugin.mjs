@@ -52,7 +52,7 @@ export function saveMap(root, { title, text }) {
     return { slug, file: `maps/saved/${slug}.json` };
 }
 
-export default function saveMapPlugin() {
+export default function saveMapPlugin(root) {
     return {
         name: 'save-map',
         apply: 'serve',
@@ -73,7 +73,7 @@ export default function saveMapPlugin() {
                 request.on('end', () => {
                     if (size > LIMIT) return reply(413, { error: 'the map is too large to save' });
                     try {
-                        reply(200, saveMap(server.config.root, JSON.parse(Buffer.concat(parts).toString('utf8'))));
+                        reply(200, saveMap(root, JSON.parse(Buffer.concat(parts).toString('utf8'))));
                     } catch (error) {
                         reply(400, { error: error.message });
                     }
