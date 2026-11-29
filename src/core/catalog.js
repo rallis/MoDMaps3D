@@ -14,10 +14,9 @@ const DIFFERENCES = new Set([HUMAN]);
 /** Whether dists/<folder> holds k-mer differences rather than a matrix. */
 export const isDifferences = (folder) => DIFFERENCES.has(folder);
 
+// The homepage lists maps in this order: add new ones at the end of their section.
 export const CATALOG = [
     entry('vertebrata', 'Animalia_mtDNA_Vertebrata.txt', 'Vertebrata', 'Kingdoms', 'vertebrata', 'mtDNA'),
-    // Made with pipeline/ from NCBI RefSeq on 2026-11-29; JSON only, no distances or CGR images.
-    entry('vertebrata-2026', null, 'Vertebrata, refreshed 2026', 'Kingdoms'),
     entry('insects-mammals-amphibians', 'Animalia_mtDNA_Ins_Mam_Amph.txt', 'Insects, mammals and amphibians', 'Kingdoms', 'ins_mam_amphi', 'mtDNA'),
     entry('mammals', 'Animalia_mtDNA_ClassMammalia.txt', 'Mammalia', 'Kingdoms', 'mammals', 'mtDNA'),
     entry('amphibians', 'Animalia_mtDNA_ClassAmphibia.txt', 'Amphibia', 'Kingdoms', 'amphibians', 'mtDNA'),
@@ -29,16 +28,18 @@ export const CATALOG = [
     entry('protists-ptdna', 'Protists_ptDNA.txt', 'Protists (ptDNA)', 'Kingdoms', 'protistspt', 'ptDNA'),
     entry('archaea', 'Archaea_nDNA.txt', 'Archaea', 'Kingdoms', 'archaea', 'nDNA_archaea'),
     entry('bacteria', 'Bacteria_nDNA.txt', 'Bacteria', 'Kingdoms', 'bacteria', 'nDNA_bacteria'),
+    // Made with pipeline/ from NCBI RefSeq on 2026-11-29; JSON only, no distances or CGR images.
+    entry('vertebrata-2026', null, 'Vertebrata, refreshed 2026', 'Kingdoms'),
     entry('human-chimpanzee', 'H.sapiens_P.troglodytes_nDNA+mtDNA.txt', 'Human and chimpanzee', 'Closely related species', 'index_animalia', 'index_animalia'),
     entry('brassica', 'B.oleracea_B.napus_nDNA+cpDNA.txt', 'B. oleracea and B. napus', 'Closely related species', 'index_plants', 'index_plants'),
     entry('escherichia', 'E.coli_E.fergusonii_nDNA+pDNA.txt', 'E. coli and E. fergusonii', 'Closely related species', 'index_bacteria', 'index_bacteria'),
     entry('hiv-1', 'Viruses_HIV1.txt', 'HIV-1 subtypes', 'Viruses', 'hiv1', 'hiv1'),
     entry('viruses', 'Vir1_NCBI.txt', 'Viruses', 'Viruses', 'vir1', 'vir'),
-    // As vertebrata-2026: from NCBI RefSeq, 2026-11-29.
-    entry('viruses-2026', null, 'Viruses, refreshed 2026', 'Viruses'),
     entry('viruses-subset-2', 'Vir2_subsetOf_Vir1.txt', 'Viruses, subset 2', 'Viruses', 'vir2', 'vir'),
     entry('viruses-subset-3', 'Vir3_subsetOf_Vir2.txt', 'Viruses, subset 3', 'Viruses', 'vir3', 'vir'),
     entry('viruses-subset-4', 'Vir4_subsetOf_Vir3.txt', 'Viruses, subset 4', 'Viruses', 'vir4', 'vir'),
+    // As vertebrata-2026: from NCBI RefSeq, 2026-11-29.
+    entry('viruses-2026', null, 'Viruses, refreshed 2026', 'Viruses'),
     entry('haplogroups', 'Haplogroups_All.txt', 'Human haplogroups', 'Human mitochondrial haplogroups', HUMAN),
     entry('haplogroups-african', 'Haplogroups_African.txt', 'African haplogroups', 'Human mitochondrial haplogroups', HUMAN),
     // Made with pipeline/ from NCBI on 2026-11-28; JSON only, no .txt.

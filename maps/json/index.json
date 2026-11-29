@@ -10,17 +10,6 @@
   "year": 2016
  },
  {
-  "slug": "vertebrata-2026",
-  "title": "Vertebrata, refreshed 2026",
-  "category": "Kingdoms",
-  "subject": "Subphylum Vertebrata",
-  "material": "mtDNA, complete genome",
-  "points": 7745,
-  "groups": 11,
-  "about": "Reference mitochondrial genomes in NCBI today. No distance measuring on this map.",
-  "year": 2026
- },
- {
   "slug": "insects-mammals-amphibians",
   "title": "Insects, mammals and amphibians",
   "category": "Kingdoms",
@@ -131,6 +120,17 @@
   "year": 2016
  },
  {
+  "slug": "vertebrata-2026",
+  "title": "Vertebrata, refreshed 2026",
+  "category": "Kingdoms",
+  "subject": "Subphylum Vertebrata",
+  "material": "mtDNA, complete genome",
+  "points": 7745,
+  "groups": 11,
+  "about": "Reference mitochondrial genomes in NCBI today. No distance measuring on this map.",
+  "year": 2026
+ },
+ {
   "slug": "human-chimpanzee",
   "title": "Human and chimpanzee",
   "category": "Closely related species",
@@ -181,17 +181,6 @@
   "year": 2017
  },
  {
-  "slug": "viruses-2026",
-  "title": "Viruses, refreshed 2026",
-  "category": "Viruses",
-  "subject": "Viruses",
-  "material": "genomic sequence",
-  "points": 8036,
-  "groups": 5,
-  "about": "The same five groups as “Viruses”, under today’s names, from NCBI reference genomes. No distance measuring on this map.",
-  "year": 2026
- },
- {
   "slug": "viruses-subset-2",
   "title": "Viruses, subset 2",
   "category": "Viruses",
@@ -220,6 +209,17 @@
   "points": 793,
   "groups": 2,
   "year": 2017
+ },
+ {
+  "slug": "viruses-2026",
+  "title": "Viruses, refreshed 2026",
+  "category": "Viruses",
+  "subject": "Viruses",
+  "material": "genomic sequence",
+  "points": 8036,
+  "groups": 5,
+  "about": "The same five groups as “Viruses”, under today’s names, from NCBI reference genomes. No distance measuring on this map.",
+  "year": 2026
  },
  {
   "slug": "haplogroups",
