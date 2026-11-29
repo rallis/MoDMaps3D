@@ -30,10 +30,10 @@ The 2016 version is still available under <code>classic/</code>.
 <ul>
 <li>Drag to rotate, scroll or pinch to zoom, hover or click a point to see it</li>
 <li>A / D move the camera left and right, W / S up and down, E / Q zoom in and out</li>
-<li>Ctrl + arrows rotate</li>
+<li>Arrow keys rotate</li>
 <li>/ or Ctrl + F search</li>
 <li>Esc clears the selected point and the selection</li>
-<li>Ctrl + Alt + R reset the camera, Ctrl + Alt + M settings, Ctrl + Alt + N legend</li>
+<li>Ctrl + Alt + R reset the camera, Ctrl + Alt + S select, Ctrl + Alt + M settings, Ctrl + Alt + N legend</li>
 <li>Shift + ? shows every shortcut</li>
 </ul>
 

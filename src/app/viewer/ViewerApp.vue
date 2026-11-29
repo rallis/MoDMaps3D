@@ -752,13 +752,17 @@ function onKey(e) {
         const panel = e.code === 'KeyM' ? 'settings' : 'legend';
         if (panel === 'settings') toggleSettings();
         else togglePanel(panel);
+    } else if (e.ctrlKey && e.altKey && e.code === 'KeyS') {
+        e.preventDefault();
+        toggleSelecting();
     } else if (e.ctrlKey && e.altKey && e.code === 'KeyR') {
         e.preventDefault();
         viewer.resetCamera();
     } else if (((e.ctrlKey || e.metaKey) && (key === 'f' || key === 'k')) || (key === '/' && !typing)) {
         e.preventDefault();
         searchBox.value?.focus();
-    } else if (e.ctrlKey && ARROWS[e.key]) {
+    } else if (ARROWS[e.key] && !e.metaKey && !e.altKey && (e.ctrlKey || !typing)) {
+        // Plain arrows too: a Mac keeps Ctrl + arrows for itself.
         e.preventDefault();
         viewer.rotate(...ARROWS[e.key]);
     } else if (key === 'escape' && !typing) {
@@ -896,7 +900,7 @@ onBeforeUnmount(() => {
         <div class="actions">
           <ThemeToggle class="float" />
           <button v-if="!isLocal || rebuildPairs" class="float" title="Copy a link to this view" @click="share">Share</button>
-          <button class="float" :class="{ active: selecting }" :aria-pressed="selecting" title="Draw on the map to select points" @click="toggleSelecting">Select</button>
+          <button class="float" :class="{ active: selecting }" :aria-pressed="selecting" title="Draw on the map to select points (Ctrl + Alt + S)" @click="toggleSelecting">Select</button>
           <button class="float with-icon" :class="{ active: settingsShown }" :aria-expanded="settingsShown" @click="toggleSettings">
             <!-- Drawn rather than typed: the text gear is much smaller than the letters. -->
             <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -928,7 +932,7 @@ onBeforeUnmount(() => {
         <label class="check"><input v-model="showPhotos" type="checkbox"> Species photos (from Wikipedia)</label>
         <div class="row between narrow-only">Theme <ThemeToggle /></div>
         <button @click="viewer.resetCamera()">Reset camera</button>
-        <p class="muted help">Drag to rotate, scroll or pinch to zoom.<br>A D W S move, Q E zoom, Ctrl + arrows rotate.</p>
+        <p class="muted help">Drag to rotate, scroll or pinch to zoom.<br>A D W S move, Q E zoom, arrows rotate.</p>
         <button id="showShortcuts" class="link help keys-only" @click="shortcuts = true">All shortcuts: press <kbd>Shift</kbd> + <kbd>?</kbd></button>
       </section>
 
