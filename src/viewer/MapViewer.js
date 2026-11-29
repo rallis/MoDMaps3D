@@ -1,10 +1,12 @@
 // The 3D scene: draws points, rotates, zooms and picks. Knows nothing about Vue.
 import * as THREE from 'three';
 import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
+import { roundedBoxLines } from './roundedBox.js';
 
 // Coordinates are -1..1; the box around them is -3.5..3.5.
 export const SCALE = 3;
 const BOX = 3.5;
+const ROUNDING = 0.5; // of the cube's edges, echoing the rounded panels
 const HOME_Z = 15;
 const wrap = (angle) => angle % (2 * Math.PI);
 const clamp = (v, limit) => Math.max(-limit, Math.min(limit, v));
@@ -35,10 +37,10 @@ export class MapViewer {
 
         this.group = new THREE.Group();
         this.scene.add(this.group);
-        const box = new THREE.BoxGeometry(2 * BOX, 2 * BOX, 2 * BOX);
         this.edges = new THREE.LineBasicMaterial({ color: 0x000000 });
-        this.group.add(new THREE.LineSegments(new THREE.EdgesGeometry(box), this.edges));
-        box.dispose();
+        this.linkColor = new THREE.Color(0x000000); // between hull centres: darker than the cube
+        const cube = new THREE.BufferGeometry().setFromPoints(roundedBoxLines(BOX, ROUNDING));
+        this.group.add(new THREE.LineSegments(cube, this.edges));
 
         this.raycaster = new THREE.Raycaster();
         this.dirty = true;
@@ -60,7 +62,8 @@ export class MapViewer {
         this.dirty = true;
     }
 
-    setScene(background, edges) {
+    setScene(background, edges, links = edges) {
+        this.linkColor.setStyle(links);
         this.renderer.setClearColor(new THREE.Color().setStyle(background), 1);
         this.edges.color.setStyle(edges);
         this.dirty = true;
@@ -237,7 +240,7 @@ export class MapViewer {
         if (links.length) {
             const ends = links.flatMap(([a, b]) => [centres[a], centres[b]]);
             this.hulls.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ends),
-                new THREE.LineBasicMaterial({ color: this.edges.color, depthTest: false })));
+                new THREE.LineBasicMaterial({ color: this.linkColor, depthTest: false })));
         }
         this.hullCount = hulls.length;
         this.group.add(this.hulls);

@@ -312,7 +312,8 @@ function goHulls(depth, name) {
 function paint() {
     if (!viewer) return;
     const style = getComputedStyle(document.documentElement);
-    viewer.setScene(style.getPropertyValue('--scene').trim(), style.getPropertyValue('--scene-edge').trim());
+    const colour = (name) => style.getPropertyValue(name).trim();
+    viewer.setScene(colour('--scene'), colour('--scene-edge'), colour('--scene-link'));
     const m = map.value;
     const [x, y, z] = settings.dims;
     viewer.highlightColor = settings.color;
