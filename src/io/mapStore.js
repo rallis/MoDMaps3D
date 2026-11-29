@@ -29,10 +29,11 @@ export async function loadMap(id, base = '') {
     }
     // Published maps are read as JSON, whether asked for by short name or old file name.
     const known = findMap(id);
-    // '+' stays as it is: some file names contain it, and static servers do not decode %2B.
+    // '+' and '=' stay as they are: some file names contain them, and not every static
+    // server decodes %2B or %3D.
     const path = known
         ? `json/${known.slug}.json`
-        : id.split('/').map((part) => encodeURIComponent(part).replace(/%2B/g, '+')).join('/');
+        : id.split('/').map((part) => encodeURIComponent(part).replace(/%2B/g, '+').replace(/%3D/g, '=')).join('/');
     return parseMap(await (await fetchOk(`${base}maps/${path}`)).text());
 }
 

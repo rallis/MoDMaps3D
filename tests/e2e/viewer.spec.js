@@ -279,6 +279,14 @@ test('a link to a built map rebuilds it in another browser', async ({ page, cont
     }
 });
 
+// Names the live site's menu links to; the new homepage does not list them.
+for (const name of ['tmp/Haplogroups_1_k=6.txt', 'tmp/mitomap_2k.txt']) {
+    test(`an old link to ${name} still opens`, async ({ page }) => {
+        await open(page, `mapid=${name}`);
+        expect((await drawn(page)).points).toBeGreaterThan(100);
+    });
+}
+
 for (const [name, points] of [['haplogroups-2026', 21209], ['haplogroups-2026-clean', 16647],
     ['haplogroups-all-2026', 73107], ['haplogroups-all-2026-clean', 53371],
     ['haplogroups-2026-haplogrep', 21209], ['haplogroups-all-2026-haplogrep', 73107]]) {
