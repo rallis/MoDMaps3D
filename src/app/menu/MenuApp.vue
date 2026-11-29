@@ -71,9 +71,9 @@ onBeforeUnmount(() => {
       <ul>
         <li>Drag to rotate, scroll or pinch to zoom, click a point to select it</li>
         <li>A / D move the camera left and right, W / S up and down, E / Q zoom in and out</li>
-        <li>Ctrl + arrows rotate</li>
+        <li>Arrow keys rotate</li>
         <li>/ or Ctrl + F search, Ctrl + Alt + R reset the camera</li>
-        <li>Ctrl + Alt + M settings, Ctrl + Alt + N legend</li>
+        <li>Ctrl + Alt + S select, Ctrl + Alt + M settings, Ctrl + Alt + N legend</li>
         <li>On a map, Shift + ? lists every shortcut</li>
       </ul>
     </section>

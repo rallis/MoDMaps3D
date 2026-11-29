@@ -437,7 +437,7 @@ const results = computed(() => hits.value.slice(0, RESULTS).map((index) => {
 // Settings that opened by themselves sit at the right edge, clear of the map,
 // and give way to a point's details. Asked for by hand, they sit beside them.
 const docked = ref(true);
-const settingsShown = computed(() => open.settings && !selecting.value && !(docked.value && details.value));
+const settingsShown = computed(() => open.settings && !(docked.value && (details.value || selecting.value)));
 
 function toggleSettings() {
     const show = !settingsShown.value;
@@ -747,23 +747,29 @@ function onKey(e) {
         return;
     }
     const key = e.key.toLowerCase();
+    // A tick box or colour well keeps the focus after a click but takes no letters or arrows; a slider takes arrows.
+    const writing = e.target.closest?.('input:not([type="checkbox"]):not([type="color"]):not([type="range"]), select, textarea');
     if (e.ctrlKey && e.altKey && (e.code === 'KeyM' || e.code === 'KeyN')) {
         e.preventDefault();
         const panel = e.code === 'KeyM' ? 'settings' : 'legend';
         if (panel === 'settings') toggleSettings();
         else togglePanel(panel);
+    } else if (e.ctrlKey && e.altKey && e.code === 'KeyS') {
+        e.preventDefault();
+        toggleSelecting();
     } else if (e.ctrlKey && e.altKey && e.code === 'KeyR') {
         e.preventDefault();
         viewer.resetCamera();
     } else if (((e.ctrlKey || e.metaKey) && (key === 'f' || key === 'k')) || (key === '/' && !typing)) {
         e.preventDefault();
         searchBox.value?.focus();
-    } else if (e.ctrlKey && ARROWS[e.key]) {
+    } else if (ARROWS[e.key] && !e.metaKey && !e.altKey && (e.ctrlKey || (!writing && e.target.type !== 'range'))) {
+        // Plain arrows too: a Mac keeps Ctrl + arrows for itself.
         e.preventDefault();
         viewer.rotate(...ARROWS[e.key]);
     } else if (key === 'escape' && !typing) {
         clearAll();
-    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && !typing) {
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && !writing) {
         if (KEYS[key]) viewer.pan(...KEYS[key]);
         else if (key === 'q') viewer.zoom(0.2);
         else if (key === 'e') viewer.zoom(-0.2);
@@ -896,7 +902,7 @@ onBeforeUnmount(() => {
         <div class="actions">
           <ThemeToggle class="float" />
           <button v-if="!isLocal || rebuildPairs" class="float" title="Copy a link to this view" @click="share">Share</button>
-          <button class="float" :class="{ active: selecting }" :aria-pressed="selecting" title="Draw on the map to select points" @click="toggleSelecting">Select</button>
+          <button class="float" :class="{ active: selecting }" :aria-pressed="selecting" title="Draw on the map to select points (Ctrl + Alt + S)" @click="toggleSelecting">Select</button>
           <button class="float with-icon" :class="{ active: settingsShown }" :aria-expanded="settingsShown" @click="toggleSettings">
             <!-- Drawn rather than typed: the text gear is much smaller than the letters. -->
             <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -928,7 +934,7 @@ onBeforeUnmount(() => {
         <label class="check"><input v-model="showPhotos" type="checkbox"> Species photos (from Wikipedia)</label>
         <div class="row between narrow-only">Theme <ThemeToggle /></div>
         <button @click="viewer.resetCamera()">Reset camera</button>
-        <p class="muted help">Drag to rotate, scroll or pinch to zoom.<br>A D W S move, Q E zoom, Ctrl + arrows rotate.</p>
+        <p class="muted help">Drag to rotate, scroll or pinch to zoom.<br>A D W S move, Q E zoom, arrows rotate.</p>
         <button id="showShortcuts" class="link help keys-only" @click="shortcuts = true">All shortcuts: press <kbd>Shift</kbd> + <kbd>?</kbd></button>
       </section>
 

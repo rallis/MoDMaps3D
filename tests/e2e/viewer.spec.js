@@ -594,3 +594,42 @@ test('Shift + ? shows every shortcut, and other keys wait while it is open', asy
     await page.locator('#tosearch').press('Shift+?');
     await expect(dialog).toBeHidden();
 });
+
+test('arrow keys rotate the map, with or without Ctrl, but not from the search box', async ({ page }) => {
+    await open(page, `mapid=${PRIMATES}`);
+    const turn = () => page.evaluate(() => window.modmaps.viewer.getView().meshesRotY);
+    let before = await turn();
+    expect(typeof before).toBe('number');
+    await page.keyboard.press('ArrowRight');
+    expect(await turn()).not.toBe(before);
+    before = await turn();
+    await page.keyboard.press('Control+ArrowRight');
+    expect(await turn()).not.toBe(before);
+    before = await turn();
+    await page.locator('#tosearch').press('ArrowLeft');
+    expect(await turn()).toBe(before);
+});
+
+test('Ctrl + Alt + S turns selecting on and off', async ({ page }) => {
+    await open(page, `mapid=${PRIMATES}`);
+    await page.keyboard.press('Control+Alt+KeyS');
+    await expect(page.locator('#selectionBar')).toBeVisible();
+    await page.keyboard.press('Control+Alt+KeyS');
+    await expect(page.locator('#selectionBar')).toBeHidden();
+});
+
+test('keys still move the map after ticking a setting, and Settings opens while selecting', async ({ page }) => {
+    await open(page, `mapid=${PRIMATES}`);
+    const x = () => page.evaluate(() => window.modmaps.viewer.getView().cameraX);
+    const settings = page.locator('.settings');
+    if (!(await settings.isVisible())) await page.keyboard.press('Control+Alt+KeyM');
+    await settings.getByRole('checkbox').first().click();
+    const before = await x();
+    await page.keyboard.press('a');
+    expect(await x()).not.toBe(before);
+    await page.keyboard.press('Control+Alt+KeyM');
+    await expect(settings).toBeHidden();
+    await page.keyboard.press('Control+Alt+KeyS');
+    await page.keyboard.press('Control+Alt+KeyM');
+    await expect(settings).toBeVisible();
+});
