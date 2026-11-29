@@ -169,7 +169,6 @@ test('distance panel shows the published distance', async ({ page }) => {
 test('redraw with another dimension keeps all points', async ({ page }) => {
     await open(page, `mapid=${PRIMATES}`);
     const before = await page.evaluate(() => window.modmaps.viewer.positions[0].x);
-    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.locator('#dim1').selectOption('4');
     await expect(page).toHaveURL(/dim1=4/);
     expect((await drawn(page)).points).toBe(148);
@@ -221,6 +220,29 @@ test('a drawn selection, the camera and the colour travel in the address', async
     // A theme or switch that came with a link is not kept for later visits.
     expect(await page.evaluate(() => [localStorage.getItem('theme'), localStorage.getItem('species-photos')]))
         .not.toContain('dark');
+});
+
+test('panels start open, and what is closed stays closed on the next map', async ({ page }) => {
+    await open(page, 'map=primates');
+    await expect(page.locator('.settings')).toBeVisible();
+    await expect(page.locator('#pointHelp')).toBeVisible();
+    await expect(page.locator('#hullCard')).toBeVisible();
+    await page.getByRole('button', { name: 'Close settings' }).click();
+    await page.getByRole('button', { name: 'Close point details' }).click();
+    await page.getByRole('button', { name: 'Turn convex hulls off' }).click();
+    await page.locator('.legend-toggle').click();
+
+    await open(page, 'map=mammals');
+    await expect(page.locator('.settings')).toBeHidden();
+    await expect(page.locator('#pointHelp')).toHaveCount(0);
+    await expect(page.locator('#hullCard')).toHaveCount(0);
+    await expect(page.locator('.legend-toggle')).toHaveAttribute('aria-expanded', 'false');
+    // A link can still ask for them, for this visit only.
+    await open(page, 'map=primates&hulls=1&legend=1');
+    await expect(page.locator('#hullCard')).toBeVisible();
+    await expect(page.locator('.legend-toggle')).toHaveAttribute('aria-expanded', 'true');
+    await open(page, 'map=primates');
+    await expect(page.locator('#hullCard')).toHaveCount(0);
 });
 
 for (const [name, points] of [['haplogroups-2026', 21209], ['haplogroups-2026-clean', 16647],
@@ -336,10 +358,15 @@ test('mouseover carries on after choosing a taxonomy group', async ({ page }) =>
 
 test('the settings panel has its own close button', async ({ page }) => {
     await open(page, 'map=primates');
-    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await expect(page.locator('#radius')).toBeVisible();
     await page.getByRole('button', { name: 'Close settings' }).click();
     await expect(page.locator('#radius')).toBeHidden();
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await expect(page.locator('#radius')).toBeVisible();
+    // Opened by hand, it stays beside the details of a point.
+    await selectBySearch(page, 'NC_002765');
+    await expect(page.locator('#pointInfoDiv')).toBeVisible();
+    await expect(page.locator('#radius')).toBeVisible();
 });
 
 test('a built map can be saved to the homepage, with its distances', async ({ page, request }) => {
