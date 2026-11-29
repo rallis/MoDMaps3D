@@ -1,6 +1,6 @@
 <script setup>
 // The list of hulls: where we are in the hierarchy, and its sub-groups.
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 
 const props = defineProps({
     kind: { type: String, required: true },
@@ -9,11 +9,9 @@ const props = defineProps({
     others: { type: Number, default: 0 },
     links: { type: Boolean, default: true },
     split: { type: Boolean, default: true },
+    folded: { type: Boolean, default: false },
 });
-const emit = defineEmits(['go', 'links', 'split', 'hover', 'select', 'close']);
-
-// On a phone the card starts folded, so that it does not cover the map.
-const shown = ref(window.innerWidth > 700);
+const emit = defineEmits(['go', 'links', 'split', 'hover', 'select', 'close', 'fold']);
 
 const LEVEL = { taxonomy: 'Taxonomy', haplogroup: 'Haplogroups', group: 'Map groups' };
 // Long lineages keep their last few levels.
@@ -23,12 +21,12 @@ const crumbs = computed(() => props.path.map((name, i) => ({ name, depth: i + 1 
 <template>
   <section id="hullCard" class="float hull-card" aria-label="Convex hulls">
     <header>
-      <button class="hull-toggle" :aria-expanded="shown" @click="shown = !shown">
-        Convex hulls · {{ LEVEL[kind] }} <span>{{ shown ? '▾' : '▸' }}</span>
+      <button class="hull-toggle" :aria-expanded="!folded" @click="emit('fold', !folded)">
+        Convex hulls · {{ LEVEL[kind] }} <span>{{ folded ? '▸' : '▾' }}</span>
       </button>
       <button class="close" aria-label="Turn convex hulls off" @click="emit('close')">×</button>
     </header>
-    <div v-show="shown">
+    <div v-show="!folded">
     <p class="crumbs">
       <button class="link" @click="emit('go', 0)">Top</button>
       <span v-if="path.length > crumbs.length" class="muted">… </span>

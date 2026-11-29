@@ -15,6 +15,7 @@ import BuildPanel from './BuildPanel.vue';
 import SaveDialog from './SaveDialog.vue';
 import Highlight from '../Highlight.vue';
 import ThemeToggle from '../ThemeToggle.vue';
+import { keepPref, readPrefs } from '../prefs.js';
 import { decodePick, encodePick, query as queryString } from '../../core/viewState.js';
 import { CHOICES, choice, dark, pointColor, setTheme } from '../theme.js';
 
@@ -43,6 +44,13 @@ watch(origin, async (value) => {
 const phone = window.innerWidth <= 700;
 
 let defaultColor = '';
+const prefs = readPrefs();
+// Settings and the note about points open by themselves only where there is room.
+const wide = window.innerWidth >= 1100;
+// A switch that is on unless the link, or else an earlier choice, turned it off.
+function wanted(name) {
+    return params[name] ? params[name] !== '0' : prefs[name] !== false;
+}
 const stage = ref(null);
 const searchBox = ref(null);
 // Point data stays out of Vue's change tracking.
@@ -56,7 +64,7 @@ const settings = reactive({
     radius: radius > 0 && radius <= 0.1 ? radius : 0.04,
     // Chosen from the map's colours once it is loaded, unless the link says.
     color: /^[0-9a-f]{6}$/i.test(params.highlightcolor) ? `#${params.highlightcolor.toLowerCase()}` : '#ffe600',
-    hover: params.hover !== '0',
+    hover: wanted('hover'),
 });
 // A theme in a link applies to this visit without being stored.
 if (CHOICES.includes(params.theme)) setTheme(params.theme, { keep: false });
@@ -93,7 +101,18 @@ function dismissHint() {
         // see showHint
     }
 }
-const open = reactive({ legend: !phone, settings: false, results: false });
+const open = reactive({ legend: prefs.legend ?? !phone, settings: wide && prefs.settings !== false, results: false });
+const pointHelp = ref(wide && prefs.pointHelp !== false);
+
+function togglePanel(name, value = !open[name]) {
+    open[name] = value;
+    keepPref(name, value);
+}
+
+function closePointHelp() {
+    pointHelp.value = false;
+    keepPref('pointHelp', false);
+}
 const query = ref('');
 const hits = shallowRef([]);
 const cursor = ref(0);
@@ -228,7 +247,19 @@ function build(indices) {
 
 // Hulls: on by default on every map.
 const HULL_COLORS = ['#e8590c', '#7048e8', '#0ca678', '#d6336c', '#1c7ed6', '#f59f00', '#5c940d', '#495057'];
-const hulls = reactive({ on: false, path: [], links: true, split: true, hover: -1 });
+const hulls = reactive({ on: false, path: [], links: wanted('links'), split: wanted('split'), hover: -1 });
+const cardFolded = ref(prefs.cardFolded ?? window.innerWidth <= 700);
+
+// A switch the person set: applied now and kept.
+function setHulls(name, value) {
+    hulls[name] = value;
+    keepPref(name === 'on' ? 'hulls' : name, value);
+}
+
+function foldCard(value) {
+    cardFolded.value = value;
+    keepPref('cardFolded', value);
+}
 const tree = shallowRef(null);
 
 const hullGroups = computed(() => {
@@ -380,6 +411,17 @@ const results = computed(() => hits.value.slice(0, RESULTS).map((index) => {
     return row;
 }));
 
+// Settings that opened by themselves sit at the right edge, clear of the map,
+// and give way to a point's details. Asked for by hand, they sit beside them.
+const docked = ref(true);
+const settingsShown = computed(() => open.settings && !selecting.value && !(docked.value && details.value));
+
+function toggleSettings() {
+    const show = !settingsShown.value;
+    docked.value = false;
+    togglePanel('settings', show);
+}
+
 const details = computed(() => {
     const m = map.value;
     const i = selected.value;
@@ -489,10 +531,16 @@ async function viewQuery({ forSharing = false } = {}) {
         if (forSharing) add('autonavigate', true); // the receiver sees it move there
     }
     if (settings.color !== defaultColor) add('highlightcolor', settings.color.slice(1));
-    if (!settings.hover) add('hover', 0);
+    const stored = readPrefs();
+    const flag = (name, on) => {
+        if (!on) add(name, 0);
+        else if (forSharing || stored[name] === false) add(name, 1);
+    };
+    flag('hover', settings.hover);
     if (!showPhotos.value) add('photos', 0);
     if (choice.value !== 'system') add('theme', choice.value);
     if (!open.legend && !phone) add('legend', 0);
+    else if (open.legend && stored.legend === false) add('legend', 1);
     if (query.value.length >= 2) add('search', query.value);
 
     const kept = pinned.value && selected.value !== null ? selected.value : null;
@@ -505,11 +553,11 @@ async function viewQuery({ forSharing = false } = {}) {
     }
     if (kept !== null) add('point', kept);
     if (from || to) add('measure', `${from?.index ?? ''},${to?.index ?? ''}`);
-    if (!hulls.on) add('hulls', 0);
-    else {
+    flag('hulls', hulls.on);
+    if (hulls.on) {
         if (hulls.path.join('|') !== startPath(tree.value).join('|')) add('hullpath', hulls.path.join('|'));
-        if (!hulls.links) add('links', 0);
-        if (!hulls.split) add('split', 0);
+        flag('links', hulls.links);
+        flag('split', hulls.split);
     }
     return queryString(pairs);
 }
@@ -539,7 +587,7 @@ watch(() => [...settings.dims, settings.radius, settings.color, settings.hover, 
 async function restore() {
     const m = map.value;
     const index = (text) => (/^\d+$/.test(text) && Number(text) < m.size ? Number(text) : null);
-    if (params.legend === '0') open.legend = false;
+    if (params.legend) open.legend = params.legend !== '0';
     if (params.search) {
         query.value = params.search;
         onSearch();
@@ -565,11 +613,9 @@ async function restore() {
             }
         }
     }
-    if (params.hulls !== '0') {
+    if (wanted('hulls')) {
         tree.value = hierarchy(m);
         hulls.path = params.hullpath ? params.hullpath.split('|') : startPath(tree.value);
-        hulls.links = params.links !== '0';
-        hulls.split = params.split !== '0';
         hulls.on = true;
     }
     if (params.n && Number(params.n) !== m.size) return;
@@ -624,7 +670,8 @@ function onKey(e) {
     if (e.ctrlKey && e.altKey && (e.code === 'KeyM' || e.code === 'KeyN')) {
         e.preventDefault();
         const panel = e.code === 'KeyM' ? 'settings' : 'legend';
-        open[panel] = !open[panel];
+        if (panel === 'settings') toggleSettings();
+        else togglePanel(panel);
     } else if (e.ctrlKey && e.altKey && e.code === 'KeyR') {
         e.preventDefault();
         viewer.resetCamera();
@@ -756,7 +803,7 @@ onBeforeUnmount(() => {
           <ThemeToggle class="float" />
           <button v-if="!isLocal" class="float" title="Copy a link to this view" @click="share">Share</button>
           <button class="float" :class="{ active: selecting }" :aria-pressed="selecting" title="Draw on the map to select points" @click="toggleSelecting">Select</button>
-          <button class="float with-icon" :class="{ active: open.settings }" :aria-expanded="open.settings" @click="open.settings = !open.settings">
+          <button class="float with-icon" :class="{ active: settingsShown }" :aria-expanded="settingsShown" @click="toggleSettings">
             <!-- Drawn rather than typed: the text gear is much smaller than the letters. -->
             <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3" />
@@ -767,10 +814,10 @@ onBeforeUnmount(() => {
         </div>
       </header>
 
-      <section v-show="open.settings" class="float settings" :class="{ beside: details }" aria-label="View settings">
+      <section v-show="settingsShown" class="float settings" :class="{ beside: !docked && details }" aria-label="View settings">
         <header>
           <strong>Settings</strong>
-          <button class="close" aria-label="Close settings" @click="open.settings = false">×</button>
+          <button class="close" aria-label="Close settings" @click="togglePanel('settings', false)">×</button>
         </header>
         <label v-for="(_, axis) in settings.dims" :key="axis" class="row between">
           {{ ['X', 'Y', 'Z'][axis] }} axis
@@ -782,8 +829,8 @@ onBeforeUnmount(() => {
           <input id="radius" v-model.number="settings.radius" type="range" min="0.005" max="0.1" step="0.005">
         </label>
         <label class="row between">Highlight colour <input v-model="settings.color" type="color"></label>
-        <label class="check"><input v-model="settings.hover" type="checkbox"> Select on mouseover</label>
-        <label class="check"><input v-model="hulls.on" type="checkbox"> Convex hulls around sub-groups</label>
+        <label class="check"><input v-model="settings.hover" type="checkbox" @change="keepPref('hover', settings.hover)"> Select on mouseover</label>
+        <label class="check"><input v-model="hulls.on" type="checkbox" @change="keepPref('hulls', hulls.on)"> Convex hulls around sub-groups</label>
         <label class="check"><input v-model="showPhotos" type="checkbox"> Species photos (from Wikipedia)</label>
         <div class="row between narrow-only">Theme <ThemeToggle /></div>
         <button @click="viewer.resetCamera()">Reset camera</button>
@@ -792,12 +839,12 @@ onBeforeUnmount(() => {
 
       <div class="left-column">
       <HullCard v-if="hulls.on && tree" v-show="!selecting" :kind="tree.kind" :path="hulls.path" :groups="hullGroups.groups"
-        :others="hullGroups.others" :links="hulls.links" :split="hulls.split" @go="goHulls"
-        @links="hulls.links = $event" @split="hulls.split = $event"
-        @hover="hulls.hover = $event" @select="setSelection($event.indices)" @close="hulls.on = false" />
+        :others="hullGroups.others" :links="hulls.links" :split="hulls.split" :folded="cardFolded" @go="goHulls"
+        @fold="foldCard" @links="setHulls('links', $event)" @split="setHulls('split', $event)"
+        @hover="hulls.hover = $event" @select="setSelection($event.indices)" @close="setHulls('on', false)" />
 
       <section class="float legend-card">
-        <button class="legend-toggle" :aria-expanded="open.legend" @click="open.legend = !open.legend">
+        <button class="legend-toggle" :aria-expanded="open.legend" @click="togglePanel('legend')">
           Legend <span>{{ open.legend ? '▾' : '▸' }}</span>
         </button>
         <ul v-show="open.legend" class="legend">
@@ -865,6 +912,13 @@ onBeforeUnmount(() => {
           <a :href="details.image" target="_blank" rel="noopener"><img :key="details.image" :src="details.image" alt="CGR image not available"></a>
         </figure>
       </aside>
+      <aside v-else-if="pointHelp && !selecting" id="pointHelp" class="float point-help">
+        <header>
+          <strong>Point details</strong>
+          <button class="close" aria-label="Close point details" @click="closePointHelp">×</button>
+        </header>
+        <p class="muted">{{ settings.hover ? 'Move the mouse over a point to see it here; click to keep it.' : 'Click a point to see it here.' }}</p>
+      </aside>
 
       <section v-if="measure.from || measure.to" id="distPointsDiv" class="float measure">
         <span>{{ measure.from?.name ?? 'pick a start' }}</span>
@@ -896,7 +950,7 @@ onBeforeUnmount(() => {
         <button class="close" aria-label="Dismiss and do not show again" @click="dismissHint">×</button>
       </div>
 
-      <button v-if="canSave && !details" id="saveToHome" class="float save-home" @click="saving = true">★ Save to homepage</button>
+      <button v-if="canSave && !details" id="saveToHome" class="float save-home" :class="{ raised: pointHelp }" @click="saving = true">★ Save to homepage</button>
       <SaveDialog v-if="saving" :map="map" :origin="origin" @close="saving = false" />
 
       <p v-if="toast" class="float toast" role="status">{{ toast }}</p>
