@@ -55,8 +55,8 @@ const pretty = (file) => file.replace(/^tmp\//, '').replace(/\.txt$/, '').replac
       <a v-for="map in category.maps" :key="map.slug" class="card map-card" :href="`load.html?map=${map.slug}`">
         <strong>{{ map.title }}</strong>
         <span v-if="map.about" class="about">{{ map.about }}</span>
-        <span class="muted">{{ map.material }} ({{ map.year }})</span>
-        <span class="count">{{ map.points.toLocaleString() }} points</span>
+        <span class="muted">{{ map.material }}</span>
+        <span class="count">{{ map.points.toLocaleString() }} points <span class="year" :class="{ new: map.year >= 2026 }">{{ map.year }}</span></span>
       </a>
     </div>
   </section>
