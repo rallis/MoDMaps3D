@@ -2,6 +2,7 @@
 
 const NAMES = {
     haplogroup: 'Haplogroup',
+    submitted_haplogroup: 'Submitted haplogroup',
     isolate: 'Isolate',
     pop_variant: 'Population',
     country: 'Country',
