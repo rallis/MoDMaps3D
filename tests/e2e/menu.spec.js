@@ -158,3 +158,18 @@ test('a large build says how long it will take', async ({ page }) => {
     await expect(page.locator('.note')).toContainText('GB of memory');
     await expect(page.locator('#buildmap')).toBeEnabled();
 });
+
+test('each tab has an address that survives a reload and the back button', async ({ page }) => {
+    await openTab(page, 'Build or extend');
+    await expect(page).toHaveURL(/index\.html#build$/);
+    await page.reload();
+    await expect(page.locator('#mode-build')).toBeVisible();
+    await page.locator('.tabs').getByRole('button', { name: 'Distance' }).click();
+    await expect(page).toHaveURL(/#distance$/);
+    await page.goBack();
+    await expect(page.locator('#mode-build')).toBeVisible();
+    await page.locator('.tabs').getByRole('button', { name: 'Maps' }).click();
+    await expect(page).toHaveURL(/index\.html$/);
+    await page.goto('/index.html#distance');
+    await expect(page.locator('#seq0')).toBeVisible();
+});

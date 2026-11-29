@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { onBeforeUnmount, ref } from 'vue';
 import ExploreTab from './ExploreTab.vue';
 import BuildTab from './BuildTab.vue';
 import DistanceTab from './DistanceTab.vue';
@@ -12,14 +12,35 @@ const TABS = [
     ['distance', 'Distance'],
     ['about', 'About'],
 ];
-const tab = ref(queryParams().dataset ? 'build' : 'explore');
+// Each tab has an address (index.html#build), so that reloading, bookmarks and the
+// back button work. The site is plain files, so a path such as /build would not.
+const fromAddress = () => {
+    const name = window.location.hash.slice(1);
+    return TABS.some(([id]) => id === name) ? name : null;
+};
+const tab = ref(fromAddress() ?? (queryParams().dataset ? 'build' : 'explore'));
+
+function open(id) {
+    if (id === tab.value) return;
+    tab.value = id;
+    const { pathname, search } = window.location;
+    window.history.pushState(null, '', `${pathname}${search}${id === 'explore' ? '' : `#${id}`}`);
+}
+
+const follow = () => (tab.value = fromAddress() ?? 'explore');
+window.addEventListener('popstate', follow);
+window.addEventListener('hashchange', follow);
+onBeforeUnmount(() => {
+    window.removeEventListener('popstate', follow);
+    window.removeEventListener('hashchange', follow);
+});
 </script>
 
 <template>
   <header class="navbar">
-    <button class="brand" @click="tab = 'explore'">MoDMaps3D</button>
+    <button class="brand" @click="open('explore')">MoDMaps3D</button>
     <nav class="tabs">
-      <button v-for="[id, label] in TABS" :key="id" :class="{ active: tab === id }" @click="tab = id">{{ label }}</button>
+      <button v-for="[id, label] in TABS" :key="id" :class="{ active: tab === id }" @click="open(id)">{{ label }}</button>
     </nav>
     <div class="nav-end">
       <ThemeToggle />
