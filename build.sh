@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
-# Build the pages that GitHub Pages serves: index.html, load.html,
-# extra/input.html and assets/. Commit and push the result to publish it.
-# Usage: ./build.sh
+# Build the site, commit and push it: this publishes the live site.
+# Usage: ./build.sh ["commit message"]
+# Everything not ignored by git is committed; you see the list and confirm first.
 set -eu
 
 cd "$(dirname "$0")"
+message="${1:-Build the site}"
+
+branch="$(git branch --show-current)"
+[ "$branch" = "gh-pages" ] || { echo "Publishing works from gh-pages only (this is '$branch')." >&2; exit 1; }
+git fetch -q origin gh-pages
+git merge-base --is-ancestor origin/gh-pages HEAD ||
+  { echo "GitHub has newer commits: run 'git pull' first." >&2; exit 1; }
 
 new_enough() {
   command -v node >/dev/null 2>&1 &&
@@ -25,11 +32,36 @@ fi
 
 npm run --silent build
 
-echo
-changed="$(git status --porcelain -- index.html load.html extra/input.html assets)"
-if [ -z "$changed" ]; then
-  echo "The built pages have not changed: nothing to publish."
-else
-  echo "Changed built files (commit them to publish):"
-  echo "$changed"
+changes="$(git status --short)"
+unpushed="$(git log --oneline origin/gh-pages..HEAD)"
+if [ -z "$changes" ] && [ -z "$unpushed" ]; then
+  echo
+  echo "Nothing has changed: the live site is up to date."
+  exit 0
 fi
+
+echo
+if [ -n "$changes" ]; then
+  echo "To commit as \"$message\":"
+  echo "$changes" | head -30
+  count="$(echo "$changes" | wc -l | tr -d ' ')"
+  [ "$count" -le 30 ] || echo "... and $((count - 30)) more"
+fi
+if [ -n "$unpushed" ]; then
+  echo "Already committed, not yet pushed:"
+  echo "$unpushed"
+fi
+echo
+answer=""
+read -r -p "Publish to the live site? [y/N] " answer || true
+case "$answer" in
+  y|Y|yes) ;;
+  *) echo "Nothing was committed or pushed."; exit 1 ;;
+esac
+
+if [ -n "$changes" ]; then
+  git add -A
+  git commit -q -m "$message"
+fi
+git push origin gh-pages
+echo "Pushed. GitHub publishes it in a few minutes: https://rallis.github.io/MoDMaps3D"
