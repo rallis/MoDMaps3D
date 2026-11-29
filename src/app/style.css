@@ -116,7 +116,9 @@ pre { overflow: auto; max-height: 320px; background: var(--bg); padding: 10px; b
 .settings header { display: flex; justify-content: space-between; align-items: center; }
 .settings { max-height: calc(100vh - 80px); overflow-y: auto; }
 .help { font-size: 12px; margin: 10px 0 0; }
-.legend-card { position: absolute; left: 12px; bottom: 12px; max-width: min(280px, calc(100vw - 24px)); max-height: 55vh; display: flex; flex-direction: column; }
+.left-column { position: absolute; top: 84px; bottom: 12px; left: 12px; width: 280px; max-width: calc(100vw - 24px); display: flex; flex-direction: column; align-items: flex-start; gap: 10px; pointer-events: none; z-index: 1; }
+.left-column > * { pointer-events: auto; margin: 0; min-height: 0; }
+.legend-card { margin-top: auto; max-width: 100%; max-height: 55%; display: flex; flex-direction: column; flex-shrink: 0; }
 .legend-toggle { display: flex; justify-content: space-between; gap: 24px; border: 0; background: none; font-weight: 600; }
 .legend-card .legend { overflow-y: auto; margin: 0; padding: 0 14px 10px; font-size: 13px; }
 .legend-card li { display: flex; align-items: baseline; padding: 1px 0; }
@@ -171,7 +173,8 @@ pre { overflow: auto; max-height: 320px; background: var(--bg); padding: 10px; b
 .hint { position: absolute; top: 84px; left: 12px; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); padding: 8px 8px 8px 14px; border-color: var(--accent); z-index: 4; }
 kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; background: var(--card); }
 
-.hull-card { position: absolute; top: 84px; left: 12px; width: 280px; max-width: calc(100vw - 24px); max-height: calc(100vh - 150px); overflow-y: auto; padding: 10px 12px; font-size: 13px; z-index: 1; }
+.hull-card { width: 100%; overflow-y: auto; padding: 10px 12px; font-size: 13px; }
+.hull-toggle { border: 0; background: none; padding: 0; font-weight: 600; text-align: left; }
 .hull-card header { display: flex; justify-content: space-between; align-items: center; }
 .hull-card .crumbs { margin: 4px 0 6px; }
 .hull-card .crumbs .link { margin: 0 3px; }
@@ -194,8 +197,9 @@ kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--line); 
   .actions .segmented { display: none; }
   .settings, .settings.beside { top: 118px; right: 12px; z-index: 4; }
   .hint { top: 118px; }
-  .hull-card { top: 118px; max-height: 40vh; }
+  .left-column { top: 118px; bottom: 8px; left: 8px; }
+  .hull-card { max-height: 40vh; }
   .details { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 55vh; z-index: 3; }
-  .legend-card { max-height: 40vh; }
+  .legend-card { max-height: 40%; }
   .measure { bottom: 60px; white-space: normal; flex-wrap: wrap; width: calc(100vw - 24px); }
 }

@@ -189,12 +189,10 @@ test('the address brings back the point, the group, the hulls and the settings',
     await selectBySearch(page, 'NC_002765');
     await page.locator('.term', { hasText: /^Strepsirrhini$/ }).click();
     await selectBySearch(page, 'NC_002765');
-    await page.getByRole('button', { name: 'Settings', exact: true }).click();
-    await page.getByLabel('Convex hulls around sub-groups').check();
     await page.getByLabel('Link nearest convex hulls').uncheck();
     await expect(page).toHaveURL(/term=Taxonomy%3AStrepsirrhini/);
     await expect(page).toHaveURL(/point=\d+/);
-    await expect(page).toHaveURL(/hulls=1.*links=0/);
+    await expect(page).toHaveURL(/links=0/);
 
     await page.reload();
     await page.waitForFunction(() => window.modmaps);
@@ -202,7 +200,7 @@ test('the address brings back the point, the group, the hulls and the settings',
     await expect(page.locator('#pointInfoDiv')).toContainText('NC_002765.1');
     await expect(page.locator('#hullCard')).toBeVisible();
     await expect.poll(() => page.evaluate(() => window.modmaps.viewer.hullCount)).toBeGreaterThan(0);
-    await expect(page).toHaveURL(/term=.*point=\d+.*hulls=1.*links=0/);
+    await expect(page).toHaveURL(/term=.*point=\d+.*links=0/);
 });
 
 test('a drawn selection, the camera and the colour travel in the address', async ({ page }) => {
@@ -233,13 +231,9 @@ for (const [name, points] of [['haplogroups-2026', 21209], ['haplogroups-2026-cl
     });
 }
 
-test('hulls are off until asked for, then follow the taxonomy', async ({ page }) => {
+test('hulls are on from the start, follow the taxonomy and can be turned off', async ({ page }) => {
     await open(page, 'map=primates');
-    await expect(page.locator('#hullCard')).toHaveCount(0);
     const shells = () => page.evaluate(() => window.modmaps.viewer.hullCount ?? 0);
-    expect(await shells()).toBe(0);
-    await page.getByRole('button', { name: 'Settings', exact: true }).click();
-    await page.getByLabel('Convex hulls around sub-groups').check();
     await expect(page.locator('#hullCard')).toContainText('Haplorrhini');
     expect(await shells()).toBe(2);
     await page.locator('#hullCard .hull-name', { hasText: 'Strepsirrhini' }).click();
@@ -248,6 +242,10 @@ test('hulls are off until asked for, then follow the taxonomy', async ({ page })
     await expect(page.locator('#selectionBar')).toContainText('selected');
     await page.getByRole('button', { name: 'Turn convex hulls off' }).click();
     expect(await shells()).toBe(0);
+    await expect(page).toHaveURL(/hulls=0/);
+    await page.reload();
+    await page.waitForFunction(() => window.modmaps);
+    await expect(page.locator('#hullCard')).toHaveCount(0);
 });
 
 test('search results close on a click elsewhere and come back', async ({ page }) => {
