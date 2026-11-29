@@ -437,7 +437,7 @@ const results = computed(() => hits.value.slice(0, RESULTS).map((index) => {
 // Settings that opened by themselves sit at the right edge, clear of the map,
 // and give way to a point's details. Asked for by hand, they sit beside them.
 const docked = ref(true);
-const settingsShown = computed(() => open.settings && !selecting.value && !(docked.value && details.value));
+const settingsShown = computed(() => open.settings && !(docked.value && (details.value || selecting.value)));
 
 function toggleSettings() {
     const show = !settingsShown.value;
@@ -747,6 +747,8 @@ function onKey(e) {
         return;
     }
     const key = e.key.toLowerCase();
+    // A tick box or colour well keeps the focus after a click but takes no letters or arrows; a slider takes arrows.
+    const writing = e.target.closest?.('input:not([type="checkbox"]):not([type="color"]):not([type="range"]), select, textarea');
     if (e.ctrlKey && e.altKey && (e.code === 'KeyM' || e.code === 'KeyN')) {
         e.preventDefault();
         const panel = e.code === 'KeyM' ? 'settings' : 'legend';
@@ -761,13 +763,13 @@ function onKey(e) {
     } else if (((e.ctrlKey || e.metaKey) && (key === 'f' || key === 'k')) || (key === '/' && !typing)) {
         e.preventDefault();
         searchBox.value?.focus();
-    } else if (ARROWS[e.key] && !e.metaKey && !e.altKey && (e.ctrlKey || !typing)) {
+    } else if (ARROWS[e.key] && !e.metaKey && !e.altKey && (e.ctrlKey || (!writing && e.target.type !== 'range'))) {
         // Plain arrows too: a Mac keeps Ctrl + arrows for itself.
         e.preventDefault();
         viewer.rotate(...ARROWS[e.key]);
     } else if (key === 'escape' && !typing) {
         clearAll();
-    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && !typing) {
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && !writing) {
         if (KEYS[key]) viewer.pan(...KEYS[key]);
         else if (key === 'q') viewer.zoom(0.2);
         else if (key === 'e') viewer.zoom(-0.2);
