@@ -12,6 +12,8 @@ from step3_taxa import parse_genbank
 from step4_signatures import reverse_complement, signature
 from step5_distances import Distances
 from step6_mds import full_mds, landmark_mds
+from tree_haplogroups import (GENOME, canonical, informative, kmer_distances, kmer_table, mutation_distances,
+                              mutation_table, neighbour_joining, published_branches, rooted_at)
 
 def sequences(count=40, length=3000, seed=3):
     """Variants of one sequence, like genomes of one species."""
@@ -109,6 +111,49 @@ class PipelineTest(unittest.TestCase):
         groups = grouped(records, args)
         self.assertEqual([(label, color) for label, color, _ in groups],
                          [("L (1)", "green"), ("H (2) / U (1)", "blue"), ("M (1) / C (1)", "red")])
+
+    def test_neighbour_joining_finds_a_known_tree(self):
+        # A random tree with branch lengths: its path lengths must give back exactly its branches.
+        for seed in range(5):
+            rng = np.random.default_rng(seed)
+            n = 40
+            clusters = [(1 << i, {i: 0.0}) for i in range(n)]
+            distances, branches = np.zeros((n, n)), set()
+            while len(clusters) > 1:
+                a, b = (clusters.pop(int(rng.integers(len(clusters)))) for _ in range(2))
+                left, right = ({i: d + edge for i, d in c[1].items()} for c, edge in ((a, rng.uniform(0.1, 1)), (b, rng.uniform(0.1, 1))))
+                for i, x in left.items():
+                    for j, y in right.items():
+                        distances[i, j] = distances[j, i] = x + y
+                clusters.append((a[0] | b[0], {**left, **right}))
+                split = canonical(a[0] | b[0], (1 << n) - 1)
+                if informative(split, n):
+                    branches.add(split)
+            self.assertEqual(neighbour_joining(distances)[0], branches)
+
+    def test_published_tree_is_cut_to_the_sequences(self):
+        nodes = {"A": (None, 1), "A1": ("A", 2), "A2": ("A", 1), "B": (None, 3), "B1": ("B", 1), "B2": ("B", 1)}
+        branches, below = published_branches(nodes, ["A1", "A2", "B1", "B2"])
+        self.assertEqual(list(branches), [0b1100])  # A | B, the one branch inside four sequences
+        self.assertEqual(branches[0b1100][1], 4)  # both sides' mutations
+        self.assertEqual(below["A"], 0b0011)
+
+    def test_tree_is_hung_from_another_node(self):
+        nodes = {"ref": (None, 0), "up": ("ref", 5), "root": ("up", 2), "other": ("up", 1), "far": ("root", 7)}
+        self.assertEqual(rooted_at(nodes, "root"), {"root": (None, 0), "up": ("root", 2), "ref": ("up", 5),
+                                                    "other": ("up", 1), "far": ("root", 7)})
+
+    def test_tree_distances(self):
+        found = [signature(s, 9) for s in sequences(8)]
+        indptr = np.cumsum([0] + [len(s) for s in found])
+        table = kmer_table(np.concatenate(found), indptr, list(range(8)))
+        expected = Distances(np.concatenate(found), indptr, 9).rows(np.arange(8))
+        self.assertTrue(np.allclose(kmer_distances(table, 9)[0], expected, atol=1e-6))
+        changes, positions = mutation_table([{"73G", "263G"}, {"73G", "750G", "249d"}])
+        self.assertEqual(sorted(positions.tolist()), [72, 248, 262, 749])
+        self.assertAlmostEqual(float(mutation_distances(changes)[0, 1]) * GENOME, 3)
+        doubled = (positions == 262).astype(float) * 2
+        self.assertAlmostEqual(float(mutation_distances(changes, doubled)[0, 1]) * GENOME, 2)
 
 
 if __name__ == "__main__":
