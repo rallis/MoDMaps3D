@@ -42,7 +42,7 @@ def relabelled(source, calls, minimum):
     for row, (_, labels) in enumerate(points, 1):
         labels[index] = str(row)
 
-    title = f"{source['title']}, Haplogrep labels"
+    title = f"{source['title']}, coloured by Haplogrep"
     return {
         **source,
         "title": title,

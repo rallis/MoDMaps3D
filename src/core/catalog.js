@@ -47,10 +47,10 @@ export const CATALOG = [
     entry('haplogroups-all-2026-clean', null, 'All human mtDNA 2026 (clean)', 'Human mitochondrial haplogroups', HUMAN),
     // The four above with the same points, coloured by Haplogrep's haplogroups
     // instead of the submitted ones (pipeline/relabel_map.py).
-    entry('haplogroups-2026-haplogrep', null, 'All haplogroups 2026, Haplogrep labels', 'Human mitochondrial haplogroups', HUMAN),
-    entry('haplogroups-2026-clean-haplogrep', null, 'All haplogroups 2026 (clean), Haplogrep labels', 'Human mitochondrial haplogroups', HUMAN),
-    entry('haplogroups-all-2026-haplogrep', null, 'All human mtDNA 2026, Haplogrep labels', 'Human mitochondrial haplogroups', HUMAN),
-    entry('haplogroups-all-2026-clean-haplogrep', null, 'All human mtDNA 2026 (clean), Haplogrep labels', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-2026-haplogrep', null, 'All haplogroups 2026, coloured by Haplogrep', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-2026-clean-haplogrep', null, 'All haplogroups 2026 (clean), coloured by Haplogrep', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-all-2026-haplogrep', null, 'All human mtDNA 2026, coloured by Haplogrep', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-all-2026-clean-haplogrep', null, 'All human mtDNA 2026 (clean), coloured by Haplogrep', 'Human mitochondrial haplogroups', HUMAN),
 ];
 
 // Told apart on the homepage, where maps would otherwise look alike.

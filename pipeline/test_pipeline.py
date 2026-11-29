@@ -36,7 +36,7 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual([p[0] for p in new["points"]], [[1, 0], [2, 0], [3, 0]])
         self.assertEqual(new["points"][0][1][4], '/haplogroup="L2a" /submitted_haplogroup="H1" /country="Peru"')
         self.assertEqual(new["points"][2][1][4], '/submitted_haplogroup="U5"')
-        self.assertEqual(new["caption"], "T, Haplogrep labels#a#b")
+        self.assertEqual(new["caption"], "T, coloured by Haplogrep#a#b")
         self.assertEqual(source["points"][0][1][0], "1")
 
     def test_differences_hold_the_signatures(self):
