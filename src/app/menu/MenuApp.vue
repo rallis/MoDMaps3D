@@ -55,7 +55,7 @@ onBeforeUnmount(() => {
     <!-- v-show keeps a running computation and typed input when switching tabs -->
     <section v-show="tab === 'explore'">
       <div class="hero">
-        <h1>Molecular Distance Maps in 3D</h1>
+        <h1>Molecular Distance Maps 3D</h1>
         <p class="muted">Each point is a DNA sequence. Sequences with similar composition sit close together.</p>
       </div>
       <HomeVideo :shown="tab === 'explore'" />
@@ -74,6 +74,7 @@ onBeforeUnmount(() => {
         <li>Ctrl + arrows rotate</li>
         <li>/ or Ctrl + F search, Ctrl + Alt + R reset the camera</li>
         <li>Ctrl + Alt + M settings, Ctrl + Alt + N legend</li>
+        <li>On a map, Shift + ? lists every shortcut</li>
       </ul>
     </section>
   </main>

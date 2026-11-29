@@ -578,3 +578,19 @@ test('a map can switch off its distances and images', async ({ page }) => {
     await expect(page.locator('#addFrom')).toHaveCount(0);
     await expect(page.locator('#pointInfoDiv')).not.toContainText('Chaos game');
 });
+
+test('Shift + ? shows every shortcut, and other keys wait while it is open', async ({ page }) => {
+    await open(page, `mapid=${PRIMATES}`);
+    const dialog = page.locator('#shortcutsDialog');
+    const zoom = () => page.evaluate(() => window.modmaps.viewer.getView().cameraZ);
+    await page.keyboard.press('Shift+?');
+    await expect(dialog).toContainText('Zoom in and out');
+    const before = await zoom();
+    await page.keyboard.press('q');
+    expect(await zoom()).toBe(before);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    // In the search box it is an ordinary character.
+    await page.locator('#tosearch').press('Shift+?');
+    await expect(dialog).toBeHidden();
+});

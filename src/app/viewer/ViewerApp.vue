@@ -15,6 +15,7 @@ import { contrastColor } from '../../core/colors.js';
 import HullCard from './HullCard.vue';
 import BuildPanel from './BuildPanel.vue';
 import SaveDialog from './SaveDialog.vue';
+import ShortcutsDialog from './ShortcutsDialog.vue';
 import Highlight from '../Highlight.vue';
 import ThemeToggle from '../ThemeToggle.vue';
 import { keepPref, readPrefs } from '../prefs.js';
@@ -143,6 +144,7 @@ const toast = ref('');
 // Saving to the homepage needs the development server on this computer.
 const canSave = import.meta.env.DEV && isLocal;
 const saving = ref(false);
+const shortcuts = ref(false);
 const selection = shallowRef([]);
 const selecting = ref(false);
 const selectMode = ref('new');
@@ -204,7 +206,7 @@ function setSelecting(value) {
 const toggleSelecting = () => setSelecting(!selecting.value);
 
 function onSpace(e) {
-    if (e.code !== 'Space' || !selecting.value || building.value || e.target.closest?.('input, select, textarea')) return;
+    if (e.code !== 'Space' || !selecting.value || building.value || shortcuts.value || e.target.closest?.('input, select, textarea')) return;
     // Also stops Space from pressing the button that has focus.
     e.preventDefault();
     peeking.value = e.type === 'keydown';
@@ -726,12 +728,25 @@ function onKey(e) {
         }
         return;
     }
+    const typing = e.target.closest?.('input, select, textarea');
+    // While the list of shortcuts is open, the other keys do nothing.
+    if (shortcuts.value) {
+        if (e.key === 'Escape' || e.key === '?') {
+            e.preventDefault();
+            shortcuts.value = false;
+        }
+        return;
+    }
+    if (e.key === '?' && !typing && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        shortcuts.value = true;
+        return;
+    }
     if (e.key === 'Escape' && selecting.value) {
         toggleSelecting();
         return;
     }
     const key = e.key.toLowerCase();
-    const typing = e.target.closest?.('input, select, textarea');
     if (e.ctrlKey && e.altKey && (e.code === 'KeyM' || e.code === 'KeyN')) {
         e.preventDefault();
         const panel = e.code === 'KeyM' ? 'settings' : 'legend';
@@ -914,6 +929,7 @@ onBeforeUnmount(() => {
         <div class="row between narrow-only">Theme <ThemeToggle /></div>
         <button @click="viewer.resetCamera()">Reset camera</button>
         <p class="muted help">Drag to rotate, scroll or pinch to zoom.<br>A D W S move, Q E zoom, Ctrl + arrows rotate.</p>
+        <button id="showShortcuts" class="link help keys-only" @click="shortcuts = true">All shortcuts: press <kbd>Shift</kbd> + <kbd>?</kbd></button>
       </section>
 
       <div class="left-column">
@@ -1031,6 +1047,7 @@ onBeforeUnmount(() => {
 
       <button v-if="canSave && !details" id="saveToHome" class="float save-home" :class="{ raised: pointHelp }" @click="saving = true">★ Save to homepage</button>
       <SaveDialog v-if="saving" :map="map" :origin="origin" @close="saving = false" />
+      <ShortcutsDialog v-if="shortcuts" @close="shortcuts = false" />
 
       <p v-if="toast" class="float toast" role="status">{{ toast }}</p>
     </template>

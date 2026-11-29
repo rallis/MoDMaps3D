@@ -173,6 +173,14 @@ pre { overflow: auto; max-height: 320px; background: var(--bg); padding: 10px; b
 .dialog header { display: flex; justify-content: space-between; align-items: center; }
 .dialog h2 { font-size: 16px; margin: 0; }
 .dialog h3 { font-size: 13px; margin: 0 0 4px; }
+.dialog.shortcuts { width: 720px; }
+.shortcuts .columns { columns: 2 300px; column-gap: 28px; margin-top: 12px; }
+.shortcuts .group { break-inside: avoid; margin-bottom: 14px; }
+.shortcuts dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; align-items: baseline; }
+.shortcuts dt { display: flex; gap: 5px; align-items: baseline; white-space: nowrap; }
+.shortcuts dd { margin: 0; }
+.shortcuts .together { display: inline-flex; gap: 3px; }
+@media (hover: none) and (pointer: coarse) { .keys-only { display: none; } }
 .dialog .option { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-top: 12px; }
 .dialog progress { width: 100%; accent-color: var(--accent); }
 

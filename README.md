@@ -34,6 +34,7 @@ The 2016 version is still available under <code>classic/</code>.
 <li>/ or Ctrl + F search</li>
 <li>Esc clears the selected point and the selection</li>
 <li>Ctrl + Alt + R reset the camera, Ctrl + Alt + M settings, Ctrl + Alt + N legend</li>
+<li>Shift + ? shows every shortcut</li>
 </ul>
 
 #### Map settings:
