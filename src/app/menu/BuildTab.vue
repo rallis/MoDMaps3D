@@ -180,7 +180,7 @@ const downloadScript = async (name) => saveAs(new Blob([await loadText(`extra/${
       <textarea :id="`set${i}`" v-model="g.accessions" rows="2" placeholder="Comma separated NCBI accession numbers" aria-label="Accession numbers"></textarea>
     </fieldset>
     <div v-if="total > LARGE" class="note">
-      A large build: fetching {{ total.toLocaleString() }} sequences from NCBI takes about {{ minutes.toLocaleString() }} minutes, then the distances take longer still. Keep this tab open.
+      A large build: fetching {{ total.toLocaleString() }} sequences from NCBI takes about {{ minutes.toLocaleString() }} minutes, and computing the distances adds to that. Keep this tab open.
       <span v-if="memory >= 1">It needs roughly {{ memory.toFixed(1) }} GB of memory: the browser may run out, and the work would be lost.</span>
       <label class="check"><input id="offline" v-model="offline" type="checkbox"> Instead, give me the files to run the last step (MDS) outside the browser</label>
     </div>
