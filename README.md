@@ -35,13 +35,20 @@ The 2016 version is still available under <code>classic/</code>.
 #### Run locally:
 `./dev.sh` (needs Node.js 22+), then open http://localhost:8027. Pass a port to use another one: `./dev.sh 8100`.
 
-`npm run build` writes the site and its data to `site/`. Tests: see `tests/README.md`.
+Tests: see `tests/README.md`.
+
+#### Publishing:
+The `gh-pages` branch is both the source and the live site, https://rallis.github.io/MoDMaps3D.
+`index.html`, `load.html`, `extra/input.html` and `assets/` are built files: edit the sources in `pages/` and `src/`,
+then run `npm run build` and commit the result. Pushing to `gh-pages` publishes.
+Changes under `maps/`, `dists/`, `fcgrs/` and `classic/` are published as they are.
 
 #### Code layout:
 <ul>
 <li><code>src/core</code>: calculations and map formats (no browser needed)</li>
 <li><code>src/io</code>: NCBI and map storage</li>
 <li><code>src/viewer</code>: the three.js scene</li>
+<li><code>pages</code>: the page sources</li>
 <li><code>src/app</code>: Vue pages</li>
 <li><code>src/workers</code>: distances and MDS off the main thread</li>
 <li><code>pipeline</code>: Python scripts that build large maps from NCBI records (see its README)</li>

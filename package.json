@@ -7,7 +7,8 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/copy-data.mjs",
+    "build": "vite build && node scripts/publish.mjs",
+    "check-build": "node scripts/check-build.mjs",
     "test":"npm run test:unit && npm run test:e2e",
     "test:unit": "node --test \"tests/unit/*.test.js\" \"tests/unit/*.test.mjs\" \"tests/data/*.test.js\"",
     "test:e2e": "playwright test"

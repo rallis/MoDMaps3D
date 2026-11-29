@@ -1,0 +1,1 @@
+import{S as e,m as t}from"./style-tUB_yecO.js";document.getElementById(`buildmap`).addEventListener(`click`,()=>{let n=document.getElementById(`problem`);n.textContent=``;try{let n=JSON.parse(document.getElementById(`inputmap`).value.trim());window.location.href=`../load.html?mapid=${t(e(n))}`}catch(e){n.textContent=`Cannot read this map: ${e.message}`}});
