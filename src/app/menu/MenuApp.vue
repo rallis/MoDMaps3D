@@ -21,7 +21,10 @@ const tab = ref(queryParams().dataset ? 'build' : 'explore');
     <nav class="tabs">
       <button v-for="[id, label] in TABS" :key="id" :class="{ active: tab === id }" @click="tab = id">{{ label }}</button>
     </nav>
-    <ThemeToggle />
+    <div class="nav-end">
+      <ThemeToggle />
+      <a class="classic-link" href="classic/index.html" title="Open the classic MoDMaps3D">2016 version</a>
+    </div>
   </header>
   <main class="page">
     <!-- v-show keeps a running computation and typed input when switching tabs -->
@@ -29,7 +32,6 @@ const tab = ref(queryParams().dataset ? 'build' : 'explore');
       <div class="hero">
         <h1>Molecular Distance Maps in 3D</h1>
         <p class="muted">Each point is a DNA sequence. Sequences with similar composition sit close together.</p>
-        <p class="muted">Prefer the 2016 version? <a href="classic/index.html">Open the classic MoDMaps3D</a>.</p>
       </div>
       <ExploreTab />
     </section>

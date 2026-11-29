@@ -74,6 +74,8 @@ pre { overflow: auto; max-height: 320px; background: var(--bg); padding: 10px; b
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; }
 .tabs button { border-color: transparent; background: none; color: var(--muted); }
 .tabs button.active { background: var(--line); color: var(--fg); }
+.nav-end { display: flex; align-items: center; gap: 12px; }
+.classic-link { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .page { max-width: 1040px; margin: 0 auto; padding: 16px 20px 60px; }
 .hero { padding: 24px 0 8px; }
 .hero h1 { font-size: 30px; margin: 0; }
