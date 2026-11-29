@@ -5,23 +5,37 @@ const BASE = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi';
 // NCBI allows 3 requests per second without a key.
 export const INTERVAL_MS = 400;
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+/** A pause that ends early, with an error, when `signal` is aborted. */
+const wait = (ms, signal) => new Promise((resolve, reject) => {
+    signal?.throwIfAborted();
+    const stop = () => {
+        clearTimeout(timer);
+        reject(signal.reason);
+    };
+    const timer = setTimeout(() => {
+        signal?.removeEventListener('abort', stop);
+        resolve();
+    }, ms);
+    signal?.addEventListener('abort', stop, { once: true });
+});
 
 export class NcbiClient {
-    constructor({ fetch = (...args) => globalThis.fetch(...args), interval = INTERVAL_MS, retries = 3 } = {}) {
+    constructor({ fetch = (...args) => globalThis.fetch(...args), interval = INTERVAL_MS, retries = 3, signal } = {}) {
         this.fetch = fetch;
         this.interval = interval;
         this.retries = retries;
+        this.signal = signal;
     }
 
     async request(params, accession) {
         const url = `${BASE}?${new URLSearchParams({ ...params, id: accession })}`;
         for (let attempt = 0; ; attempt++) {
-            await wait(this.interval);
+            await wait(this.interval, this.signal);
             let response;
             try {
-                response = await this.fetch(url);
+                response = await this.fetch(url, { signal: this.signal });
             } catch {
+                this.signal?.throwIfAborted();
                 response = null;
             }
             if (response?.ok) return response.text();
@@ -30,7 +44,7 @@ export class NcbiClient {
                 const reason = response ? `status ${response.status}` : 'network error';
                 throw new Error(`Unable to fetch ${accession} from NCBI (${reason})`);
             }
-            await wait(1000 * 2 ** attempt);
+            await wait(1000 * 2 ** attempt, this.signal);
         }
     }
 

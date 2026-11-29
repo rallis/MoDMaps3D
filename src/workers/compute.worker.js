@@ -5,6 +5,8 @@ import { distanceMatrix } from '../core/distance.js';
 import { assembleSubmatrix } from '../core/distances.js';
 import { centre, mds, mdsLargest } from '../core/mds.js';
 
+const FULL_MDS_UP_TO = 2000;
+
 self.onmessage = ({ data: { signatures, offline, published } }) => {
     try {
         if (published) {
@@ -27,7 +29,10 @@ self.onmessage = ({ data: { signatures, offline, published } }) => {
             self.postMessage({ type: 'done', centred: centre(distances) });
         } else {
             self.postMessage({ type: 'mds' });
-            self.postMessage({ type: 'done', points: mds(distances) });
+            // The full method as before for smaller maps, so their results stay the same;
+            // above that it is too slow, and only the largest axes are computed.
+            const points = distances.length > FULL_MDS_UP_TO ? mdsLargest(distances) : mds(distances);
+            self.postMessage({ type: 'done', points });
         }
     } catch (error) {
         self.postMessage({ type: 'error', message: error.message });
