@@ -10,6 +10,8 @@ import { getMap, putMap } from '../../io/selectionStore.js';
 
 const MIN = 5;
 const MAX = 5000;
+// A shared map needing no more matrix files than this (a few MB) is built without asking.
+const AUTO_FILES = 50;
 
 const props = defineProps({
     map: { type: Object, required: true },
@@ -17,6 +19,8 @@ const props = defineProps({
     // { map, size, rows } of the published distances, if this map has any.
     origin: { type: Object, default: null },
     indices: { type: Array, required: true },
+    // Set when a link asked for this map: the rest of its query, for the built map.
+    then: { type: String, default: null },
 });
 const emit = defineEmits(['close']);
 
@@ -30,6 +34,8 @@ const id = selectionId(props.origin?.map ?? props.mapName, props.origin ? chosen
 const canReuse = computed(() => folder && count >= MIN && count <= MAX);
 const ncbiMinutes = Math.max(1, Math.round((count * 0.5) / 60));
 
+const shared = props.then !== null;
+const target = `load.html?mapid=${id}${shared ? `&${props.then}` : ''}`;
 const state = ref('idle'); // idle | loading | computing | done | error
 const message = ref('');
 const progress = ref({ done: 0, total: 0, step: 0 });
@@ -46,6 +52,7 @@ onMounted(async () => {
         stored.value = false;
     }
     if (stored.value) state.value = 'done';
+    else if (shared && canReuse.value && files.length <= AUTO_FILES) start();
 });
 
 function finish() {
@@ -99,6 +106,7 @@ async function start() {
         finish();
         stored.value = true;
         state.value = 'done';
+        if (shared) window.location.replace(target);
     } catch (error) {
         if (controller.signal.aborted) return;
         controller.abort();
@@ -131,7 +139,7 @@ const n = (value) => value.toLocaleString();
   <div class="dialog-backdrop" @click.self="close">
     <section id="buildPanel" class="float dialog" role="dialog" aria-modal="true" aria-label="Build a map from the selection">
       <header>
-        <h2>Build a map from {{ n(count) }} points</h2>
+        <h2>{{ shared ? 'Build the shared map' : 'Build a map' }} from {{ n(count) }} points</h2>
         <button class="close" aria-label="Close" @click="close">×</button>
       </header>
 
@@ -155,7 +163,7 @@ const n = (value) => value.toLocaleString();
             </template>
             <template v-else-if="state === 'done'">
               <p aria-live="polite">Ready{{ seconds ? ` in ${seconds} s` : ' (computed before)' }}. Saved in this browser.</p>
-              <a id="openBuilt" class="button primary" :href="`load.html?mapid=${id}`">Open map</a>
+              <a id="openBuilt" class="button primary" :href="target">Open map</a>
             </template>
             <p v-else><button id="startBuild" class="primary" @click="start">Start</button></p>
             <p v-if="message" :class="state === 'error' ? 'problem' : 'muted'">{{ message }}</p>
@@ -165,7 +173,7 @@ const n = (value) => value.toLocaleString();
           <p v-else class="muted">Too large for the browser (more than {{ n(MAX) }} points).</p>
         </div>
 
-        <div v-if="map.label(0, 'Acc')" class="option">
+        <div v-if="!shared && map.label(0, 'Acc')" class="option">
           <h3>From NCBI</h3>
           <p>Opens the build page with these accession numbers: downloads every sequence and recomputes the distances
             (at least {{ ncbiMinutes }} min). Lets you choose the k-mer size and add groups.</p>

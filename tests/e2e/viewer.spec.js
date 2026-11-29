@@ -245,6 +245,40 @@ test('panels start open, and what is closed stays closed on the next map', async
     await expect(page.locator('#hullCard')).toHaveCount(0);
 });
 
+test('a link to a built map rebuilds it in another browser', async ({ page, context, browser }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await open(page, 'map=primates');
+    await page.locator('#tosearch').fill('lemur');
+    await page.getByRole('button', { name: /Build a map from these/ }).click();
+    await page.locator('#startBuild').click();
+    await page.locator('#openBuilt').click();
+    await page.waitForFunction(() => window.modmaps);
+    const built = () => ({
+        id: new URLSearchParams(window.location.search).get('mapid'),
+        points: window.modmaps.map.points.map((p) => [p.labels[1], ...p.coords]),
+    });
+    await expect(page).toHaveURL(/mapid=sel-.*from=primates&of=148&rows=/);
+    const here = await page.evaluate(built);
+    await page.getByRole('button', { name: 'Share', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'copied' })).toBeVisible();
+    const link = await page.evaluate(() => navigator.clipboard.readText());
+    expect(link).toMatch(/load\.html\?from=primates&of=148&rows=[\w-]+/);
+    expect(link).not.toContain('mapid=');
+
+    // Someone else: nothing stored. Both the shared link and the address bar work.
+    for (const address of [link, page.url()]) {
+        const other = await browser.newContext();
+        const theirs = await other.newPage();
+        await theirs.route(/wikipedia|wikimedia/, (route) => route.fulfill({ status: 404, body: '' }));
+        await theirs.goto(address);
+        // The source map comes first; wait for the built one that replaces it.
+        await theirs.waitForFunction((size) => /mapid=sel-/.test(window.location.search)
+            && window.modmaps?.map.size === size, here.points.length);
+        expect(await theirs.evaluate(built)).toEqual(here);
+        await other.close();
+    }
+});
+
 for (const [name, points] of [['haplogroups-2026', 21209], ['haplogroups-2026-clean', 16647],
     ['haplogroups-all-2026', 73107], ['haplogroups-all-2026-clean', 53371],
     ['haplogroups-2026-haplogrep', 21209], ['haplogroups-all-2026-haplogrep', 73107]]) {
