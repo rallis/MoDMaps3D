@@ -555,7 +555,7 @@ test('search matches can be built into a map', async ({ page }) => {
 });
 
 test('a map without a distance matrix says so', async ({ page }) => {
-    await open(page, 'map=haplogroups-african');
+    await open(page, 'mapid=tmp/Haplogroups_3_L0-L6.txt');
     await page.locator('#tosearch').fill('L2b2');
     await page.getByRole('button', { name: 'Build a map from these' }).click();
     await expect(page.locator('#buildPanel')).toContainText('no published distance matrix');

@@ -6,6 +6,7 @@ import numpy as np
 from classify_haplogroups import agreement
 from ncbi import parse_fasta, parse_summary
 from relabel_map import relabelled
+from step8_differences import difference, encode, reference_of, varints
 from step3_select import check_species, grouped
 from step4_signatures import reverse_complement, signature
 from step5_distances import Distances
@@ -37,6 +38,17 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(new["points"][2][1][4], '/submitted_haplogroup="U5"')
         self.assertEqual(new["caption"], "T, Haplogrep labels#a#b")
         self.assertEqual(source["points"][0][1][0], "1")
+
+    def test_differences_hold_the_signatures(self):
+        signatures = [signature(s, 9).astype(np.int32) for s in sequences(9)]
+        indptr = np.cumsum([0] + [len(s) for s in signatures])
+        reference = reference_of(np.concatenate(signatures), indptr, 9)
+        for own in signatures:
+            removed, added = difference(own, reference)
+            again = np.union1d(np.setdiff1d(reference, removed), added)
+            self.assertEqual(again.tolist(), own.tolist())
+        self.assertEqual(varints([0, 127, 128, 300]), bytes([0, 127, 128, 1, 172, 2]))
+        self.assertEqual(encode(np.array([5, 9]), np.array([2])), bytes([2, 1, 5, 4, 2]))
 
     def test_fasta_and_summary(self):
         self.assertEqual(parse_fasta(">AB123.2 Homo sapiens\nacgtn\nACGTA\n>gb|CD9.1| x\nAC\n"),

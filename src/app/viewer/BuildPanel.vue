@@ -2,7 +2,8 @@
 // Build a new map from the selected points.
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 import { submatrixFiles } from '../../core/distances.js';
-import { distanceFolder } from '../../core/catalog.js';
+import { distanceFolder, isDifferences } from '../../core/catalog.js';
+import { loadDifferences, partsOf } from '../../io/differences.js';
 import { memoryNeeded } from '../../core/memory.js';
 import { serializeMapJson } from '../../core/mapFile.js';
 import { selectionId, subsetMap } from '../../core/subset.js';
@@ -29,7 +30,10 @@ const indices = [...props.indices].sort((a, b) => a - b);
 const count = indices.length;
 const folder = props.origin ? props.origin.folder ?? distanceFolder(props.origin.map) : null;
 const chosenRows = props.origin ? indices.map((i) => props.origin.rows[i]) : [];
-const files = folder && count >= MIN ? submatrixFiles(folder, chosenRows, props.origin.size) : [];
+// Matrix blocks, or parts of the k-mer differences.
+const differences = isDifferences(folder);
+let files = [];
+if (folder && count >= MIN) files = differences ? partsOf(chosenRows) : submatrixFiles(folder, chosenRows, props.origin.size);
 const id = selectionId(props.origin?.map ?? props.mapName, props.origin ? chosenRows : indices);
 const canReuse = computed(() => folder && count >= MIN);
 const memory = memoryNeeded(count);
@@ -108,16 +112,19 @@ async function start() {
     abort = controller;
     try {
         state.value = 'loading';
-        const texts = await loadTexts(files.map((f) => f.url), {
+        const options = {
             signal: controller.signal,
             onProgress: (done, total) => (progress.value = { ...progress.value, done, total }),
-        });
+        };
+        const found = differences
+            ? { differences: await loadDifferences(folder, chosenRows, options) }
+            : { folder, rows: chosenRows, size: props.origin.size, texts: await loadTexts(files.map((f) => f.url), options) };
         if (controller.signal.aborted) return;
         phase.value = 'assembling';
         state.value = 'computing';
         await shown(); // handing the files to the worker takes a moment
         if (controller.signal.aborted) return;
-        const points = await compute({ folder, rows: chosenRows, size: props.origin.size, texts });
+        const points = await compute(found);
         phase.value = 'saving';
         await shown();
         await putMap(id, serializeMapJson(subsetMap(props.map, indices, points, props.origin)));
@@ -169,7 +176,7 @@ const n = (value) => value.toLocaleString();
           <template v-if="canReuse">
             <p v-if="memory >= 1" class="note">Very large: it needs roughly {{ memory.toFixed(1) }} GB of memory, and the browser may run out.</p>
             <p>Uses the published distances, then runs MDS for the new {{ n(count) }} × {{ n(count) }} distance matrix.
-              Nothing is fetched from NCBI. Downloads {{ n(files.length) }} matrix file{{ files.length === 1 ? '' : 's' }}.</p>
+              Nothing is fetched from NCBI. Downloads {{ n(files.length) }} data file{{ files.length === 1 ? '' : 's' }}.</p>
             <template v-if="state === 'loading' || state === 'computing'">
               <p aria-live="polite">
                 <span class="spinner" aria-hidden="true"></span>
