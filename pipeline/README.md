@@ -3,6 +3,9 @@
 Builds a map from NCBI accession numbers on your own computer, for maps too large for the browser.
 Each step is a script that reads and writes `work/<run>/`, so any one can be changed and run again.
 
+`work/` is not in the repository: it is in a folder named `MoDMaps3D-data` next to it
+(set `MODMAPS_DATA` to put it elsewhere). `data/` holds the accession lists that are kept in git.
+
 ## Setup
 
 ```
@@ -88,4 +91,5 @@ distance = 1 - shared / all, then classical MDS into 5 dimensions scaled to -1..
 | up to about 40,000 | up to 6.4 GB | full, exact |
 | more | too large | `step5_distances.py --landmarks 5000`: approximate placement |
 
-Downloads and results stay in `work/`, `../maps/local/` and `../dists/local/`; git ignores all three.
+Downloads stay in the data folder. Maps and distances for the local site are written to `../maps/local/` and
+`../dists/local/`; git ignores both (they may be links into the data folder).

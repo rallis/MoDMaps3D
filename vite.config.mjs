@@ -7,7 +7,7 @@ const page = (file) => fileURLToPath(new URL(file, import.meta.url));
 // Large data folders are served as they are and never bundled or watched.
 // The paths are anchored to this folder: a pattern such as **/.claude/** would
 // also match a checkout that itself sits under .claude/, and nothing would reload.
-const UNWATCHED = ['maps', 'dists', 'fcgrs', '2020', '.claude'].map((folder) => `${page(folder)}/**`);
+const UNWATCHED = ['maps', 'dists', 'fcgrs', '.claude'].map((folder) => `${page(folder)}/**`);
 
 export default defineConfig({
     plugins: [vue(), saveMapPlugin()],
