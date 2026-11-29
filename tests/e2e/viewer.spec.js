@@ -289,7 +289,7 @@ for (const name of ['tmp/animalia01.txt', 'tmp/Representatives_3Kingdoms_1.txt']
 
 for (const [name, points] of [['haplogroups-2026', 21209], ['haplogroups-2026-clean', 16647],
     ['haplogroups-all-2026', 73107], ['haplogroups-all-2026-clean', 53371],
-    ['haplogroups-2026-haplogrep', 21209], ['haplogroups-all-2026-haplogrep', 73107], ['vertebrata-2026', 7745]]) {
+    ['haplogroups-2026-haplogrep', 21209], ['haplogroups-all-2026-haplogrep', 73107], ['vertebrata-2026', 7745], ['viruses-2026', 8036]]) {
     test(`${name} draws all its points`, async ({ page }) => {
         await open(page, `map=${name}`);
         expect((await drawn(page)).points).toBe(points);

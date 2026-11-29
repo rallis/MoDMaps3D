@@ -181,6 +181,17 @@
   "year": 2017
  },
  {
+  "slug": "viruses-2026",
+  "title": "Viruses, refreshed 2026",
+  "category": "Viruses",
+  "subject": "Viruses",
+  "material": "genomic sequence",
+  "points": 8036,
+  "groups": 5,
+  "about": "The same five groups as “Viruses”, under today’s names, from NCBI reference genomes. No distance measuring on this map.",
+  "year": 2026
+ },
+ {
   "slug": "viruses-subset-2",
   "title": "Viruses, subset 2",
   "category": "Viruses",

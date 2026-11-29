@@ -1,0 +1,13 @@
+{
+ "query": "(Caudoviricetes[Organism] OR Reovirales[Organism] OR Geminiviridae[Organism] OR Polydnaviriformidae[Organism] OR Alphasatellitidae[Organism] OR Tolecusatellitidae[Organism] OR Satellites[Organism]) AND srcdb_refseq[PROP]",
+ "queried": "2026-11-29",
+ "title": "Viruses",
+ "material": "genomic sequence",
+ "groups": [
+  {"label": "Caudoviricetes", "color": "blue", "terms": ["Caudoviricetes"]},
+  {"label": "Reovirales", "color": "red", "terms": ["Reovirales"]},
+  {"label": "Geminiviridae", "color": "green", "terms": ["Geminiviridae"]},
+  {"label": "Polydnaviriformidae", "color": "orange", "terms": ["Polydnaviriformidae"]},
+  {"label": "Satellites", "color": "cyan", "terms": ["Alphasatellitidae", "Tolecusatellitidae", "Satellites"]}
+ ]
+}
