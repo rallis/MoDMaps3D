@@ -83,20 +83,9 @@ export function centroid(map, indices) {
 }
 
 /**
- * The points without the farthest few, so that one stray does not inflate a
- * hull. Small groups are kept whole.
- */
-export function trimmed(positions, fraction = 0.02) {
-    if (positions.length < 50) return positions;
-    const centre = [0, 1, 2].map((d) => positions.reduce((sum, p) => sum + p[d], 0) / positions.length);
-    const away = (p) => (p[0] - centre[0]) ** 2 + (p[1] - centre[1]) ** 2 + (p[2] - centre[2]) ** 2;
-    return [...positions].sort((a, b) => away(a) - away(b)).slice(0, positions.length - Math.floor(positions.length * fraction));
-}
-
-/**
  * Splits points into separate clouds: points are put in cubes of side `cell`,
- * and touching cubes belong together. Strays (clouds under 1% of the group,
- * or under 3 points) are left out unless nothing else remains.
+ * and touching cubes belong together. Every point is in one cloud, so the
+ * hulls leave nothing out.
  */
 export function clouds(positions, cell = 0.1) {
     const cubes = new Map();
@@ -130,8 +119,7 @@ export function clouds(positions, cell = 0.1) {
         }
         found.push(members);
     }
-    const large = found.filter((c) => c.length >= Math.max(3, positions.length / 100));
-    return large.length ? large : [positions];
+    return found;
 }
 
 /** Minimum spanning tree (Prim) of points given by coordinates: [[a, b], ...]. */

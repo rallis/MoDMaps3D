@@ -43,7 +43,7 @@ const crumbs = computed(() => props.path.map((name, i) => ({ name, depth: i + 1 
     <p v-if="others" class="muted">{{ others.toLocaleString() }} more points in smaller groups, not drawn.</p>
     <label class="check"><input type="checkbox" :checked="split" @change="emit('split', $event.target.checked)"> Wrap separate clusters separately</label>
     <label class="check"><input type="checkbox" :checked="links" @change="emit('links', $event.target.checked)"> Link nearest convex hulls</label>
-    <p class="muted note-small">Hulls leave out the farthest 2% of a group. Links join the closest group centres
+    <p class="muted note-small">Hulls contain every point of their group. Links join the closest group centres
       (in the map's 5 dimensions); they are not an evolutionary tree.</p>
   </section>
 </template>
