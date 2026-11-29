@@ -13,5 +13,5 @@ watch(() => props.shown, (shown) => shown || video.value.pause());
 
 <template>
   <!-- preload none: only the picture is downloaded until play is pressed -->
-  <video ref="video" class="home-video" :src="source" :poster="poster" controls playsinline preload="none" aria-label="MoDMaps3D video" />
+  <video ref="video" class="home-video" :src="source" :poster="poster" controls loop playsinline preload="none" aria-label="MoDMaps3D video" />
 </template>
