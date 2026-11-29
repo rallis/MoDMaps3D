@@ -87,10 +87,12 @@ pre { overflow: auto; max-height: 320px; background: var(--bg); padding: 10px; b
 .map-card { display: flex; flex-direction: column; gap: 2px; margin: 0; color: inherit; text-decoration: none; transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s; }
 .map-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: var(--shadow); }
 /* When the map was made: blue for the originals, green for 2026. White text reads on both, in either theme. */
-.map-card .year { display: inline-block; margin-left: 4px; padding: 0 8px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #1d4ed8; color: #fff; }
+.map-card .year { padding: 0 8px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #1d4ed8; color: #fff; }
 .map-card .year.new { background: #15803d; }
 .map-card strong { font-size: 15px; }
-.map-card .count { margin-top: 8px; font-variant-numeric: tabular-nums; }
+/* The same bottom line on every card, whatever is above it: points at the left, year at the right. */
+.map-card .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; padding-top: 8px; }
+.map-card .count { font-variant-numeric: tabular-nums; }
 
 /* Viewer: the map fills the window; everything else floats over it. */
 .viewer, .stage { position: fixed; inset: 0; overflow: hidden; }

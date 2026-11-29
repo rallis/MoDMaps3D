@@ -56,7 +56,10 @@ const pretty = (file) => file.replace(/^tmp\//, '').replace(/\.txt$/, '').replac
         <strong>{{ map.title }}</strong>
         <span v-if="map.about" class="about">{{ map.about }}</span>
         <span class="muted">{{ map.material }}</span>
-        <span class="count">{{ map.points.toLocaleString() }} points <span class="year" :class="{ new: map.year >= 2026 }">{{ map.year }}</span></span>
+        <span class="foot">
+          <span class="count">{{ map.points.toLocaleString() }} points</span>
+          <span class="year" :class="{ new: map.year >= 2026 }">{{ map.year }}</span>
+        </span>
       </a>
     </div>
   </section>
@@ -66,8 +69,8 @@ const pretty = (file) => file.replace(/^tmp\//, '').replace(/\.txt$/, '').replac
       <a v-for="map in experiments" :key="`${map.folder}/${map.slug}`" class="card map-card" :href="`load.html?mapid=${map.folder}/${map.slug}.json`">
         <strong>{{ map.title }}</strong>
         <span class="muted">{{ map.material }}</span>
-        <span class="count">{{ map.points.toLocaleString() }} points</span>
         <span v-if="map.local" class="muted">On this computer only</span>
+        <span class="foot"><span class="count">{{ map.points.toLocaleString() }} points</span></span>
       </a>
     </div>
   </section>
