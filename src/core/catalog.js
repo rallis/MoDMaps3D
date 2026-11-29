@@ -5,6 +5,15 @@
 const entry = (slug, file, title, category, distances = null, images = null) =>
     ({ slug, file, title, category, distances, images });
 
+// Distances of human mtDNA, kept as k-mer differences (pipeline/step8_differences.py)
+// because a matrix of that many sequences would take gigabytes. One folder serves
+// every human map: points are found in it by accession.
+const HUMAN = 'human-mtdna-2026';
+const DIFFERENCES = new Set([HUMAN]);
+
+/** Whether dists/<folder> holds k-mer differences rather than a matrix. */
+export const isDifferences = (folder) => DIFFERENCES.has(folder);
+
 export const CATALOG = [
     entry('vertebrata', 'Animalia_mtDNA_Vertebrata.txt', 'Vertebrata', 'Kingdoms', 'vertebrata', 'mtDNA'),
     entry('insects-mammals-amphibians', 'Animalia_mtDNA_Ins_Mam_Amph.txt', 'Insects, mammals and amphibians', 'Kingdoms', 'ins_mam_amphi', 'mtDNA'),
@@ -26,24 +35,22 @@ export const CATALOG = [
     entry('viruses-subset-2', 'Vir2_subsetOf_Vir1.txt', 'Viruses, subset 2', 'Viruses', 'vir2', 'vir'),
     entry('viruses-subset-3', 'Vir3_subsetOf_Vir2.txt', 'Viruses, subset 3', 'Viruses', 'vir3', 'vir'),
     entry('viruses-subset-4', 'Vir4_subsetOf_Vir3.txt', 'Viruses, subset 4', 'Viruses', 'vir4', 'vir'),
-    // No matrices were published for these; they can be generated into dists/local/
-    // with pipeline/matrix_for_published.py, and are used when present.
-    entry('haplogroups', 'Haplogroups_All.txt', 'Human haplogroups', 'Human mitochondrial haplogroups', 'local/haplogroups'),
-    entry('haplogroups-african', 'Haplogroups_African.txt', 'African haplogroups', 'Human mitochondrial haplogroups', 'local/haplogroups-african'),
-    // Made with pipeline/ from NCBI on 2026-11-28; JSON only, no .txt and no matrix.
-    entry('haplogroups-2026', null, 'All haplogroups, refreshed 2026', 'Human mitochondrial haplogroups'),
+    entry('haplogroups', 'Haplogroups_All.txt', 'Human haplogroups', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-african', 'Haplogroups_African.txt', 'African haplogroups', 'Human mitochondrial haplogroups', HUMAN),
+    // Made with pipeline/ from NCBI on 2026-11-28; JSON only, no .txt.
+    entry('haplogroups-2026', null, 'All haplogroups, refreshed 2026', 'Human mitochondrial haplogroups', HUMAN),
     // The same without sequences that have unknown bases.
-    entry('haplogroups-2026-clean', null, 'All haplogroups, refreshed 2026 (clean)', 'Human mitochondrial haplogroups'),
+    entry('haplogroups-2026-clean', null, 'All haplogroups, refreshed 2026 (clean)', 'Human mitochondrial haplogroups', HUMAN),
     // Every full-length record, grey where no haplogroup is given. Placed from
     // 5,000 reference sequences (an approximation).
-    entry('haplogroups-all-2026', null, 'All human mtDNA 2026', 'Human mitochondrial haplogroups'),
-    entry('haplogroups-all-2026-clean', null, 'All human mtDNA 2026 (clean)', 'Human mitochondrial haplogroups'),
+    entry('haplogroups-all-2026', null, 'All human mtDNA 2026', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-all-2026-clean', null, 'All human mtDNA 2026 (clean)', 'Human mitochondrial haplogroups', HUMAN),
     // The four above with the same points, coloured by Haplogrep's haplogroups
     // instead of the submitted ones (pipeline/relabel_map.py).
-    entry('haplogroups-2026-haplogrep', null, 'All haplogroups 2026, Haplogrep labels', 'Human mitochondrial haplogroups'),
-    entry('haplogroups-2026-clean-haplogrep', null, 'All haplogroups 2026 (clean), Haplogrep labels', 'Human mitochondrial haplogroups'),
-    entry('haplogroups-all-2026-haplogrep', null, 'All human mtDNA 2026, Haplogrep labels', 'Human mitochondrial haplogroups'),
-    entry('haplogroups-all-2026-clean-haplogrep', null, 'All human mtDNA 2026 (clean), Haplogrep labels', 'Human mitochondrial haplogroups'),
+    entry('haplogroups-2026-haplogrep', null, 'All haplogroups 2026, Haplogrep labels', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-2026-clean-haplogrep', null, 'All haplogroups 2026 (clean), Haplogrep labels', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-all-2026-haplogrep', null, 'All human mtDNA 2026, Haplogrep labels', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-all-2026-clean-haplogrep', null, 'All human mtDNA 2026 (clean), Haplogrep labels', 'Human mitochondrial haplogroups', HUMAN),
 ];
 
 /** By short name or by original file name; null for other maps. */

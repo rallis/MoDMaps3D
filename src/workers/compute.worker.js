@@ -3,6 +3,7 @@
 // build from downloaded matrix files; the latter reports each phase it enters.
 import { distanceMatrix } from '../core/distance.js';
 import { assembleSubmatrix } from '../core/distances.js';
+import { differenceMatrix } from '../core/differences.js';
 import { mds, mdsLargest } from '../core/mds.js';
 
 const FULL_MDS_UP_TO = 2000;
@@ -10,9 +11,11 @@ const FULL_MDS_UP_TO = 2000;
 self.onmessage = ({ data: { signatures, published } }) => {
     try {
         if (published) {
-            const { folder, rows, size, texts } = published;
+            const { differences, folder, rows, size, texts } = published;
             self.postMessage({ type: 'phase', phase: 'assembling' });
-            const distances = assembleSubmatrix(folder, rows, size, texts);
+            const distances = differences
+                ? differenceMatrix(differences.sequences, differences.typical)
+                : assembleSubmatrix(folder, rows, size, texts);
             self.postMessage({ type: 'phase', phase: 'preparing' });
             const points = mdsLargest(distances, (step) => self.postMessage({ type: 'step', step }));
             self.postMessage({ type: 'done', points });

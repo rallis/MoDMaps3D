@@ -1,7 +1,8 @@
 <script setup>
 import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue';
 import { MapViewer } from '../../viewer/MapViewer.js';
-import { cgrImage, distanceFolder, findMap } from '../../core/catalog.js';
+import { cgrImage, distanceFolder, findMap, isDifferences } from '../../core/catalog.js';
+import { differenceRows } from '../../io/differences.js';
 import { legendEntries } from '../../core/MoDMap.js';
 import { hasMatrix, loadDistance, loadMap, queryParams, recoverOrigin } from '../../io/mapStore.js';
 import { originOf, selectionId } from '../../core/subset.js';
@@ -47,6 +48,20 @@ watch(origin, async (value) => {
     if (name) matrixPresent.value = await hasMatrix(name);
 });
 const phone = window.innerWidth <= 700;
+
+/**
+ * Where a map's distances are. Maps of differences find their points by
+ * accession, whatever rows they may have recorded before.
+ */
+async function findOrigin(m, name) {
+    const found = originOf(m, name);
+    const distances = found && distanceFolder(found.map);
+    if (!isDifferences(distances)) return found;
+    const at = await differenceRows(m, distances).catch(() => null);
+    return at && { map: found.map, ...at };
+}
+// Settled once the origin is known: what depends on it waits for this.
+let originKnown = Promise.resolve();
 
 let defaultColor = '';
 const prefs = readPrefs();
@@ -534,6 +549,7 @@ watch(origin, async (value) => {
 /** Shows the source of a shared map with its points selected, ready to build. */
 async function openRebuild() {
     try {
+        await originKnown;
         const source = origin.value;
         if (!source || source.size !== Number(params.of)) throw new Error('it was made for a different version of the map');
         const wanted = new Set((await decodePick(params.rows, source.size)).map((i) => i + 1));
@@ -661,6 +677,7 @@ async function restore() {
     if (params.n && Number(params.n) !== m.size) return;
     const kept = index(params.point);
     if (kept !== null) select(kept);
+    if (params.measure) await originKnown;
     if (params.measure && origin.value) {
         const [from, to] = params.measure.split(',').map(index);
         const name = origin.value.folder ?? distanceFolder(origin.value.map);
@@ -748,10 +765,13 @@ onMounted(async () => {
         map.value = markRaw(await loadMap(mapid));
         defaultColor = contrastColor(map.value.colors);
         if (!/^[0-9a-f]{6}$/i.test(params.highlightcolor)) settings.color = defaultColor;
-        origin.value = originOf(map.value, mapid);
-        if (!origin.value && mapid.startsWith('sel-')) {
-            recoverOrigin(map.value).then((found) => (origin.value = found)).catch(() => {});
-        }
+        // Not waited for here: the map is shown first.
+        originKnown = findOrigin(map.value, mapid).then((found) => {
+            origin.value = found;
+            if (!found && mapid.startsWith('sel-')) {
+                recoverOrigin(map.value).then((again) => (origin.value = again)).catch(() => {});
+            }
+        });
         // A click on empty space releases a kept point, so mouseover takes over again.
         viewer = new MapViewer(stage.value, { onSelect: select, onMiss: () => (pinned.value = false), onView: () => remember() });
         viewer.hoverSelect = settings.hover;

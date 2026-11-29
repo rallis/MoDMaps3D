@@ -1,6 +1,8 @@
 // Published maps (fetched) and maps built in this browser (localStorage).
 import { parseMap, serializeMapJson } from '../core/mapFile.js';
-import { distanceFolder, distanceLocation, findMap } from '../core/catalog.js';
+import { distanceFolder, distanceLocation, findMap, isDifferences } from '../core/catalog.js';
+import { differenceDistance } from '../core/differences.js';
+import { loadDifferences } from './differences.js';
 import { matrixRows, parseDistance } from '../core/distances.js';
 import { getMap } from './selectionStore.js';
 
@@ -41,6 +43,10 @@ export const loadJson = async (url) => (await fetchOk(url)).json();
 export const loadText = async (url) => (await fetchOk(url)).text();
 
 export async function loadDistance(folder, a, b, size) {
+    if (isDifferences(folder)) {
+        const { typical, sequences } = await loadDifferences(folder, [a, b]);
+        return a === b ? '0.' : differenceDistance(sequences[0], sequences[1], typical).toFixed(7);
+    }
     const { url, line } = distanceLocation(folder, a, b, size);
     const value = parseDistance((await loadText(url)).trim().split('\n')[line]);
     if (!Number.isFinite(value)) throw new Error('no distance stored for these points');
@@ -85,7 +91,7 @@ export async function loadTexts(urls, { signal, onProgress } = {}) {
 export async function recoverOrigin(map) {
     const title = map.caption.split('#')[0].replace(/ \(selection\)$/, '');
     const index = await loadJson('maps/json/index.json');
-    for (const { slug } of index.filter((entry) => entry.subject === title && distanceFolder(entry.slug))) {
+    for (const { slug } of index.filter((entry) => entry.subject === title && distanceFolder(entry.slug) && !isDifferences(distanceFolder(entry.slug)))) {
         const published = await loadMap(slug);
         const rows = matrixRows(published);
         const at = new Map(published.points.map((_, i) => [published.label(i, 'Index'), i]));

@@ -94,3 +94,14 @@ distance = 1 - shared / all, then classical MDS into 5 dimensions scaled to -1..
 
 Downloads stay in the data folder. Maps and distances for the local site are written to `../maps/local/` and
 `../dists/local/`; git ignores both (they may be links into the data folder).
+
+## Distances the website can use, for one species
+
+A matrix grows with the square of the number of sequences, so the human maps use
+k-mer differences instead (24 MB for 73,107 sequences):
+
+    .venv/bin/python step8_differences.py human-all human-mtdna-2026   # writes dists/human-mtdna-2026/
+
+The folder is named in `src/core/catalog.js` (`HUMAN`). A map finds its points in it by
+accession, so one folder serves every map whose sequences are all in it. Step 8 refuses
+sets too varied to gain anything, such as mixed species: those keep a matrix.
