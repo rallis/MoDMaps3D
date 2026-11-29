@@ -14,10 +14,11 @@ export class MoDMap {
         // For a map made from part of a published one:
         // { map: short name, size: its number of points, rows: matrix row of each point here }
         if (source) this.source = source;
-        // Settings of this map. false switches the feature off; absent, it is there when
-        // the catalog or the source names a folder for it.
-        if (typeof cgrsAvailable === 'boolean') this.cgrsAvailable = cgrsAvailable;
-        if (typeof distMatrixAvailable === 'boolean') this.distMatrixAvailable = distMatrixAvailable;
+        // Settings of this map, in every map file we publish or write. false switches the
+        // feature off. Older input (.txt maps, maps already stored in a browser) has no
+        // settings and counts as true: the feature shows where there is a folder for it.
+        this.cgrsAvailable = cgrsAvailable !== false;
+        this.distMatrixAvailable = distMatrixAvailable !== false;
         this.groupSizes = groupSizes;
         this.colors = colors;
         this.labelNames = labelNames;

@@ -61,7 +61,7 @@ export function serializeMapJson(map) {
         groups: map.groupSizes.map((size, i) => ({ size, color: map.colors[i] })),
         legend: map.legendLabels.map((label, i) => ({ label, color: map.legendColors[i] })),
         labels: map.labelNames,
-        source: map.source, // left out when there is none, as are the two below
+        source: map.source, // left out when there is none
         cgrsAvailable: map.cgrsAvailable,
         distMatrixAvailable: map.distMatrixAvailable,
     };
@@ -124,6 +124,8 @@ export function mapFromDataset(data) {
         groupSizes: sizes,
         colors: groups.map((g) => safe(g.color)),
         labelNames: ['Index', 'Acc', 'Name', 'Length', 'Taxa'],
+        cgrsAvailable: false,
+        distMatrixAvailable: false,
         legendColors: groups.map((g) => safe(g.color)),
         legendLabels: names.map((name, i) => `${name} (${sizes[i]})`),
         caption: `${names.join(', ')}#${safe(data.description)}#${total}#Approx.Inf.Dist#NA`,
