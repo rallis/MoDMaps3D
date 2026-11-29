@@ -18,6 +18,7 @@ import SaveDialog from './SaveDialog.vue';
 import Highlight from '../Highlight.vue';
 import ThemeToggle from '../ThemeToggle.vue';
 import { keepPref, readPrefs } from '../prefs.js';
+import { trackShared } from '../analytics.js';
 import { decodePick, encodePick, query as queryString } from '../../core/viewState.js';
 import { CHOICES, choice, dark, pointColor, setTheme } from '../theme.js';
 
@@ -704,9 +705,11 @@ async function share() {
     const link = `${window.location.origin}${window.location.pathname}?${text}`;
     try {
         await navigator.clipboard.writeText(link);
+        trackShared();
         toast.value = note;
         setTimeout(() => (toast.value = ''), 2500);
     } catch {
+        trackShared();
         window.prompt('Copy this link', link);
     }
 }

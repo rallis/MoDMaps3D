@@ -1,6 +1,7 @@
 <script setup>
 import { computed, reactive, ref, shallowRef } from 'vue';
 import { accessionList, buildMap, keepMap } from './buildMap.js';
+import { trackBuilt } from '../analytics.js';
 import { memoryNeeded } from '../../core/memory.js';
 import { readableMapJson } from '../../core/mapFile.js';
 import { loadJson, queryParams } from '../../io/mapStore.js';
@@ -94,6 +95,7 @@ async function run() {
             status.fraction = fraction;
         }, signal);
         result.id = await keepMap(built);
+        trackBuilt('sequences', built.size);
         result.text = readableMapJson(localStorage.getItem(result.id) ?? await getMap(result.id));
     } catch (e) {
         if (signal.aborted) status.stopped = true;
