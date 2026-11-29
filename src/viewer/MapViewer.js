@@ -1,12 +1,14 @@
 // The 3D scene: draws points, rotates, zooms and picks. Knows nothing about Vue.
 import * as THREE from 'three';
 import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
-import { roundedBoxLines } from './roundedBox.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 
 // Coordinates are -1..1; the box around them is -3.5..3.5.
 export const SCALE = 3;
 const BOX = 3.5;
-const ROUNDING = 0.5; // of the cube's edges, echoing the rounded panels
+const EDGE_WIDTH = 2; // of the cube's edges, in screen pixels
 const HOME_Z = 15;
 const wrap = (angle) => angle % (2 * Math.PI);
 const clamp = (v, limit) => Math.max(-limit, Math.min(limit, v));
@@ -37,10 +39,13 @@ export class MapViewer {
 
         this.group = new THREE.Group();
         this.scene.add(this.group);
-        this.edges = new THREE.LineBasicMaterial({ color: 0x000000 });
-        this.linkColor = new THREE.Color(0x000000); // between hull centres: darker than the cube
-        const cube = new THREE.BufferGeometry().setFromPoints(roundedBoxLines(BOX, ROUNDING));
-        this.group.add(new THREE.LineSegments(cube, this.edges));
+        const box = new THREE.BoxGeometry(2 * BOX, 2 * BOX, 2 * BOX);
+        // WebGL draws plain lines one pixel wide whatever is asked, hence these.
+        this.edges = new LineMaterial({ color: 0x000000, linewidth: EDGE_WIDTH });
+        const outline = new THREE.EdgesGeometry(box);
+        this.group.add(new LineSegments2(new LineSegmentsGeometry().fromEdgesGeometry(outline), this.edges));
+        outline.dispose();
+        box.dispose();
 
         this.raycaster = new THREE.Raycaster();
         this.dirty = true;
@@ -62,8 +67,7 @@ export class MapViewer {
         this.dirty = true;
     }
 
-    setScene(background, edges, links = edges) {
-        this.linkColor.setStyle(links);
+    setScene(background, edges) {
         this.renderer.setClearColor(new THREE.Color().setStyle(background), 1);
         this.edges.color.setStyle(edges);
         this.dirty = true;
@@ -240,7 +244,7 @@ export class MapViewer {
         if (links.length) {
             const ends = links.flatMap(([a, b]) => [centres[a], centres[b]]);
             this.hulls.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ends),
-                new THREE.LineBasicMaterial({ color: this.linkColor, depthTest: false })));
+                new THREE.LineBasicMaterial({ color: this.edges.color, depthTest: false })));
         }
         this.hullCount = hulls.length;
         this.group.add(this.hulls);
