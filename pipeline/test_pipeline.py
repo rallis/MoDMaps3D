@@ -1,0 +1,95 @@
+"""Quick checks without network: .venv/bin/python -m unittest -v test_pipeline"""
+import unittest
+
+import numpy as np
+
+from classify_haplogroups import agreement
+from ncbi import parse_fasta, parse_summary
+from relabel_map import relabelled
+from step3_select import check_species, grouped
+from step4_signatures import reverse_complement, signature
+from step5_distances import Distances
+from step6_mds import full_mds, landmark_mds
+
+def sequences(count=40, length=3000, seed=3):
+    """Variants of one sequence, like genomes of one species."""
+    rng = np.random.default_rng(seed)
+    base = rng.integers(0, 4, length)
+    out = []
+    for i in range(count):
+        copy = base.copy()
+        where = rng.choice(length, size=5 + i, replace=False)
+        copy[where] = rng.integers(0, 4, len(where))
+        out.append("".join("ACGT"[c] for c in copy))
+    return out
+
+
+class PipelineTest(unittest.TestCase):
+    def test_relabelled_map_keeps_the_points(self):
+        source = {"title": "T", "caption": "T#a#b", "labels": ["Index", "Acc", "Name", "Length", "Taxa"], "points": [
+            [[1, 0], ["1", "AA1", "n", "9", '/haplogroup="H1" /country="Peru"']],
+            [[2, 0], ["2", "BB2", "n", "9", ""]],
+            [[3, 0], ["3", "CC3", "n", "9", '/haplogroup="U5"']]]}
+        new = relabelled(source, {"AA1": ("L2a", 0.95), "BB2": ("M7", 0.9), "CC3": ("U5", 0.5)}, 0.8)
+        self.assertEqual([g["color"] for g in new["legend"]], ["green", "red", "silver"])
+        self.assertEqual([p[0] for p in new["points"]], [[1, 0], [2, 0], [3, 0]])
+        self.assertEqual(new["points"][0][1][4], '/haplogroup="L2a" /submitted_haplogroup="H1" /country="Peru"')
+        self.assertEqual(new["points"][2][1][4], '/submitted_haplogroup="U5"')
+        self.assertEqual(new["caption"], "T, Haplogrep labels#a#b")
+        self.assertEqual(source["points"][0][1][0], "1")
+
+    def test_fasta_and_summary(self):
+        self.assertEqual(parse_fasta(">AB123.2 Homo sapiens\nacgtn\nACGTA\n>gb|CD9.1| x\nAC\n"),
+                         {"AB123": "ACGTNACGTA", "CD9": "AC"})
+        record = parse_summary({"accessionversion": "AB123.2", "title": "Homo sapiens isolate A", "organism": "Homo sapiens",
+                                "subtype": "isolate|country|haplogroup", "subname": "A|Peru|D1f"})
+        self.assertEqual(record["accession"], "AB123")
+        self.assertEqual(record["qualifiers"], {"organism": "Homo sapiens", "isolate": "A", "country": "Peru", "haplogroup": "D1f"})
+
+    def test_signature_drops_unknown_bases(self):
+        self.assertEqual(signature("AANAA", 2).tolist(), [0])
+        self.assertEqual(signature("acgt", 2).tolist(), [1, 6, 11])
+
+    def test_distances_equal_the_set_formula(self):
+        signatures = [signature(s, 9) for s in sequences()]
+        engine = Distances(np.concatenate(signatures), np.cumsum([0] + [len(s) for s in signatures]), 9)
+        got = engine.rows(np.arange(len(signatures)))
+        for i, a in enumerate(signatures):
+            for j, b in enumerate(signatures):
+                a_set, b_set = set(a.tolist()), set(b.tolist())
+                self.assertAlmostEqual(float(got[i, j]), 1 - len(a_set & b_set) / len(a_set | b_set), places=6)
+
+    def test_landmarks_with_every_point_equal_full_mds(self):
+        cloud = np.random.default_rng(5).random((60, 6)) * [9, 7, 5, 4, 3, 2]
+        distances = np.linalg.norm(cloud[:, None] - cloud[None], axis=2)
+        full, _ = full_mds(distances)
+        landmark, _ = landmark_mds(distances, np.arange(60))
+        for axis in range(5):
+            self.assertGreater(abs(np.corrcoef(full[:, axis], landmark[:, axis])[0, 1]), 0.9999)
+
+    def test_other_strand_is_flipped_and_strangers_dropped(self):
+        family = [{"accession": f"A{i}", "sequence": s} for i, s in enumerate(sequences(20))]
+        family[3]["sequence"] = reverse_complement(family[3]["sequence"])
+        stranger = {"accession": "X", "sequence": sequences(1, seed=99)[0]}
+        kept, flipped, dropped = check_species(family + [stranger], 0.6)
+        self.assertEqual(flipped, ["A3"])
+        self.assertEqual(dropped, 1)
+        self.assertEqual(len(kept), 20)
+
+    def test_label_comparison(self):
+        self.assertEqual(agreement("M30", "M30+16234"), "same")
+        self.assertEqual(agreement("B4c", "B4c1b"), "Haplogrep is more detailed")
+        self.assertEqual(agreement("H1e1a5", "H1e1a"), "submitter is more detailed")
+        self.assertEqual(agreement("H3", "H20c"), "same major branch")
+        self.assertEqual(agreement("L1b", "L3a"), "different major branch")
+
+    def test_macro_groups_match_the_published_legend(self):
+        records = [{"qualifiers": {"haplogroup": h}} for h in ["L2", "H1", "H2", "M7", "C4", "U5"]]
+        args = type("Args", (), {"group": "macro", "min_count": 1})
+        groups = grouped(records, args)
+        self.assertEqual([(label, color) for label, color, _ in groups],
+                         [("L (1)", "green"), ("H (2) / U (1)", "blue"), ("M (1) / C (1)", "red")])
+
+
+if __name__ == "__main__":
+    unittest.main()

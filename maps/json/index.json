@@ -1,0 +1,272 @@
+[
+ {
+  "slug": "vertebrata",
+  "title": "Vertebrata",
+  "category": "Kingdoms",
+  "subject": "Subphylum Vertebrata",
+  "material": "mtDNA, complete genome",
+  "points": 4322,
+  "groups": 11
+ },
+ {
+  "slug": "insects-mammals-amphibians",
+  "title": "Insects, mammals and amphibians",
+  "category": "Kingdoms",
+  "subject": "Classes Insecta, Mammalia, Amphibia",
+  "material": "mtDNA, complete genome",
+  "points": 2171,
+  "groups": 3
+ },
+ {
+  "slug": "mammals",
+  "title": "Mammalia",
+  "category": "Kingdoms",
+  "subject": "Class Mammalia",
+  "material": "mtDNA, complete genome",
+  "points": 872,
+  "groups": 7
+ },
+ {
+  "slug": "amphibians",
+  "title": "Amphibia",
+  "category": "Kingdoms",
+  "subject": "Class Amphibia",
+  "material": "mtDNA, complete genome",
+  "points": 291,
+  "groups": 3
+ },
+ {
+  "slug": "insects",
+  "title": "Insecta",
+  "category": "Kingdoms",
+  "subject": "Class Insecta",
+  "material": "mtDNA, complete genome",
+  "points": 995,
+  "groups": 20
+ },
+ {
+  "slug": "primates",
+  "title": "Primates",
+  "category": "Kingdoms",
+  "subject": "Order Primates",
+  "material": "mtDNA, complete genome",
+  "points": 148,
+  "groups": 2
+ },
+ {
+  "slug": "fungi",
+  "title": "Fungi",
+  "category": "Kingdoms",
+  "subject": "Kingdom Fungi",
+  "material": "mtDNA, complete genome",
+  "points": 311,
+  "groups": 1
+ },
+ {
+  "slug": "plants",
+  "title": "Plants",
+  "category": "Kingdoms",
+  "subject": "Kingdom Plants",
+  "material": "mtDNA, complete genome",
+  "points": 306,
+  "groups": 3
+ },
+ {
+  "slug": "protists-mtdna",
+  "title": "Protists (mtDNA)",
+  "category": "Kingdoms",
+  "subject": "Protists",
+  "material": "mtDNA, complete genome",
+  "points": 117,
+  "groups": 10
+ },
+ {
+  "slug": "protists-ptdna",
+  "title": "Protists (ptDNA)",
+  "category": "Kingdoms",
+  "subject": "Protists",
+  "material": "ptDNA, complete genome",
+  "points": 211,
+  "groups": 5
+ },
+ {
+  "slug": "archaea",
+  "title": "Archaea",
+  "category": "Kingdoms",
+  "subject": "Archaea",
+  "material": "nDNA, complete genome",
+  "points": 259,
+  "groups": 4
+ },
+ {
+  "slug": "bacteria",
+  "title": "Bacteria",
+  "category": "Kingdoms",
+  "subject": "Bacteria",
+  "material": "nDNA, complete genome",
+  "points": 121,
+  "groups": 4
+ },
+ {
+  "slug": "human-chimpanzee",
+  "title": "Human and chimpanzee",
+  "category": "Closely related species",
+  "subject": "H.sapiens and P.troglodytes",
+  "material": "nDNA+mtDNA, composite genomic signatures",
+  "points": 980,
+  "groups": 49
+ },
+ {
+  "slug": "brassica",
+  "title": "B. oleracea and B. napus",
+  "category": "Closely related species",
+  "subject": "B.oleracea and B.napus",
+  "material": "nDNA+cpDNA, composite genomic signatures",
+  "points": 560,
+  "groups": 2
+ },
+ {
+  "slug": "escherichia",
+  "title": "E. coli and E. fergusonii",
+  "category": "Closely related species",
+  "subject": "E.coli and E.fergusonii",
+  "material": "nDNA+pDNA, composite genomic signatures",
+  "points": 40,
+  "groups": 2
+ },
+ {
+  "slug": "hiv-1",
+  "title": "HIV-1 subtypes",
+  "category": "Viruses",
+  "subject": "HIV-1 subtypes",
+  "material": "HIV-1, complete genome",
+  "points": 3943,
+  "groups": 7
+ },
+ {
+  "slug": "viruses",
+  "title": "Viruses",
+  "category": "Viruses",
+  "subject": "Viruses",
+  "material": "genomic sequence",
+  "points": 2542,
+  "groups": 5
+ },
+ {
+  "slug": "viruses-subset-2",
+  "title": "Viruses, subset 2",
+  "category": "Viruses",
+  "subject": "Viruses",
+  "material": "genomic sequence",
+  "points": 1462,
+  "groups": 4
+ },
+ {
+  "slug": "viruses-subset-3",
+  "title": "Viruses, subset 3",
+  "category": "Viruses",
+  "subject": "Viruses",
+  "material": "genomic sequence",
+  "points": 984,
+  "groups": 3
+ },
+ {
+  "slug": "viruses-subset-4",
+  "title": "Viruses, subset 4",
+  "category": "Viruses",
+  "subject": "Viruses",
+  "material": "genomic sequence",
+  "points": 793,
+  "groups": 2
+ },
+ {
+  "slug": "haplogroups",
+  "title": "Human haplogroups",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "African (1954), European (4785) and Asian (691) Human Mitochondrial Haplogroups from http://www.mitomap.org",
+  "material": "mtDNA, complete genome",
+  "points": 7430,
+  "groups": 26
+ },
+ {
+  "slug": "haplogroups-african",
+  "title": "African haplogroups",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "African Human Mitochondrial Haplogroups (L0-L6) from http://www.mitomap.org",
+  "material": "mtDNA, complete genome",
+  "points": 1954,
+  "groups": 7
+ },
+ {
+  "slug": "haplogroups-2026",
+  "title": "All haplogroups, refreshed 2026",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human haplogroups, November 2026",
+  "material": "mtDNA, complete genome",
+  "points": 21209,
+  "groups": 3
+ },
+ {
+  "slug": "haplogroups-2026-clean",
+  "title": "All haplogroups, refreshed 2026 (clean)",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human haplogroups, no unknown bases (Nov 2026)",
+  "material": "mtDNA, complete genome",
+  "points": 16647,
+  "groups": 3
+ },
+ {
+  "slug": "haplogroups-all-2026",
+  "title": "All human mtDNA 2026",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "All human mtDNA 2026",
+  "material": "mtDNA, complete genome",
+  "points": 73107,
+  "groups": 4
+ },
+ {
+  "slug": "haplogroups-all-2026-clean",
+  "title": "All human mtDNA 2026 (clean)",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "All human mtDNA 2026, clean",
+  "material": "mtDNA, complete genome",
+  "points": 53371,
+  "groups": 4
+ },
+ {
+  "slug": "haplogroups-2026-haplogrep",
+  "title": "All haplogroups 2026, Haplogrep labels",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human haplogroups, November 2026, Haplogrep labels",
+  "material": "mtDNA, complete genome",
+  "points": 21209,
+  "groups": 4
+ },
+ {
+  "slug": "haplogroups-2026-clean-haplogrep",
+  "title": "All haplogroups 2026 (clean), Haplogrep labels",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human haplogroups, no unknown bases (Nov 2026), Haplogrep labels",
+  "material": "mtDNA, complete genome",
+  "points": 16647,
+  "groups": 4
+ },
+ {
+  "slug": "haplogroups-all-2026-haplogrep",
+  "title": "All human mtDNA 2026, Haplogrep labels",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "All human mtDNA 2026, Haplogrep labels",
+  "material": "mtDNA, complete genome",
+  "points": 73107,
+  "groups": 4
+ },
+ {
+  "slug": "haplogroups-all-2026-clean-haplogrep",
+  "title": "All human mtDNA 2026 (clean), Haplogrep labels",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "All human mtDNA 2026, clean, Haplogrep labels",
+  "material": "mtDNA, complete genome",
+  "points": 53371,
+  "groups": 4
+ }
+]

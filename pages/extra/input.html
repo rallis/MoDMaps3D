@@ -1,0 +1,18 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MoDMaps3D - View a map</title>
+</head>
+<body>
+  <header class="masthead"><h1>MoDMaps3D</h1></header>
+  <main class="page">
+    <p>Paste the contents of <code>json_mapfile.json</code> below, then click "View Map!".</p>
+    <textarea id="inputmap" rows="12" aria-label="Map contents" autofocus></textarea>
+    <p><button id="buildmap" class="primary">View Map!</button></p>
+    <p id="problem" class="problem" aria-live="polite"></p>
+  </main>
+  <script type="module" src="./input.js"></script>
+</body>
+</html>

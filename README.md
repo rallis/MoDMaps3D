@@ -10,27 +10,47 @@ Samples:
 <li>Order Primates and its suborders. (<a href="http://rallis.github.io/MoDMaps3D/load.html?mapid=Animalia_mtDNA_OrderPrimates.txt">148 points here</a>)</li>
 </ul>
 
-#### HotKeys:
-While on canvas:
+#### What you can do:
 <ul>
-<li>A = Move camera Left</li>
-<li>D = Move camera Right</li>
-<li>W = Move camera Up</li>
-<li>S = Move camera Down</li>
-<li>E = Zoom camera In</li>
-<li>Q = Zoom camera Out</li>
-<li>Ctrl + LeftArrow = Rotate Left</li>
-<li>Ctrl + UpArrow = Rotate Up</li>
-<li>Ctrl + RightArrow = Rotate Right</li>
-<li>Ctrl + DownArrow = Rotate Down</li>
-<li>Left Mouse Click + Drag = Rotate to any direction</li>
+<li>Search by accession, name or taxonomy, or click a taxonomy name to select everything that shares it</li>
+<li>Draw around points to select them, and build a new map from a selection</li>
+<li>Show convex hulls around sub-groups (on by default)</li>
+<li>Measure the distance between two points, on maps with published distances</li>
+<li>Build a map from NCBI accession numbers or FASTA files, in the browser</li>
+<li>Share a view: the address keeps the selection, camera and settings</li>
 </ul>
 
-General Shortcuts:
+The 2016 version is still available under <code>classic/</code>.
+
+#### Controls:
 <ul>
-<li>Ctrl + F = Search field</li>
-<li>Ctrl + Alt + R = Reset Camera view, keeping rotation</li>
-<li>Ctrl + Alt + M = Toggle visibility of right menu</li>
-<li>Ctrl + Alt + N = Toggle visibility of left menu</li>
+<li>Drag to rotate, scroll or pinch to zoom, hover or click a point to see it</li>
+<li>A / D move the camera left and right, W / S up and down, E / Q zoom in and out</li>
+<li>Ctrl + arrows rotate</li>
+<li>/ or Ctrl + F search</li>
+<li>Esc clears the selected point and the selection</li>
+<li>Ctrl + Alt + R reset the camera, Ctrl + Alt + M settings, Ctrl + Alt + N legend</li>
 </ul>
 
+#### Run locally:
+`./dev.sh` (needs Node.js 22+), then open http://localhost:8027. Pass a port to use another one: `./dev.sh 8100`.
+
+Tests: see `tests/README.md`.
+
+#### Publishing:
+The `gh-pages` branch is both the source and the live site, https://rallis.github.io/MoDMaps3D.
+`index.html`, `load.html`, `extra/input.html` and `assets/` are built files: edit the sources in `pages/` and `src/`,
+then run `npm run build` and commit the result. Pushing to `gh-pages` publishes.
+Changes under `maps/`, `dists/`, `fcgrs/` and `classic/` are published as they are.
+
+#### Code layout:
+<ul>
+<li><code>src/core</code>: calculations and map formats (no browser needed)</li>
+<li><code>src/io</code>: NCBI and map storage</li>
+<li><code>src/viewer</code>: the three.js scene</li>
+<li><code>pages</code>: the page sources</li>
+<li><code>src/app</code>: Vue pages</li>
+<li><code>src/workers</code>: distances and MDS off the main thread</li>
+<li><code>pipeline</code>: Python scripts that build large maps from NCBI records (see its README)</li>
+<li><code>maps</code>, <code>dists</code>, <code>fcgrs</code>: published maps, distance matrices and CGR images</li>
+</ul>
