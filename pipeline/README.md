@@ -78,6 +78,16 @@ classifies every sequence the same way:
 .venv/bin/python step3_select.py human-all --labels haplogrep --group macro --keep-unlabelled --one-species
 ```
 
+How often a sequence's nearest neighbour by k-mer distance has the same haplogroup (after step 4):
+
+```
+.venv/bin/python neighbour_haplogroups.py human-all  # writes work/human-all/neighbours.tsv, about 15 minutes
+```
+
+On 2026-11-29, of 63,426 sequences with Haplogrep quality 0.8 or better, the nearest neighbour had the identical
+haplogroup for 92.6% and the same main branch for 99.8% (89.1% and 99.7% leaving out sequences with an identical
+twin). The neighbours' haplogroups are Haplogrep's own calls, so this is not an independent way of labelling.
+
 ## Maps of many species, grouped by taxonomy
 
 `data/taxa/<run>.json` holds the NCBI query, its date, and the groups and colours.
