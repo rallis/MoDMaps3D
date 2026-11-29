@@ -3,7 +3,7 @@
 import { createReadStream, statSync } from 'node:fs';
 import { extname, resolve, sep } from 'node:path';
 
-const SERVED = /^\/(maps|dists|fcgrs|img|classic)\/|^\/extra\/(maps\.json|mds\.py|mds\.nb)$/;
+const SERVED = /^\/(maps|dists|fcgrs|img|classic)\//;
 const TYPES = {
     '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
     '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.gif': 'image/gif', '.jpg': 'image/jpeg',

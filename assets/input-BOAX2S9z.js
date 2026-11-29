@@ -1,1 +1,0 @@
-import{p as e,x as t}from"./style-BQHcWmwH.js";document.getElementById(`buildmap`).addEventListener(`click`,()=>{let n=document.getElementById(`problem`);n.textContent=``;try{let n=JSON.parse(document.getElementById(`inputmap`).value.trim());window.location.href=`../load.html?mapid=${e(t(n))}`}catch(e){n.textContent=`Cannot read this map: ${e.message}`}});

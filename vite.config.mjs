@@ -22,7 +22,7 @@ export default defineConfig({
     server: { fs: { allow: [repository] }, watch: { ignored: [`${repository}/.claude/**`] } },
     // Listed up front: finding one later (in the worker) would reload the page mid-computation.
     optimizeDeps: {
-        entries: ['index.html', 'load.html', 'extra/input.html'],
+        entries: ['index.html', 'load.html'],
         include: ['vue', 'three', 'three/addons/geometries/ConvexGeometry.js',
             'three/addons/lines/LineMaterial.js', 'three/addons/lines/LineSegments2.js',
             'three/addons/lines/LineSegmentsGeometry.js', 'ml-matrix', 'jszip', 'file-saver'],
@@ -32,7 +32,7 @@ export default defineConfig({
         outDir: here('site'),
         emptyOutDir: true,
         rollupOptions: {
-            input: { index: here('pages/index.html'), load: here('pages/load.html'), input: here('pages/extra/input.html') },
+            input: { index: here('pages/index.html'), load: here('pages/load.html') },
         },
     },
 });

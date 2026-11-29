@@ -106,7 +106,7 @@ const line = (value) => String(value ?? '').replace(/[\r\n]+/g, ' ').trim();
 /**
  * A map from computed data:
  * { description, groups: [{name, color, accession_numbers}], points, all_sequences_info }
- * This is also the JSON that extra/mds.py writes.
+ * This is also the JSON that the 2016 offline MDS script wrote.
  */
 export function mapFromDataset(data) {
     const groups = data.groups;

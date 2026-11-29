@@ -9,7 +9,7 @@ function read(file) {
 }
 
 function publishedMaps() {
-    return JSON.parse(read('extra/maps.json')).maps.flatMap((group) => group.files);
+    return JSON.parse(read('maps/maps.json')).maps.flatMap((group) => group.files);
 }
 
 // Strict reader of the text map format, independent of the application code.
