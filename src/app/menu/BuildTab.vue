@@ -1,11 +1,9 @@
 <script setup>
 import { computed, reactive, ref, shallowRef } from 'vue';
-import JSZip from 'jszip';
-import { saveAs } from 'file-saver';
 import { accessionList, buildMap, keepMap } from './buildMap.js';
 import { memoryNeeded } from '../../core/memory.js';
 import { readableMapJson } from '../../core/mapFile.js';
-import { loadJson, loadText, queryParams } from '../../io/mapStore.js';
+import { loadJson, queryParams } from '../../io/mapStore.js';
 import { getMap } from '../../io/selectionStore.js';
 
 const COLORS = ['blue', 'red', 'green', 'orange', 'magenta', 'yellow', 'brown', 'lime', 'gray', 'pink', 'cyan', 'seagreen', 'olive', 'purple', 'black'];
@@ -22,15 +20,13 @@ const k = ref(9);
 const taxonomy = ref(false);
 const extend = reactive({ reference: 'Animalia_mtDNA_ClassAmphibia', source: 'ncbi', accessions: '' });
 const files = shallowRef([]);
-// Chosen by the person: get the files and run MDS themselves.
-const offline = ref(false);
 // From here a build takes long enough to say so.
 const LARGE = 2000;
 const status = reactive({ running: false, step: '', fraction: null, error: '', stopped: false });
 // Of the run in progress, for its Stop button.
 let controller = null;
 const stop = () => controller?.abort();
-const result = reactive({ id: '', text: '', offline: false, showText: false });
+const result = reactive({ id: '', text: '', showText: false });
 
 const group = (name, color, accessions = '') => ({ name, color, accessions });
 const blank = (i) => group(`Set[${i}]`, COLORS[i]);
@@ -52,7 +48,6 @@ function reset() {
     status.fraction = null;
     status.stopped = false;
     result.id = '';
-    result.offline = false;
 }
 
 function setMode(next) {
@@ -94,22 +89,12 @@ async function run() {
             k: k.value,
             taxonomy: taxonomy.value,
             files: files.value,
-            offline: offline.value && total.value > LARGE,
         }, (step, fraction) => {
             status.step = step;
             status.fraction = fraction;
         }, signal);
-        if (built.offline) {
-            const zip = new JSZip();
-            Object.entries(built.offline).forEach(([name, content]) => zip.file(name, content));
-            const archive = await zip.generateAsync({ type: 'blob' });
-            signal.throwIfAborted();
-            saveAs(archive, 'dataForMMA.zip');
-            result.offline = true;
-        } else {
-            result.id = await keepMap(built.map);
-            result.text = readableMapJson(localStorage.getItem(result.id) ?? await getMap(result.id));
-        }
+        result.id = await keepMap(built);
+        result.text = readableMapJson(localStorage.getItem(result.id) ?? await getMap(result.id));
     } catch (e) {
         if (signal.aborted) status.stopped = true;
         else status.error = e.message;
@@ -128,7 +113,6 @@ if (dataset?.startsWith('local')) {
     }
 }
 
-const downloadScript = async (name) => saveAs(new Blob([await loadText(`extra/${name}`)]), name);
 </script>
 
 <template>
@@ -182,12 +166,11 @@ const downloadScript = async (name) => saveAs(new Blob([await loadText(`extra/${
     <div v-if="total > LARGE" class="note">
       A large build: fetching {{ total.toLocaleString() }} sequences from NCBI takes about {{ minutes.toLocaleString() }} minutes, and computing the distances adds to that. Keep this tab open.
       <span v-if="memory >= 1">It needs roughly {{ memory.toFixed(1) }} GB of memory: the browser may run out, and the work would be lost.</span>
-      <label class="check"><input id="offline" v-model="offline" type="checkbox"> Instead, give me the files to run the last step (MDS) outside the browser</label>
     </div>
     <p v-if="groups.length"><button id="buildmap" class="primary" :disabled="status.running" @click="run">{{ status.running ? 'Computing…' : 'Compute MoDMap' }}</button> <span class="muted">{{ total }} sequences</span></p>
   </div>
 
-  <div v-if="status.running || status.error || status.stopped || result.id || result.offline" id="stepstatus" class="card" aria-live="polite">
+  <div v-if="status.running || status.error || status.stopped || result.id" id="stepstatus" class="card" aria-live="polite">
     <p v-if="status.running" class="progress-line">
       <span class="spinner" aria-hidden="true"></span>
       <span>{{ status.step || 'Starting' }}</span>
@@ -202,14 +185,5 @@ const downloadScript = async (name) => saveAs(new Blob([await loadText(`extra/${
         or <button class="link" @click="result.showText = !result.showText">view contents</button></p>
       <pre v-if="result.showText">{{ result.text }}</pre>
     </template>
-    <div v-if="result.offline">
-      <p><strong>Continue offline.</strong> <code>dataForMMA.zip</code> was downloaded.</p>
-      <ol>
-        <li>Extract it into a folder.</li>
-        <li>Put <button class="link" @click="downloadScript('mds.py')">mds.py</button> or
-          <button class="link" @click="downloadScript('mds.nb')">mds.nb</button> in the same folder and run it.</li>
-        <li>Paste the contents of <code>json_mapfile.json</code> into <a href="extra/input.html" target="_blank">this page</a>.</li>
-      </ol>
-    </div>
   </div>
 </template>

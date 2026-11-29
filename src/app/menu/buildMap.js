@@ -25,7 +25,7 @@ export async function sequenceInfo(accession, { k, taxonomy, file, client }) {
     };
 }
 
-function compute(signatures, offline, onProgress, signal) {
+function compute(signatures, onProgress, signal) {
     signal?.throwIfAborted();
     const worker = new Worker(new URL('../../workers/compute.worker.js', import.meta.url), { type: 'module' });
     return new Promise((resolve, reject) => {
@@ -37,7 +37,7 @@ function compute(signatures, offline, onProgress, signal) {
             else resolve(data);
         };
         worker.onerror = (e) => reject(new Error(e.message || 'the computation failed'));
-        worker.postMessage({ signatures, offline });
+        worker.postMessage({ signatures });
     }).finally(() => worker.terminate());
 }
 
@@ -58,11 +58,10 @@ export async function keepMap(map) {
 /**
  * groups: [{ name, color, accession_numbers }]. Accessions named fastaFileN
  * are read from `files`, in order.
- * Resolves to { map } or, with `offline`, { offline: { name: content } }: the files
- * for running MDS outside the browser.
+ * Resolves to the map.
  * Aborting `signal` stops the downloads and the computation.
  */
-export async function buildMap({ groups, k, taxonomy, description = 'user-built map', files = [], offline = false }, onProgress = () => {}, signal = undefined) {
+export async function buildMap({ groups, k, taxonomy, description = 'user-built map', files = [] }, onProgress = () => {}, signal = undefined) {
     const filled = groups.filter((g) => g.accession_numbers.length);
     const accessions = filled.flatMap((g) => g.accession_numbers);
     if (accessions.length < MIN_SEQUENCES) {
@@ -85,17 +84,8 @@ export async function buildMap({ groups, k, taxonomy, description = 'user-built 
         onProgress(`${gathering}: ${i + 1} of ${accessions.length}`, (i + 1) / accessions.length);
     }
 
-    const result = await compute(sequences.map((s) => s.signature), offline, onProgress, signal);
+    const result = await compute(sequences.map((s) => s.signature), onProgress, signal);
     const dataset = { description, kmer: k, enable_taxa_info: taxonomy, groups: filled };
     const infos = sequences.map((s) => s.info);
-    if (offline) {
-        return {
-            offline: {
-                'dMatrix.json': JSON.stringify(result.centred),
-                'dataset.json': JSON.stringify(dataset),
-                'all_sequences_info.json': JSON.stringify(infos),
-            },
-        };
-    }
-    return { map: mapFromDataset({ ...dataset, points: result.points, all_sequences_info: infos }) };
+    return mapFromDataset({ ...dataset, points: result.points, all_sequences_info: infos });
 }

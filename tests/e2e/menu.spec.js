@@ -150,9 +150,8 @@ test('a large build says how long it will take', async ({ page }) => {
     await page.locator('#numofsets').selectOption('1');
     await page.locator('#set0').fill(Array.from({ length: 2500 }, (_, i) => `X${i}`).join(','));
     await expect(page.locator('.note')).toContainText('takes about 30 minutes');
-    // No limit: above it only says what it will cost, and offers the files instead.
+    // No limit: it only says what it will cost.
     await page.locator('#set0').fill(Array.from({ length: 12000 }, (_, i) => `X${i}`).join(','));
     await expect(page.locator('.note')).toContainText('GB of memory');
-    await expect(page.locator('#offline')).not.toBeChecked();
     await expect(page.locator('#buildmap')).toBeEnabled();
 });
