@@ -280,7 +280,7 @@ test('a link to a built map rebuilds it in another browser', async ({ page, cont
 });
 
 // Names the live site's menu links to; the new homepage does not list them.
-for (const name of ['tmp/Haplogroups_1_k=6.txt', 'tmp/Haplogroups_2_AllHaplogroups.txt']) {
+for (const name of ['tmp/animalia01.txt', 'tmp/Representatives_3Kingdoms_1.txt']) {
     test(`an old link to ${name} still opens`, async ({ page }) => {
         await open(page, `mapid=${name}`);
         expect((await drawn(page)).points).toBeGreaterThan(100);
@@ -555,8 +555,8 @@ test('search matches can be built into a map', async ({ page }) => {
 });
 
 test('a map without a distance matrix says so', async ({ page }) => {
-    await open(page, 'mapid=tmp/Haplogroups_3_L0-L6.txt');
-    await page.locator('#tosearch').fill('L2b2');
+    await open(page, 'mapid=tmp/animalia01.txt');
+    await page.locator('#tosearch').fill('mitochondrion');
     await page.getByRole('button', { name: 'Build a map from these' }).click();
     await expect(page.locator('#buildPanel')).toContainText('no published distance matrix');
     await expect(page.locator('#fromNcbi')).toBeVisible();
