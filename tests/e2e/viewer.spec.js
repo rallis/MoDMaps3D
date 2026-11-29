@@ -280,7 +280,7 @@ test('a link to a built map rebuilds it in another browser', async ({ page, cont
 });
 
 // Names the live site's menu links to; the new homepage does not list them.
-for (const name of ['tmp/animalia01.txt', 'tmp/Representatives_3Kingdoms_1.txt']) {
+for (const name of ['tmp/hiv_tempmap1.txt', 'tmp/hiv_tempmap3.txt']) {
     test(`an old link to ${name} still opens`, async ({ page }) => {
         await open(page, `mapid=${name}`);
         expect((await drawn(page)).points).toBeGreaterThan(100);

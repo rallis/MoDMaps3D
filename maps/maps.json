@@ -45,23 +45,9 @@
   ],
   "dev": [
     {
-      "category": "Representatives",
-      "files": [
-        "tmp/Representatives_3Kingdoms_1.txt",
-        "tmp/Representatives_3Kingdoms_2.txt"
-      ]
-    },
-    {
       "category": "mtDNA_various",
       "files": [
         "tmp/mtDNA_Hominidae_Hylobatidae.txt"
-      ]
-    },
-    {
-      "category": "Six Kingdoms",
-      "files": [
-        "tmp/six_kingdoms_one_chrom.txt",
-        "tmp/six_kingdoms_sampling.txt"
       ]
     },
     {
@@ -73,87 +59,6 @@
         "tmp/hiv_tempmap4.txt",
         "tmp/hiv_tempmap5.txt",
         "tmp/hiv_tempmap6.txt"
-      ]
-    },
-    {
-      "category": "Animalia Kingdom",
-      "files": [
-        "tmp/animalia01.txt",
-        "tmp/animalia02.txt",
-        "tmp/animalia03.txt",
-        "tmp/animalia04.txt",
-        "tmp/animalia05.txt",
-        "tmp/animalia06.txt",
-        "tmp/animalia06_comp.txt",
-        "tmp/animalia07.txt",
-        "tmp/animalia07_comp.txt",
-        "tmp/animalia08.txt",
-        "tmp/animalia08_comp.txt",
-        "tmp/animalia09.txt",
-        "tmp/animalia09_comp.txt",
-        "tmp/animalia10.txt",
-        "tmp/animalia10_comp.txt",
-        "tmp/animalia10_comp_asm.txt",
-        "tmp/animalia11.txt",
-        "tmp/animalia11_comp.txt",
-        "tmp/animalia11_comp_asm.txt"
-      ]
-    },
-    {
-      "category": "Archaea Kingdom",
-      "files": [
-        "tmp/archaea1.txt",
-        "tmp/archaea2.txt",
-        "tmp/archaea3.txt",
-        "tmp/archaea4.txt"
-      ]
-    },
-    {
-      "category": "Bacteria Kingdom",
-      "files": [
-        "tmp/bacteria1.txt",
-        "tmp/bacteria2.txt",
-        "tmp/bacteria3.txt",
-        "tmp/bacteria4.txt",
-        "tmp/bacteria5.txt",
-        "tmp/bacteria5_comp.txt"
-      ]
-    },
-    {
-      "category": "Fungi Kingdom",
-      "files": [
-        "tmp/fungi1.txt",
-        "tmp/fungi2.txt",
-        "tmp/fungi3.txt",
-        "tmp/fungi4.txt",
-        "tmp/fungi5.txt",
-        "tmp/fungi5_comp.txt"
-      ]
-    },
-    {
-      "category": "Plantae Kingdom",
-      "files": [
-        "tmp/plants1.txt",
-        "tmp/plants2.txt",
-        "tmp/plants3.txt",
-        "tmp/plants4.txt",
-        "tmp/plants5.txt",
-        "tmp/plants6.txt",
-        "tmp/plants7.txt",
-        "tmp/plants7_comp_cp.txt",
-        "tmp/plants8.txt",
-        "tmp/plants8_comp_cp.txt",
-        "tmp/plants8_comp_cp_mt.txt",
-        "tmp/plants8_comp_mt.txt"
-      ]
-    },
-    {
-      "category": "Protists Kingdom",
-      "files": [
-        "tmp/protists1.txt",
-        "tmp/protists2.txt",
-        "tmp/protists3.txt",
-        "tmp/protists4.txt"
       ]
     }
   ]
