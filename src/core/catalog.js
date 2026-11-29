@@ -53,6 +53,29 @@ export const CATALOG = [
     entry('haplogroups-all-2026-clean-haplogrep', null, 'All human mtDNA 2026 (clean), Haplogrep labels', 'Human mitochondrial haplogroups', HUMAN),
 ];
 
+// Told apart on the homepage, where maps would otherwise look alike.
+const STATED = 'Only sequences whose NCBI record states a haplogroup, coloured by it.';
+const EVERY = 'Every full-length sequence; grey where no haplogroup is stated. Positions are approximate.';
+const CLEAN = 'without sequences that have unknown letters';
+const GREP = 'coloured by the haplogroup the Haplogrep tool finds; grey where it is not sure.';
+
+export const ABOUT = {
+    'haplogroups': 'The original set.',
+    'haplogroups-african': 'The original set of African (L) haplogroups only.',
+    'haplogroups-2026': STATED,
+    'haplogroups-2026-clean': `As “refreshed 2026”, ${CLEAN}.`,
+    'haplogroups-all-2026': EVERY,
+    'haplogroups-all-2026-clean': `As “All human mtDNA 2026”, ${CLEAN}.`,
+    'haplogroups-2026-haplogrep': `Same points as “refreshed 2026”, ${GREP}`,
+    'haplogroups-2026-clean-haplogrep': `Same points as “refreshed 2026 (clean)”, ${GREP}`,
+    'haplogroups-all-2026-haplogrep': `Same points as “All human mtDNA 2026”, ${GREP}`,
+    'haplogroups-all-2026-clean-haplogrep': `Same points as “All human mtDNA 2026 (clean)”, ${GREP}`,
+};
+
+// When each map was made: the JSON-only ones in 2026, five originals in 2017, the rest in 2016.
+const MADE_2017 = new Set(['insects-mammals-amphibians', 'viruses', 'viruses-subset-2', 'viruses-subset-3', 'viruses-subset-4']);
+export const yearOf = ({ slug, file }) => (file ? (MADE_2017.has(slug) ? 2017 : 2016) : 2026);
+
 /** By short name or by original file name; null for other maps. */
 export const findMap = (id) => CATALOG.find((m) => m.slug === id || m.file === id) ?? null;
 

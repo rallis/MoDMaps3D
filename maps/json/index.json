@@ -6,7 +6,8 @@
   "subject": "Subphylum Vertebrata",
   "material": "mtDNA, complete genome",
   "points": 4322,
-  "groups": 11
+  "groups": 11,
+  "year": 2016
  },
  {
   "slug": "insects-mammals-amphibians",
@@ -15,7 +16,8 @@
   "subject": "Classes Insecta, Mammalia, Amphibia",
   "material": "mtDNA, complete genome",
   "points": 2171,
-  "groups": 3
+  "groups": 3,
+  "year": 2017
  },
  {
   "slug": "mammals",
@@ -24,7 +26,8 @@
   "subject": "Class Mammalia",
   "material": "mtDNA, complete genome",
   "points": 872,
-  "groups": 7
+  "groups": 7,
+  "year": 2016
  },
  {
   "slug": "amphibians",
@@ -33,7 +36,8 @@
   "subject": "Class Amphibia",
   "material": "mtDNA, complete genome",
   "points": 291,
-  "groups": 3
+  "groups": 3,
+  "year": 2016
  },
  {
   "slug": "insects",
@@ -42,7 +46,8 @@
   "subject": "Class Insecta",
   "material": "mtDNA, complete genome",
   "points": 995,
-  "groups": 20
+  "groups": 20,
+  "year": 2016
  },
  {
   "slug": "primates",
@@ -51,7 +56,8 @@
   "subject": "Order Primates",
   "material": "mtDNA, complete genome",
   "points": 148,
-  "groups": 2
+  "groups": 2,
+  "year": 2016
  },
  {
   "slug": "fungi",
@@ -60,7 +66,8 @@
   "subject": "Kingdom Fungi",
   "material": "mtDNA, complete genome",
   "points": 311,
-  "groups": 1
+  "groups": 1,
+  "year": 2016
  },
  {
   "slug": "plants",
@@ -69,7 +76,8 @@
   "subject": "Kingdom Plants",
   "material": "mtDNA, complete genome",
   "points": 306,
-  "groups": 3
+  "groups": 3,
+  "year": 2016
  },
  {
   "slug": "protists-mtdna",
@@ -78,7 +86,8 @@
   "subject": "Protists",
   "material": "mtDNA, complete genome",
   "points": 117,
-  "groups": 10
+  "groups": 10,
+  "year": 2016
  },
  {
   "slug": "protists-ptdna",
@@ -87,7 +96,8 @@
   "subject": "Protists",
   "material": "ptDNA, complete genome",
   "points": 211,
-  "groups": 5
+  "groups": 5,
+  "year": 2016
  },
  {
   "slug": "archaea",
@@ -96,7 +106,8 @@
   "subject": "Archaea",
   "material": "nDNA, complete genome",
   "points": 259,
-  "groups": 4
+  "groups": 4,
+  "year": 2016
  },
  {
   "slug": "bacteria",
@@ -105,7 +116,8 @@
   "subject": "Bacteria",
   "material": "nDNA, complete genome",
   "points": 121,
-  "groups": 4
+  "groups": 4,
+  "year": 2016
  },
  {
   "slug": "human-chimpanzee",
@@ -114,7 +126,8 @@
   "subject": "H.sapiens and P.troglodytes",
   "material": "nDNA+mtDNA, composite genomic signatures",
   "points": 980,
-  "groups": 49
+  "groups": 49,
+  "year": 2016
  },
  {
   "slug": "brassica",
@@ -123,7 +136,8 @@
   "subject": "B.oleracea and B.napus",
   "material": "nDNA+cpDNA, composite genomic signatures",
   "points": 560,
-  "groups": 2
+  "groups": 2,
+  "year": 2016
  },
  {
   "slug": "escherichia",
@@ -132,7 +146,8 @@
   "subject": "E.coli and E.fergusonii",
   "material": "nDNA+pDNA, composite genomic signatures",
   "points": 40,
-  "groups": 2
+  "groups": 2,
+  "year": 2016
  },
  {
   "slug": "hiv-1",
@@ -141,7 +156,8 @@
   "subject": "HIV-1 subtypes",
   "material": "HIV-1, complete genome",
   "points": 3943,
-  "groups": 7
+  "groups": 7,
+  "year": 2016
  },
  {
   "slug": "viruses",
@@ -150,7 +166,8 @@
   "subject": "Viruses",
   "material": "genomic sequence",
   "points": 2542,
-  "groups": 5
+  "groups": 5,
+  "year": 2017
  },
  {
   "slug": "viruses-subset-2",
@@ -159,7 +176,8 @@
   "subject": "Viruses",
   "material": "genomic sequence",
   "points": 1462,
-  "groups": 4
+  "groups": 4,
+  "year": 2017
  },
  {
   "slug": "viruses-subset-3",
@@ -168,7 +186,8 @@
   "subject": "Viruses",
   "material": "genomic sequence",
   "points": 984,
-  "groups": 3
+  "groups": 3,
+  "year": 2017
  },
  {
   "slug": "viruses-subset-4",
@@ -177,7 +196,8 @@
   "subject": "Viruses",
   "material": "genomic sequence",
   "points": 793,
-  "groups": 2
+  "groups": 2,
+  "year": 2017
  },
  {
   "slug": "haplogroups",
@@ -186,7 +206,9 @@
   "subject": "African (1954), European (4785) and Asian (691) Human Mitochondrial Haplogroups from http://www.mitomap.org",
   "material": "mtDNA, complete genome",
   "points": 7430,
-  "groups": 26
+  "groups": 26,
+  "about": "The original set.",
+  "year": 2016
  },
  {
   "slug": "haplogroups-african",
@@ -195,7 +217,9 @@
   "subject": "African Human Mitochondrial Haplogroups (L0-L6) from http://www.mitomap.org",
   "material": "mtDNA, complete genome",
   "points": 1954,
-  "groups": 7
+  "groups": 7,
+  "about": "The original set of African (L) haplogroups only.",
+  "year": 2016
  },
  {
   "slug": "haplogroups-2026",
@@ -204,7 +228,9 @@
   "subject": "Human haplogroups, November 2026",
   "material": "mtDNA, complete genome",
   "points": 21209,
-  "groups": 3
+  "groups": 3,
+  "about": "Only sequences whose NCBI record states a haplogroup, coloured by it.",
+  "year": 2026
  },
  {
   "slug": "haplogroups-2026-clean",
@@ -213,7 +239,9 @@
   "subject": "Human haplogroups, no unknown bases (Nov 2026)",
   "material": "mtDNA, complete genome",
   "points": 16647,
-  "groups": 3
+  "groups": 3,
+  "about": "As “refreshed 2026”, without sequences that have unknown letters.",
+  "year": 2026
  },
  {
   "slug": "haplogroups-all-2026",
@@ -222,7 +250,9 @@
   "subject": "All human mtDNA 2026",
   "material": "mtDNA, complete genome",
   "points": 73107,
-  "groups": 4
+  "groups": 4,
+  "about": "Every full-length sequence; grey where no haplogroup is stated. Positions are approximate.",
+  "year": 2026
  },
  {
   "slug": "haplogroups-all-2026-clean",
@@ -231,7 +261,9 @@
   "subject": "All human mtDNA 2026, clean",
   "material": "mtDNA, complete genome",
   "points": 53371,
-  "groups": 4
+  "groups": 4,
+  "about": "As “All human mtDNA 2026”, without sequences that have unknown letters.",
+  "year": 2026
  },
  {
   "slug": "haplogroups-2026-haplogrep",
@@ -240,7 +272,9 @@
   "subject": "Human haplogroups, November 2026, Haplogrep labels",
   "material": "mtDNA, complete genome",
   "points": 21209,
-  "groups": 4
+  "groups": 4,
+  "about": "Same points as “refreshed 2026”, coloured by the haplogroup the Haplogrep tool finds; grey where it is not sure.",
+  "year": 2026
  },
  {
   "slug": "haplogroups-2026-clean-haplogrep",
@@ -249,7 +283,9 @@
   "subject": "Human haplogroups, no unknown bases (Nov 2026), Haplogrep labels",
   "material": "mtDNA, complete genome",
   "points": 16647,
-  "groups": 4
+  "groups": 4,
+  "about": "Same points as “refreshed 2026 (clean)”, coloured by the haplogroup the Haplogrep tool finds; grey where it is not sure.",
+  "year": 2026
  },
  {
   "slug": "haplogroups-all-2026-haplogrep",
@@ -258,7 +294,9 @@
   "subject": "All human mtDNA 2026, Haplogrep labels",
   "material": "mtDNA, complete genome",
   "points": 73107,
-  "groups": 4
+  "groups": 4,
+  "about": "Same points as “All human mtDNA 2026”, coloured by the haplogroup the Haplogrep tool finds; grey where it is not sure.",
+  "year": 2026
  },
  {
   "slug": "haplogroups-all-2026-clean-haplogrep",
@@ -267,6 +305,8 @@
   "subject": "All human mtDNA 2026, clean, Haplogrep labels",
   "material": "mtDNA, complete genome",
   "points": 53371,
-  "groups": 4
+  "groups": 4,
+  "about": "Same points as “All human mtDNA 2026 (clean)”, coloured by the haplogroup the Haplogrep tool finds; grey where it is not sure.",
+  "year": 2026
  }
 ]
