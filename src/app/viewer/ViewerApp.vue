@@ -280,7 +280,10 @@ function build(indices) {
 
 // Hulls: on by default on every map.
 const HULL_COLORS = ['#e8590c', '#7048e8', '#0ca678', '#d6336c', '#1c7ed6', '#f59f00', '#5c940d', '#495057'];
-const hulls = reactive({ on: false, path: [], links: wanted('links'), split: wanted('split'), hover: -1 });
+// The side of the cubes that decide which points are one cluster; the map is 2 wide.
+const CELL = 0.1;
+const cellSize = (value) => Math.min(0.3, Math.max(0.03, number(value, CELL)));
+const hulls = reactive({ on: false, path: [], links: wanted('links'), split: wanted('split'), cell: cellSize(params.hullcell ?? prefs.cell), hover: -1 });
 const cardFolded = ref(prefs.cardFolded ?? window.innerWidth <= 700);
 
 // A switch the person set: applied now and kept.
@@ -315,7 +318,7 @@ function drawHulls() {
             const c = m.points[i].coords;
             return [c[x - 1] || 0, c[y - 1] || 0, c[z - 1] || 0];
         });
-        return { color: g.color, parts: hulls.split ? clouds(positions) : [positions] };
+        return { color: g.color, parts: hulls.split ? clouds(positions, hulls.cell) : [positions] };
     });
     const links = hulls.links ? spanningTree(groups.map((g) => centroid(m, g.indices))) : [];
     viewer.setHulls(shells, links, hulls.hover);
@@ -328,7 +331,7 @@ watch(() => hulls.on, (on) => {
     }
     drawHulls();
 });
-watch(() => [hulls.path, hulls.links, hulls.split, hulls.hover], drawHulls);
+watch(() => [hulls.path, hulls.links, hulls.split, hulls.cell, hulls.hover], drawHulls);
 
 function goHulls(depth, name) {
     hulls.hover = -1;
@@ -635,6 +638,8 @@ async function viewQuery({ forSharing = false } = {}) {
         if (hulls.path.join('|') !== startPath(tree.value).join('|')) add('hullpath', hulls.path.join('|'));
         flag('links', hulls.links);
         flag('split', hulls.split);
+        // Said in a shared link too, so that the other person's own choice does not apply.
+        if (hulls.cell !== CELL || (forSharing && hulls.split) || (stored.cell ?? CELL) !== CELL) add('hullcell', hulls.cell);
     }
     return queryString(pairs);
 }
@@ -660,7 +665,7 @@ function remember() {
 
 watch(() => [...settings.dims, settings.radius, settings.color, settings.hover, showPhotos.value, choice.value,
     open.legend, query.value, selection.value, chosenTerm.value, selected.value, pinned.value, measure.from, measure.to,
-    hulls.on, hulls.path, hulls.links, hulls.split, rebuildPairs.value], remember);
+    hulls.on, hulls.path, hulls.links, hulls.split, hulls.cell, rebuildPairs.value], remember);
 
 /** Applies the parts of a link that need the map to be loaded. */
 async function restore() {
@@ -974,7 +979,8 @@ onBeforeUnmount(() => {
 
       <div class="left-column">
       <HullCard v-if="hulls.on && tree" v-show="!selecting" :kind="tree.kind" :path="hulls.path" :groups="hullGroups.groups"
-        :others="hullGroups.others" :links="hulls.links" :split="hulls.split" :folded="cardFolded" @go="goHulls"
+        :others="hullGroups.others" :links="hulls.links" :split="hulls.split" :cell="hulls.cell"
+        :default-cell="CELL" :folded="cardFolded" @cell="setHulls('cell', $event)" @go="goHulls"
         @fold="foldCard" @links="setHulls('links', $event)" @split="setHulls('split', $event)"
         @hover="hulls.hover = $event" @select="setSelection($event.indices)" @close="setHulls('on', false)" />
 

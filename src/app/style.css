@@ -215,6 +215,8 @@ kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--line); 
 .hull-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; background: none; border: 0; padding: 2px 0; }
 .hull-select { font-size: 11px; padding: 1px 6px; }
 .note-small { font-size: 11px; margin: 4px 0 0; }
+.cell-size { padding-left: 23px; margin-bottom: 6px; }
+.cell-size input { display: block; width: 100%; }
 
 .save-home { position: absolute; right: 12px; bottom: 12px; z-index: 1; }
 .save-home.raised { bottom: 116px; }

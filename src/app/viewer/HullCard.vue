@@ -9,9 +9,11 @@ const props = defineProps({
     others: { type: Number, default: 0 },
     links: { type: Boolean, default: true },
     split: { type: Boolean, default: true },
+    cell: { type: Number, required: true },
+    defaultCell: { type: Number, required: true },
     folded: { type: Boolean, default: false },
 });
-const emit = defineEmits(['go', 'links', 'split', 'hover', 'select', 'close', 'fold']);
+const emit = defineEmits(['go', 'links', 'split', 'hover', 'select', 'close', 'fold', 'cell']);
 
 const LEVEL = { taxonomy: 'Taxonomy', haplogroup: 'Haplogroups', group: 'Map groups' };
 // Long lineages keep their last few levels.
@@ -46,6 +48,13 @@ const crumbs = computed(() => props.path.map((name, i) => ({ name, depth: i + 1 
     <p v-else class="muted">No further sub-groups here.</p>
     <p v-if="others" class="muted">{{ others.toLocaleString() }} more points in smaller groups, not drawn.</p>
     <label class="check"><input type="checkbox" :checked="split" @change="emit('split', $event.target.checked)"> Wrap separate clusters separately</label>
+    <div v-if="split" class="cell-size">
+      <label>Cluster cube size: {{ cell.toFixed(2) }}
+        <input id="hullCell" type="range" min="0.03" max="0.3" step="0.01" :value="cell" @input="emit('cell', Number($event.target.value))">
+      </label>
+      <p class="muted note-small">Smaller splits into more clusters.
+        <button v-if="cell !== defaultCell" class="link" @click="emit('cell', defaultCell)">Reset to {{ defaultCell }}</button></p>
+    </div>
     <label class="check"><input type="checkbox" :checked="links" @change="emit('links', $event.target.checked)"> Link nearest convex hulls</label>
     <p class="muted note-small">Hulls contain every point of their group. Links join the closest group centres
       (in the map's 5 dimensions); they are not an evolutionary tree.</p>
