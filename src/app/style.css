@@ -218,17 +218,19 @@ kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--line); 
 
 @media (max-width: 760px) {
   .row.narrow-only { display: flex; }
-  /* The name has a line of its own, so the bar is as tall for a long name as for a short one. */
-  .viewer { --below-bar: 166px; }
-  .topbar { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .title { max-width: 100%; min-width: 0; }
+  /* The name shares a line with the buttons and takes at most two lines of its own,
+     so the bar is as tall for a long name as for a short one. */
+  .viewer { --below-bar: 118px; }
+  .topbar { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .title { grid-row: 1; align-self: stretch; gap: 4px; min-width: 0; padding: 0 10px 0 4px; }
   .title > div { min-width: 0; }
-  .title h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .actions { grid-row: 2; }
-  .search { grid-row: 3; }
+  .title h1 { font-size: 14px; line-height: 17px; overflow: hidden; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .actions { grid-row: 1; height: 42px; }
+  .search { grid-column: 1 / -1; grid-row: 2; }
   .title p { display: none; }
   .actions .segmented { display: none; }
-  .settings-button .label { display: none; }
+  .share-button .label, .settings-button .label { display: none; }
   .settings, .settings.beside { top: var(--below-bar); right: 12px; z-index: 4; max-height: calc(100dvh - var(--below-bar) - 8px); }
   .hint, .toast { top: var(--below-bar); }
   .left-column { top: var(--below-bar); bottom: 8px; left: 8px; }
