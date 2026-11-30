@@ -43,24 +43,25 @@ export const CATALOG = [
     entry('viruses-2026-8036', null, 'Viruses, refreshed 2026', 'Viruses', null, 'vir'),
     entry('haplogroups-2016-7430', 'Haplogroups_All.txt', 'Human haplogroups', 'Human mitochondrial haplogroups', HUMAN),
     entry('haplogroups-african-2016-1954', 'Haplogroups_African.txt', 'African haplogroups', 'Human mitochondrial haplogroups', HUMAN),
-    // Made with pipeline/ from NCBI on 2026-11-28; JSON only, no .txt. Sequences
-    // with a stated haplogroup and no unknown bases.
-    entry('haplogroups-clean-2026-16647', null, 'All haplogroups, refreshed 2026', 'Human mitochondrial haplogroups', HUMAN),
+    // Made with pipeline/ from NCBI on 2026-11-28; JSON only, no .txt.
+    entry('haplogroups-2026-21209', null, 'All haplogroups, refreshed 2026', 'Human mitochondrial haplogroups', HUMAN),
+    // The same without sequences that have more than two unknown bases.
+    entry('haplogroups-clean-2026-20782', null, 'All haplogroups, refreshed 2026 (clean)', 'Human mitochondrial haplogroups', HUMAN),
     // Every full-length record, grey where no haplogroup is given. Placed from
     // 5,000 reference sequences (an approximation).
     entry('haplogroups-all-2026-73107', null, 'All human mtDNA 2026', 'Human mitochondrial haplogroups', HUMAN),
-    entry('haplogroups-all-clean-2026-53371', null, 'All human mtDNA 2026 (clean)', 'Human mitochondrial haplogroups', HUMAN),
-    // The sets above (and the 21,209 before cleaning) coloured by Haplogrep's haplogroups
+    entry('haplogroups-all-clean-2026-66515', null, 'All human mtDNA 2026 (clean)', 'Human mitochondrial haplogroups', HUMAN),
+    // The four above with the same points, coloured by Haplogrep's haplogroups
     // instead of the submitted ones (pipeline/relabel_map.py).
     entry('haplogroups-haplogrep-2026-21209', null, 'All haplogroups 2026, coloured by Haplogrep', 'Human mitochondrial haplogroups', HUMAN),
-    entry('haplogroups-clean-haplogrep-2026-16647', null, 'All haplogroups 2026 (clean), coloured by Haplogrep', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-clean-haplogrep-2026-20782', null, 'All haplogroups 2026 (clean), coloured by Haplogrep', 'Human mitochondrial haplogroups', HUMAN),
     entry('haplogroups-all-haplogrep-2026-73107', null, 'All human mtDNA 2026, coloured by Haplogrep', 'Human mitochondrial haplogroups', HUMAN),
-    entry('haplogroups-all-clean-haplogrep-2026-53371', null, 'All human mtDNA 2026 (clean), coloured by Haplogrep', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-all-clean-haplogrep-2026-66515', null, 'All human mtDNA 2026 (clean), coloured by Haplogrep', 'Human mitochondrial haplogroups', HUMAN),
 ];
 
 // Told apart on the homepage, where maps would otherwise look alike.
+const STATED = 'Only sequences whose NCBI record states a haplogroup, coloured by it.';
 const EVERY = 'Every full-length sequence; grey where no haplogroup is stated. Positions are approximate.';
-const CLEAN = 'without sequences that have unknown letters';
 const GREP = 'coloured by the haplogroup the Haplogrep tool finds; grey where it is not sure.';
 
 export const ABOUT = {
@@ -68,13 +69,14 @@ export const ABOUT = {
     'vertebrata-2026-7745': 'Reference mitochondrial genomes in NCBI today. No distance measuring on this map.',
     'haplogroups-2016-7430': 'The original set.',
     'haplogroups-african-2016-1954': 'The original set of African (L) haplogroups only.',
-    'haplogroups-clean-2026-16647': `Only sequences whose NCBI record states a haplogroup, coloured by it, ${CLEAN}.`,
+    'haplogroups-2026-21209': STATED,
+    'haplogroups-clean-2026-20782': 'As “refreshed 2026”, without sequences that have more than two unknown letters.',
     'haplogroups-all-2026-73107': EVERY,
-    'haplogroups-all-clean-2026-53371': `As “All human mtDNA 2026”, ${CLEAN}.`,
-    'haplogroups-haplogrep-2026-21209': `Every sequence whose NCBI record states a haplogroup, ${GREP}`,
-    'haplogroups-clean-haplogrep-2026-16647': `Same points as “All haplogroups, refreshed 2026”, ${GREP}`,
+    'haplogroups-all-clean-2026-66515': 'As “All human mtDNA 2026”, without sequences that have more than two unknown letters or are shorter than 16,400.',
+    'haplogroups-haplogrep-2026-21209': `Same points as “refreshed 2026”, ${GREP}`,
+    'haplogroups-clean-haplogrep-2026-20782': `Same points as “refreshed 2026 (clean)”, ${GREP}`,
     'haplogroups-all-haplogrep-2026-73107': `Same points as “All human mtDNA 2026”, ${GREP}`,
-    'haplogroups-all-clean-haplogrep-2026-53371': `Same points as “All human mtDNA 2026 (clean)”, ${GREP}`,
+    'haplogroups-all-clean-haplogrep-2026-66515': `Same points as “All human mtDNA 2026 (clean)”, ${GREP}`,
 };
 
 // The originals are the 2016 work; the maps without an old file name were made in 2026.
@@ -108,13 +110,10 @@ const FORMER = {
     'viruses-2026': 'viruses-2026-8036',
     'haplogroups': 'haplogroups-2016-7430',
     'haplogroups-african': 'haplogroups-african-2016-1954',
-    'haplogroups-2026-clean': 'haplogroups-clean-2026-16647',
+    'haplogroups-2026': 'haplogroups-2026-21209',
     'haplogroups-all-2026': 'haplogroups-all-2026-73107',
-    'haplogroups-all-2026-clean': 'haplogroups-all-clean-2026-53371',
     'haplogroups-2026-haplogrep': 'haplogroups-haplogrep-2026-21209',
-    'haplogroups-2026-clean-haplogrep': 'haplogroups-clean-haplogrep-2026-16647',
     'haplogroups-all-2026-haplogrep': 'haplogroups-all-haplogrep-2026-73107',
-    'haplogroups-all-2026-clean-haplogrep': 'haplogroups-all-clean-haplogrep-2026-53371',
 };
 
 /** By id, former short name or original file name; null for other maps. */

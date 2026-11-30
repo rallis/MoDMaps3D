@@ -244,14 +244,25 @@
   "year": 2016
  },
  {
-  "slug": "haplogroups-clean-2026-16647",
+  "slug": "haplogroups-2026-21209",
   "title": "All haplogroups, refreshed 2026",
   "category": "Human mitochondrial haplogroups",
-  "subject": "Human haplogroups, no unknown bases (Nov 2026)",
+  "subject": "Human haplogroups, November 2026",
   "material": "mtDNA, complete genome",
-  "points": 16647,
+  "points": 21209,
   "groups": 3,
-  "about": "Only sequences whose NCBI record states a haplogroup, coloured by it, without sequences that have unknown letters.",
+  "about": "Only sequences whose NCBI record states a haplogroup, coloured by it.",
+  "year": 2026
+ },
+ {
+  "slug": "haplogroups-clean-2026-20782",
+  "title": "All haplogroups, refreshed 2026 (clean)",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human haplogroups, up to two unknown bases (Nov 2026)",
+  "material": "mtDNA, complete genome",
+  "points": 20782,
+  "groups": 3,
+  "about": "As “refreshed 2026”, without sequences that have more than two unknown letters.",
   "year": 2026
  },
  {
@@ -266,14 +277,14 @@
   "year": 2026
  },
  {
-  "slug": "haplogroups-all-clean-2026-53371",
+  "slug": "haplogroups-all-clean-2026-66515",
   "title": "All human mtDNA 2026 (clean)",
   "category": "Human mitochondrial haplogroups",
-  "subject": "All human mtDNA 2026, clean",
+  "subject": "All human mtDNA, up to two unknown bases (Nov 2026)",
   "material": "mtDNA, complete genome",
-  "points": 53371,
+  "points": 66515,
   "groups": 4,
-  "about": "As “All human mtDNA 2026”, without sequences that have unknown letters.",
+  "about": "As “All human mtDNA 2026”, without sequences that have more than two unknown letters or are shorter than 16,400.",
   "year": 2026
  },
  {
@@ -284,18 +295,18 @@
   "material": "mtDNA, complete genome",
   "points": 21209,
   "groups": 4,
-  "about": "Every sequence whose NCBI record states a haplogroup, coloured by the haplogroup the Haplogrep tool finds; grey where it is not sure.",
+  "about": "Same points as “refreshed 2026”, coloured by the haplogroup the Haplogrep tool finds; grey where it is not sure.",
   "year": 2026
  },
  {
-  "slug": "haplogroups-clean-haplogrep-2026-16647",
+  "slug": "haplogroups-clean-haplogrep-2026-20782",
   "title": "All haplogroups 2026 (clean), coloured by Haplogrep",
   "category": "Human mitochondrial haplogroups",
-  "subject": "Human haplogroups, no unknown bases (Nov 2026), coloured by Haplogrep",
+  "subject": "Human haplogroups, up to two unknown bases (Nov 2026), coloured by Haplogrep",
   "material": "mtDNA, complete genome",
-  "points": 16647,
+  "points": 20782,
   "groups": 4,
-  "about": "Same points as “All haplogroups, refreshed 2026”, coloured by the haplogroup the Haplogrep tool finds; grey where it is not sure.",
+  "about": "Same points as “refreshed 2026 (clean)”, coloured by the haplogroup the Haplogrep tool finds; grey where it is not sure.",
   "year": 2026
  },
  {
@@ -310,12 +321,12 @@
   "year": 2026
  },
  {
-  "slug": "haplogroups-all-clean-haplogrep-2026-53371",
+  "slug": "haplogroups-all-clean-haplogrep-2026-66515",
   "title": "All human mtDNA 2026 (clean), coloured by Haplogrep",
   "category": "Human mitochondrial haplogroups",
-  "subject": "All human mtDNA 2026, clean, coloured by Haplogrep",
+  "subject": "All human mtDNA, up to two unknown bases (Nov 2026), coloured by Haplogrep",
   "material": "mtDNA, complete genome",
-  "points": 53371,
+  "points": 66515,
   "groups": 4,
   "about": "Same points as “All human mtDNA 2026 (clean)”, coloured by the haplogroup the Haplogrep tool finds; grey where it is not sure.",
   "year": 2026

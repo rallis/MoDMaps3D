@@ -43,6 +43,9 @@ Then run `./dev.sh` in the repository and open `http://localhost:8027/load.html?
 
 Step 1 can also take a list: `--file ../maps/json/haplogroups-african-2016-1954.json`, or any text file of accessions.
 
+The "clean" haplogroup map is the same run with `--max-ambiguous 2` at step 3
+(20,782 sequences). The all-human clean map below uses the same limit (66,515).
+
 ## Distances for the published haplogroup maps
 
 ```
@@ -58,7 +61,7 @@ The existing maps then offer measuring and "build a map from these". The files s
 
 ```
 .venv/bin/python step3_select.py human-all --group macro --keep-unlabelled --one-species
-.venv/bin/python step3_select.py human-all-clean --group macro --keep-unlabelled --one-species --max-ambiguous 0 --min-length 16400
+.venv/bin/python step3_select.py human-all-clean --group macro --keep-unlabelled --one-species --max-ambiguous 2 --min-length 16400
 ```
 
 `--one-species` matters: a few records are deposited as the other DNA strand, or are nothing like the rest,

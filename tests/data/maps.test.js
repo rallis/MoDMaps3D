@@ -52,6 +52,6 @@ test('the short names used before still stand for the same maps', async () => {
     const { findMap } = await import('../../src/core/catalog.js');
     assert.strictEqual(findMap('primates').slug, 'primates-2016-148');
     assert.strictEqual(findMap('vertebrata-2026').slug, 'vertebrata-2026-7745');
-    assert.strictEqual(findMap('haplogroups-all-2026-clean').slug, 'haplogroups-all-clean-2026-53371');
+    assert.strictEqual(findMap('haplogroups-all-2026').slug, 'haplogroups-all-2026-73107');
     assert.strictEqual(findMap('Fungi_mtDNA.txt').slug, 'fungi-2016-311');
 });
