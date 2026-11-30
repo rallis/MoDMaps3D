@@ -69,3 +69,10 @@ test('separate clusters are wrapped separately', () => {
 test('the spanning tree joins nearest neighbours', () => {
     assert.deepStrictEqual(spanningTree([[0, 0], [10, 0], [1, 0], [11, 0]]), [[0, 2], [2, 1], [1, 3]]);
 });
+
+test('closest pairs link the pieces, nearest first', async () => {
+    const { closestLinks } = await import('../../src/core/hulls.js');
+    const at = [0, 1, 10, 12, 5, 30]; // points on a line
+    const links = closestLinks([[0, 1], [2, 3], [4], [5]], (i, j) => Math.abs(at[i] - at[j]));
+    assert.deepStrictEqual(links, [{ from: 1, to: 4, length: 4 }, { from: 4, to: 2, length: 5 }, { from: 3, to: 5, length: 18 }]);
+});

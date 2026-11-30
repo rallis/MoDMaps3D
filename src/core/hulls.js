@@ -158,3 +158,31 @@ export function spanningTree(centres) {
     }
     return links;
 }
+
+/**
+ * Joins all the pieces by their closest pairs of points: the pair across two
+ * pieces with the smallest distance, and so on until every piece is linked.
+ * distance(i, j) between two points. Returns [{ from, to, length }].
+ */
+export function closestLinks(pieces, distance) {
+    const waiting = new Map(); // point not yet linked -> its piece and nearest linked point
+    pieces.forEach((indices, piece) => {
+        if (piece) for (const i of indices) waiting.set(i, { piece, from: -1, length: Infinity });
+    });
+    const links = [];
+    let joined = pieces[0] ?? [];
+    while (waiting.size) {
+        let best = null;
+        for (const [to, near] of waiting) {
+            for (const from of joined) {
+                const length = distance(from, to);
+                if (length < near.length) Object.assign(near, { from, length });
+            }
+            if (!best || near.length < best.length) best = { to, ...near };
+        }
+        links.push({ from: best.from, to: best.to, length: best.length });
+        joined = pieces[best.piece];
+        for (const i of joined) waiting.delete(i);
+    }
+    return links;
+}

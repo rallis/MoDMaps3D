@@ -2,15 +2,17 @@
 import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue';
 import { MapViewer } from '../../viewer/MapViewer.js';
 import { cgrImage, distanceFolder, findMap, isDifferences } from '../../core/catalog.js';
-import { differenceRows } from '../../io/differences.js';
+import { differenceRows, loadDifferences } from '../../io/differences.js';
+import { differenceMatrix } from '../../core/differences.js';
+import { assembleSubmatrix, submatrixFiles } from '../../core/distances.js';
 import { legendEntries } from '../../core/MoDMap.js';
-import { hasMatrix, loadDistance, loadMap, queryParams, recoverOrigin } from '../../io/mapStore.js';
+import { hasMatrix, loadDistance, loadMap, loadTexts, queryParams, recoverOrigin } from '../../io/mapStore.js';
 import { originOf, selectionId } from '../../core/subset.js';
 import { getMap } from '../../io/selectionStore.js';
 import { speciesPhoto } from '../../io/photo.js';
 import { pointsWithTerm, taxonomyRows } from '../../core/taxonomy.js';
 import { combine, pointInPolygon } from '../../core/selection.js';
-import { centroid, childGroups, clouds, composition, hierarchy, pointsUnder, spanningTree, startPath } from '../../core/hulls.js';
+import { centroid, childGroups, closestLinks, clouds, composition, hierarchy, pointsUnder, spanningTree, startPath } from '../../core/hulls.js';
 import { contrastColor } from '../../core/colors.js';
 import HullCard from './HullCard.vue';
 import BuildPanel from './BuildPanel.vue';
@@ -286,7 +288,7 @@ const cellSize = (value) => Math.min(0.3, Math.max(0.03, number(value, CELL)));
 // split: wrap clusters of nearby points rather than each group; mixed: clusters take no notice of the groups.
 const hulls = reactive({ on: false, path: [], links: wanted('links'),
     split: params.split ? params.split !== '0' : prefs.split === true,
-    mixed: params.mixed ? params.mixed === '1' : prefs.mixed === true, cell: cellSize(params.hullcell ?? prefs.clusterCell), hover: -1 });
+    mixed: params.mixed ? params.mixed === '1' : prefs.mixed === true, cell: cellSize(params.hullcell ?? prefs.clusterCell), near: params.near ? params.near === '1' : prefs.near === true, hover: -1 });
 const cardFolded = ref(prefs.cardFolded ?? window.innerWidth <= 700);
 
 // A switch the person set: applied now and kept.
@@ -320,6 +322,7 @@ const hullShapes = computed(() => {
         const c = m.points[i].coords;
         return [c[x - 1] || 0, c[y - 1] || 0, c[z - 1] || 0];
     };
+    shapes.place = place;
     const split = (indices) => {
         const at = new Map();
         const positions = indices.map((i) => {
@@ -356,8 +359,57 @@ function drawHulls() {
     }
     const { shells, pieces } = hullShapes.value;
     const links = hulls.links ? spanningTree(pieces.map((indices) => centroid(map.value, indices))) : [];
-    viewer.setHulls(shells, links, hulls.hover);
+    const { shapes, pairs } = closest.value;
+    const bridges = hulls.near && shapes === hullShapes.value ? pairs.map((p) => [shapes.place(p.from), shapes.place(p.to)]) : [];
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+    viewer.setHulls(shells, links, hulls.hover, bridges, accent);
 }
+
+// Links by closest pair read the distance matrix, only once asked for. Above these sizes it is too much for a page.
+const NEAR_LIMIT = 5000;
+const NEAR_LIMIT_DIFFERENCES = 2000; // each of these distances is worked out here
+const closest = shallowRef({ shapes: null, pairs: [] });
+const nearNote = ref('');
+let held = null; // the matrix last read: { folder, at: point -> row of it, matrix }
+
+async function matrixAmong(name, indices) {
+    if (held?.folder === name && indices.every((i) => held.at.has(i))) return held;
+    const limit = isDifferences(name) ? NEAR_LIMIT_DIFFERENCES : NEAR_LIMIT;
+    if (indices.length > limit) {
+        throw new Error(`Too many points (${indices.length.toLocaleString()}; the limit is ${limit.toLocaleString()}). Open a smaller group.`);
+    }
+    const { rows: all, size } = origin.value;
+    const rows = indices.map((i) => all[i]);
+    const onProgress = (done, total) => (nearNote.value = `Loading distances… ${done}/${total}`);
+    nearNote.value = 'Loading distances…';
+    let matrix;
+    if (isDifferences(name)) {
+        const { typical, sequences } = await loadDifferences(name, rows, { onProgress });
+        matrix = differenceMatrix(sequences, typical);
+    } else {
+        const texts = await loadTexts(submatrixFiles(name, rows, size).map((f) => f.url), { onProgress });
+        matrix = assembleSubmatrix(name, rows, size, texts);
+    }
+    held = { folder: name, at: new Map(indices.map((i, k) => [i, k])), matrix };
+    return held;
+}
+
+async function findClosest() {
+    const shapes = hullShapes.value;
+    const name = folder.value;
+    nearNote.value = '';
+    if (!hulls.near || !name || shapes.pieces.length < 2) return;
+    try {
+        const { at, matrix } = await matrixAmong(name, shapes.pieces.flat());
+        if (shapes !== hullShapes.value) return; // something else is on screen by now
+        closest.value = { shapes, pairs: closestLinks(shapes.pieces, (i, j) => matrix[at.get(i)][at.get(j)]) };
+        nearNote.value = '';
+        drawHulls();
+    } catch (e) {
+        if (shapes === hullShapes.value) nearNote.value = e.message;
+    }
+}
+watch(() => [hulls.near, hullShapes.value, folder.value], findClosest);
 
 watch(() => hulls.on, (on) => {
     if (on && !tree.value) {
@@ -366,7 +418,7 @@ watch(() => hulls.on, (on) => {
     }
     drawHulls();
 });
-watch(() => [hulls.path, hulls.links, hulls.split, hulls.mixed, hulls.cell, hulls.hover], drawHulls);
+watch(() => [hulls.path, hulls.links, hulls.split, hulls.mixed, hulls.cell, hulls.near, hulls.hover], drawHulls);
 
 function goHulls(depth, name) {
     hulls.hover = -1;
@@ -672,6 +724,8 @@ async function viewQuery({ forSharing = false } = {}) {
     if (hulls.on) {
         if (hulls.path.join('|') !== startPath(tree.value).join('|')) add('hullpath', hulls.path.join('|'));
         flag('links', hulls.links);
+        if (hulls.near) add('near', 1);
+        else if (stored.near === true) add('near', 0);
         // Off unless said: a shared link says it either way.
         if (hulls.split) add('split', 1);
         else if (forSharing || stored.split === true) add('split', 0);
@@ -704,7 +758,7 @@ function remember() {
 
 watch(() => [...settings.dims, settings.radius, settings.color, settings.hover, showPhotos.value, choice.value,
     open.legend, query.value, selection.value, chosenTerm.value, selected.value, pinned.value, measure.from, measure.to,
-    hulls.on, hulls.path, hulls.links, hulls.split, hulls.mixed, hulls.cell, rebuildPairs.value], remember);
+    hulls.on, hulls.path, hulls.links, hulls.split, hulls.mixed, hulls.cell, hulls.near, rebuildPairs.value], remember);
 
 /** Applies the parts of a link that need the map to be loaded. */
 async function restore() {
@@ -1020,6 +1074,7 @@ onBeforeUnmount(() => {
       <HullCard v-if="hulls.on && tree" v-show="!selecting" :kind="tree.kind" :path="hulls.path" :groups="hullGroups.groups"
         :others="hullGroups.others" :links="hulls.links" :split="hulls.split" :mixed="hulls.mixed"
         :clusters="hullShapes.clusters" :cell="hulls.cell"
+        :matrix="!!folder" :near="hulls.near" :near-note="nearNote" @near="setHulls('near', $event)"
         :default-cell="CELL" :folded="cardFolded" @cell="setHulls('cell', $event)" @go="goHulls"
         @fold="foldCard" @links="setHulls('links', $event)" @split="setHulls('split', $event)" @mixed="setHulls('mixed', $event)"
         @hover="hulls.hover = $event" @select="setSelection($event.indices)" @close="setHulls('on', false)" />

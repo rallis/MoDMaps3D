@@ -13,9 +13,12 @@ const props = defineProps({
     clusters: { type: Array, default: null }, // [{ name, color, indices }] when they ignore the groups
     cell: { type: Number, required: true },
     defaultCell: { type: Number, required: true },
+    matrix: { type: Boolean, default: false }, // whether this map's distances can be read
+    near: { type: Boolean, default: false },
+    nearNote: { type: String, default: '' },
     folded: { type: Boolean, default: false },
 });
-const emit = defineEmits(['go', 'links', 'split', 'hover', 'select', 'close', 'fold', 'cell', 'mixed']);
+const emit = defineEmits(['go', 'links', 'split', 'hover', 'select', 'close', 'fold', 'cell', 'mixed', 'near']);
 
 const LEVEL = { taxonomy: 'Taxonomy', haplogroup: 'Haplogroups', group: 'Map groups' };
 const LISTED = 12;
@@ -79,9 +82,12 @@ const crumbs = computed(() => props.path.map((name, i) => ({ name, depth: i + 1 
           <button v-if="cell !== defaultCell" class="link" @click="emit('cell', defaultCell)">Reset to {{ defaultCell }}</button></p>
       </div>
     </template>
-    <label class="check"><input type="checkbox" :checked="links" @change="emit('links', $event.target.checked)"> Link nearest {{ split ? 'clusters' : 'groups' }}</label>
+    <label class="check"><input type="checkbox" :checked="links" @change="emit('links', $event.target.checked)"> Link nearest {{ split ? 'clusters' : 'groups' }} (centres)</label>
+    <label v-if="matrix" class="check"><input type="checkbox" :checked="near" @change="emit('near', $event.target.checked)"> Link nearest {{ split ? 'clusters' : 'groups' }} (closest pair)</label>
+    <p v-if="matrix && near && nearNote" class="muted note-small">{{ nearNote }}</p>
     <p class="muted note-small">{{ split ? 'A cluster is a set of nearby points in the three axes shown.' : 'Each hull contains every point of its group.' }}
-      Links join the closest centres (in the map's 5 dimensions); they are not an evolutionary tree.</p>
+      Centres are measured on the map, in its 5 dimensions<span v-if="matrix">; closest pairs (thick lines) come from the distance matrix, so they can look long here</span>.
+      Links are not an evolutionary tree.</p>
     </div>
   </section>
 </template>
