@@ -30,7 +30,7 @@ export const CATALOG = [
     entry('archaea-2016-259', 'Archaea_nDNA.txt', 'Archaea', 'Kingdoms', 'archaea', 'nDNA_archaea'),
     entry('bacteria-2016-121', 'Bacteria_nDNA.txt', 'Bacteria', 'Kingdoms', 'bacteria', 'nDNA_bacteria'),
     // Made with pipeline/ from NCBI RefSeq on 2026-11-29; JSON only, no distances.
-    entry('vertebrata-2026-7745', null, 'Vertebrata, refreshed 2026', 'Kingdoms', null, 'mtDNA'),
+    entry('vertebrata-2026-7745', null, 'Vertebrata, updated 2026', 'Kingdoms', null, 'mtDNA'),
     entry('human-chimpanzee-2016-980', 'H.sapiens_P.troglodytes_nDNA+mtDNA.txt', 'Human and chimpanzee', 'Closely related species', 'index_animalia', 'index_animalia'),
     entry('brassica-2016-560', 'B.oleracea_B.napus_nDNA+cpDNA.txt', 'B. oleracea and B. napus', 'Closely related species', 'index_plants', 'index_plants'),
     entry('escherichia-2016-40', 'E.coli_E.fergusonii_nDNA+pDNA.txt', 'E. coli and E. fergusonii', 'Closely related species', 'index_bacteria', 'index_bacteria'),
@@ -40,44 +40,41 @@ export const CATALOG = [
     entry('viruses-subset-3-2016-984', 'Vir3_subsetOf_Vir2.txt', 'Viruses, subset 3', 'Viruses', 'vir3', 'vir'),
     entry('viruses-subset-4-2016-793', 'Vir4_subsetOf_Vir3.txt', 'Viruses, subset 4', 'Viruses', 'vir4', 'vir'),
     // As vertebrata-2026: from NCBI RefSeq, 2026-11-29.
-    entry('viruses-2026-8036', null, 'Viruses, refreshed 2026', 'Viruses', null, 'vir'),
+    entry('viruses-2026-8036', null, 'Viruses, updated 2026', 'Viruses', null, 'vir'),
     entry('haplogroups-2016-7430', 'Haplogroups_All.txt', 'Human haplogroups', 'Human mitochondrial haplogroups', HUMAN),
     entry('haplogroups-african-2016-1954', 'Haplogroups_African.txt', 'African haplogroups', 'Human mitochondrial haplogroups', HUMAN),
     // Made with pipeline/ from NCBI on 2026-11-28; JSON only, no .txt. The homepage
     // shows these in pairs: every sequence, then "clean" (at most two unknown bases).
     // Every full-length record, grey where no haplogroup is given. Placed from
     // 5,000 reference sequences (an approximation).
-    entry('haplogroups-all-2026-73107', null, 'All human mtDNA 2026', 'Human mitochondrial haplogroups', HUMAN),
-    entry('haplogroups-all-clean-2026-66515', null, 'All human mtDNA 2026 (clean)', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-all-2026-73107', null, 'Human 2026: all records', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-all-clean-2026-66515', null, 'Human 2026: all records, ≤2 unknown letters', 'Human mitochondrial haplogroups', HUMAN),
     // The same points coloured by Haplogrep's haplogroups (pipeline/relabel_map.py).
-    entry('haplogroups-all-haplogrep-2026-73107', null, 'All human mtDNA 2026, coloured by Haplogrep', 'Human mitochondrial haplogroups', HUMAN),
-    entry('haplogroups-all-clean-haplogrep-2026-66515', null, 'All human mtDNA 2026 (clean), coloured by Haplogrep', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-all-haplogrep-2026-73107', null, 'Human 2026: all records, Haplogrep colours', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-all-clean-haplogrep-2026-66515', null, 'Human 2026: all records, ≤2 unknown letters, Haplogrep colours', 'Human mitochondrial haplogroups', HUMAN),
     // Only records that state a haplogroup.
-    entry('haplogroups-2026-21209', null, 'All haplogroups, refreshed 2026', 'Human mitochondrial haplogroups', HUMAN),
-    entry('haplogroups-clean-2026-20782', null, 'All haplogroups, refreshed 2026 (clean)', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-2026-21209', null, 'Human 2026: stated haplogroup', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-clean-2026-20782', null, 'Human 2026: stated haplogroup, ≤2 unknown letters', 'Human mitochondrial haplogroups', HUMAN),
     // The same points coloured by Haplogrep's haplogroups.
-    entry('haplogroups-haplogrep-2026-21209', null, 'All haplogroups 2026, coloured by Haplogrep', 'Human mitochondrial haplogroups', HUMAN),
-    entry('haplogroups-clean-haplogrep-2026-20782', null, 'All haplogroups 2026 (clean), coloured by Haplogrep', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-haplogrep-2026-21209', null, 'Human 2026: stated haplogroup, Haplogrep colours', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-clean-haplogrep-2026-20782', null, 'Human 2026: stated haplogroup, ≤2 unknown letters, Haplogrep colours', 'Human mitochondrial haplogroups', HUMAN),
 ];
 
 // Told apart on the homepage, where maps would otherwise look alike.
-const STATED = 'Only sequences whose NCBI record states a haplogroup, coloured by it.';
-const EVERY = 'Every full-length sequence; grey where no haplogroup is stated. Positions are approximate.';
-const GREP = 'coloured by the haplogroup the Haplogrep tool finds; grey where it is not sure.';
 
 export const ABOUT = {
     'viruses-2026-8036': 'The same five groups as “Viruses”, under today’s names, from NCBI reference genomes. No distance measuring on this map.',
     'vertebrata-2026-7745': 'Reference mitochondrial genomes in NCBI today. No distance measuring on this map.',
     'haplogroups-2016-7430': 'The original set.',
     'haplogroups-african-2016-1954': 'The original set of African (L) haplogroups only.',
-    'haplogroups-2026-21209': STATED,
-    'haplogroups-clean-2026-20782': 'As “refreshed 2026”, without sequences that have more than two unknown letters.',
-    'haplogroups-all-2026-73107': EVERY,
-    'haplogroups-all-clean-2026-66515': 'As “All human mtDNA 2026”, without sequences that have more than two unknown letters or are shorter than 16,400.',
-    'haplogroups-haplogrep-2026-21209': `Same points as “refreshed 2026”, ${GREP}`,
-    'haplogroups-clean-haplogrep-2026-20782': `Same points as “refreshed 2026 (clean)”, ${GREP}`,
-    'haplogroups-all-haplogrep-2026-73107': `Same points as “All human mtDNA 2026”, ${GREP}`,
-    'haplogroups-all-clean-haplogrep-2026-66515': `Same points as “All human mtDNA 2026 (clean)”, ${GREP}`,
+    'haplogroups-2026-21209': 'Only sequences whose NCBI record states a haplogroup, coloured by it.',
+    'haplogroups-clean-2026-20782': 'Leaves out sequences with more than two unknown letters (not A, C, G or T), so gaps in the data matter less.',
+    'haplogroups-all-2026-73107': 'Every full-length sequence in NCBI; grey where the record states no haplogroup. Positions are approximate.',
+    'haplogroups-all-clean-2026-66515': 'Leaves out sequences with more than two unknown letters (not A, C, G or T) or shorter than 16,400, so gaps in the data matter less.',
+    'haplogroups-haplogrep-2026-21209': 'Same points as “stated haplogroup”, coloured by the haplogroup the Haplogrep tool works out, one method for all instead of what each submitter wrote; grey where it is not sure.',
+    'haplogroups-clean-haplogrep-2026-20782': 'Same points as “stated haplogroup, ≤2 unknown letters”, coloured by the haplogroup the Haplogrep tool works out, one method for all instead of what each submitter wrote; grey where it is not sure.',
+    'haplogroups-all-haplogrep-2026-73107': 'Same points as “all records”, coloured by the haplogroup the Haplogrep tool works out, one method for all instead of what each submitter wrote; grey where it is not sure.',
+    'haplogroups-all-clean-haplogrep-2026-66515': 'Same points as “all records, ≤2 unknown letters”, coloured by the haplogroup the Haplogrep tool works out, one method for all instead of what each submitter wrote; grey where it is not sure.',
 };
 
 // The originals are the 2016 work; the maps without an old file name were made in 2026.
