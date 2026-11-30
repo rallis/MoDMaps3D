@@ -188,7 +188,7 @@ test('the address brings back the point, the group, the hulls and the settings',
     await selectBySearch(page, 'NC_002765');
     await page.locator('.term', { hasText: /^Strepsirrhini$/ }).click();
     await selectBySearch(page, 'NC_002765');
-    await page.getByLabel('Link nearest convex hulls').uncheck();
+    await page.getByLabel('Link nearest hulls').uncheck();
     await expect(page).toHaveURL(/term=Taxonomy%3AStrepsirrhini/);
     await expect(page).toHaveURL(/point=\d+/);
     await expect(page).toHaveURL(/links=0/);

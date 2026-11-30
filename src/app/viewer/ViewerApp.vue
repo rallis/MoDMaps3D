@@ -10,7 +10,7 @@ import { getMap } from '../../io/selectionStore.js';
 import { speciesPhoto } from '../../io/photo.js';
 import { pointsWithTerm, taxonomyRows } from '../../core/taxonomy.js';
 import { combine, pointInPolygon } from '../../core/selection.js';
-import { centroid, childGroups, clouds,hierarchy, spanningTree, startPath } from '../../core/hulls.js';
+import { centroid, childGroups, clouds, composition, hierarchy, pointsUnder, spanningTree, startPath } from '../../core/hulls.js';
 import { contrastColor } from '../../core/colors.js';
 import HullCard from './HullCard.vue';
 import BuildPanel from './BuildPanel.vue';
@@ -283,7 +283,10 @@ const HULL_COLORS = ['#e8590c', '#7048e8', '#0ca678', '#d6336c', '#1c7ed6', '#f5
 // The side of the cubes that decide which points are one cluster; the map is 2 wide.
 const CELL = 0.08;
 const cellSize = (value) => Math.min(0.3, Math.max(0.03, number(value, CELL)));
-const hulls = reactive({ on: false, path: [], links: wanted('links'), split: wanted('split'), cell: cellSize(params.hullcell ?? prefs.clusterCell), hover: -1 });
+// split: wrap clusters of nearby points rather than each group; mixed: clusters take no notice of the groups.
+const hulls = reactive({ on: false, path: [], links: wanted('links'),
+    split: params.split ? params.split !== '0' : prefs.split === true,
+    mixed: params.mixed ? params.mixed === '1' : prefs.mixed === true, cell: cellSize(params.hullcell ?? prefs.clusterCell), hover: -1 });
 const cardFolded = ref(prefs.cardFolded ?? window.innerWidth <= 700);
 
 // A switch the person set: applied now and kept.
@@ -306,23 +309,53 @@ const hullGroups = computed(() => {
     return { groups: groups.map((g, i) => ({ ...g, color: HULL_COLORS[i % HULL_COLORS.length] })), others };
 });
 
+// What is wrapped: shells for the scene, the points of each wrapped piece (in the shells' order),
+// and, for clusters that ignore the groups, the list of them.
+const hullShapes = computed(() => {
+    const shapes = { shells: [], pieces: [], clusters: null };
+    if (!hulls.on || !tree.value) return shapes;
+    const m = map.value;
+    const [x, y, z] = [0, 1, 2].map((axis) => settings.dims[axis]);
+    const place = (i) => {
+        const c = m.points[i].coords;
+        return [c[x - 1] || 0, c[y - 1] || 0, c[z - 1] || 0];
+    };
+    const split = (indices) => {
+        const at = new Map();
+        const positions = indices.map((i) => {
+            const position = place(i);
+            at.set(position, i);
+            return position;
+        });
+        return clouds(positions, hulls.cell).map((part) => ({ positions: part, indices: part.map((p) => at.get(p)) }));
+    };
+    const add = (color, parts) => {
+        shapes.shells.push({ color, parts: parts.map((p) => p.positions) });
+        shapes.pieces.push(...parts.map((p) => p.indices));
+    };
+    if (hulls.split && hulls.mixed) {
+        const found = split(pointsUnder(tree.value, hulls.path)).sort((a, b) => b.indices.length - a.indices.length);
+        shapes.clusters = found.map((cluster, i) => {
+            const color = HULL_COLORS[i % HULL_COLORS.length];
+            add(color, [cluster]);
+            return { color, indices: cluster.indices, name: composition(tree.value, hulls.path, cluster.indices) };
+        });
+    } else {
+        for (const g of hullGroups.value.groups) {
+            add(g.color, hulls.split ? split(g.indices) : [{ positions: g.indices.map(place), indices: g.indices }]);
+        }
+    }
+    return shapes;
+});
+
 function drawHulls() {
     if (!viewer) return;
     if (!hulls.on) {
         viewer.clearHulls();
         return;
     }
-    const m = map.value;
-    const [x, y, z] = settings.dims;
-    const { groups } = hullGroups.value;
-    const shells = groups.map((g) => {
-        const positions = g.indices.map((i) => {
-            const c = m.points[i].coords;
-            return [c[x - 1] || 0, c[y - 1] || 0, c[z - 1] || 0];
-        });
-        return { color: g.color, parts: hulls.split ? clouds(positions, hulls.cell) : [positions] };
-    });
-    const links = hulls.links ? spanningTree(groups.map((g) => centroid(m, g.indices))) : [];
+    const { shells, pieces } = hullShapes.value;
+    const links = hulls.links ? spanningTree(pieces.map((indices) => centroid(map.value, indices))) : [];
     viewer.setHulls(shells, links, hulls.hover);
 }
 
@@ -333,7 +366,7 @@ watch(() => hulls.on, (on) => {
     }
     drawHulls();
 });
-watch(() => [hulls.path, hulls.links, hulls.split, hulls.cell, hulls.hover], drawHulls);
+watch(() => [hulls.path, hulls.links, hulls.split, hulls.mixed, hulls.cell, hulls.hover], drawHulls);
 
 function goHulls(depth, name) {
     hulls.hover = -1;
@@ -639,7 +672,11 @@ async function viewQuery({ forSharing = false } = {}) {
     if (hulls.on) {
         if (hulls.path.join('|') !== startPath(tree.value).join('|')) add('hullpath', hulls.path.join('|'));
         flag('links', hulls.links);
-        flag('split', hulls.split);
+        // Off unless said: a shared link says it either way.
+        if (hulls.split) add('split', 1);
+        else if (forSharing || stored.split === true) add('split', 0);
+        if (hulls.split && hulls.mixed) add('mixed', 1);
+        else if (hulls.split && (forSharing || stored.mixed === true)) add('mixed', 0);
         // Said in a shared link too, so that the other person's own choice does not apply.
         if (hulls.cell !== CELL || (forSharing && hulls.split)) add('hullcell', hulls.cell);
     }
@@ -667,7 +704,7 @@ function remember() {
 
 watch(() => [...settings.dims, settings.radius, settings.color, settings.hover, showPhotos.value, choice.value,
     open.legend, query.value, selection.value, chosenTerm.value, selected.value, pinned.value, measure.from, measure.to,
-    hulls.on, hulls.path, hulls.links, hulls.split, hulls.cell, rebuildPairs.value], remember);
+    hulls.on, hulls.path, hulls.links, hulls.split, hulls.mixed, hulls.cell, rebuildPairs.value], remember);
 
 /** Applies the parts of a link that need the map to be loaded. */
 async function restore() {
@@ -981,9 +1018,10 @@ onBeforeUnmount(() => {
 
       <div class="left-column">
       <HullCard v-if="hulls.on && tree" v-show="!selecting" :kind="tree.kind" :path="hulls.path" :groups="hullGroups.groups"
-        :others="hullGroups.others" :links="hulls.links" :split="hulls.split" :cell="hulls.cell"
+        :others="hullGroups.others" :links="hulls.links" :split="hulls.split" :mixed="hulls.mixed"
+        :clusters="hullShapes.clusters" :cell="hulls.cell"
         :default-cell="CELL" :folded="cardFolded" @cell="setHulls('cell', $event)" @go="goHulls"
-        @fold="foldCard" @links="setHulls('links', $event)" @split="setHulls('split', $event)"
+        @fold="foldCard" @links="setHulls('links', $event)" @split="setHulls('split', $event)" @mixed="setHulls('mixed', $event)"
         @hover="hulls.hover = $event" @select="setSelection($event.indices)" @close="setHulls('on', false)" />
 
       <section class="float legend-card">

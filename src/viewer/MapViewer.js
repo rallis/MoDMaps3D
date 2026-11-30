@@ -213,15 +213,14 @@ export class MapViewer {
     /**
      * Translucent shells around groups of points, with lines between them.
      * hulls: [{ color, parts }], each part a list of positions in -1..1 to wrap.
-     * links: [[a, b]] between hulls. strong: the hull to emphasise.
+     * links: [[a, b]] between parts, counted through all hulls in order. strong: the hull to emphasise.
      */
     setHulls(hulls, links = [], strong = -1) {
         this.clearHulls();
         this.hulls = new THREE.Group();
         const vector = ([x, y, z]) => new THREE.Vector3(x * SCALE, y * SCALE, z * SCALE);
         const middle = (points) => points.reduce((sum, p) => sum.add(p), new THREE.Vector3()).divideScalar(points.length);
-        // Links meet at the middle of each hull's largest part.
-        const centres = hulls.map(({ parts }) => middle(parts.reduce((a, b) => (b.length > a.length ? b : a)).map(vector)));
+        const centres = hulls.flatMap(({ parts }) => parts.map((part) => middle(part.map(vector))));
         hulls.flatMap(({ color, parts }, n) => parts.map((part) => ({ color, part, n }))).forEach(({ color, part, n }) => {
             const points = part.map(vector);
             const centre = middle(points);
