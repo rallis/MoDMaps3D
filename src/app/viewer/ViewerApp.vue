@@ -174,7 +174,7 @@ const title = computed(() => {
 const fullTitle = ref(false);
 function toggleTitle(e) {
     const heading = e.currentTarget;
-    fullTitle.value = !fullTitle.value && heading.scrollHeight > heading.clientHeight + 1;
+    fullTitle.value = !fullTitle.value && (heading.scrollHeight > heading.clientHeight + 1 || heading.scrollWidth > heading.clientWidth);
 }
 const subtitle = computed(() => {
     const [, material, count, distance, average] = map.value?.caption.split('#') ?? [];
@@ -397,6 +397,12 @@ function clearAll() {
 }
 
 // A click anywhere else closes the search results; the matches stay marked.
+// A button clicked or tapped does not keep the focus, whose outline the browser would show again later.
+// Keys leave it alone (their clicks count no presses).
+function dropFocus(e) {
+    if (e.detail) e.target.closest?.('button')?.blur();
+}
+
 function closeResults(e) {
     if (!e.target.closest?.('.title h1, .full-title')) fullTitle.value = false;
     if (e.target.closest?.('.search')) return;
@@ -866,7 +872,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="viewer">
+  <div class="viewer" @click="dropFocus">
     <div ref="stage" class="stage"></div>
 
     <p v-if="error" class="viewer-message viewer-error">{{ error }} <a href="index.html">All maps</a></p>
@@ -883,7 +889,7 @@ onBeforeUnmount(() => {
           <a href="index.html" class="back" aria-label="All maps" title="All maps">‹</a>
           <div>
             <h1 :title="title" @click="toggleTitle">{{ title }}</h1>
-            <p>{{ subtitle }}</p>
+            <p :title="subtitle">{{ subtitle }}</p>
           </div>
         </div>
 
