@@ -45,6 +45,8 @@ export function subsetMap(source, indices, points, origin = null) {
         source: origin && { ...origin, rows: indices.map((i) => origin.rows[i]) },
         cgrsAvailable: source.cgrsAvailable,
         distMatrixAvailable: source.distMatrixAvailable,
+        wikipediaImagesEnabled: source.wikipediaImagesEnabled,
+        googleImagesEnabled: source.googleImagesEnabled,
     });
 }
 

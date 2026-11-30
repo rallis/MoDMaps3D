@@ -697,3 +697,18 @@ test('a former short name opens the map and is rewritten to its id', async ({ pa
     await open(page, 'map=primates&hulls=0');
     await expect(page).toHaveURL(/load\.html\?map=primates-2016-148&hulls=0/);
 });
+
+test('a map can switch off species photos and the image search link', async ({ page }) => {
+    await page.route(/maps\/json\/primates-2016-148\.json/, async (route) => {
+        const response = await route.fetch();
+        const body = (await response.text())
+            .replace('"wikipediaImagesEnabled":true', '"wikipediaImagesEnabled":false')
+            .replace('"googleImagesEnabled":true', '"googleImagesEnabled":false');
+        await route.fulfill({ response, body });
+    });
+    await open(page, 'map=primates-2016-148');
+    await selectBySearch(page, 'NC_002765');
+    await expect(page.getByRole('link', { name: /NCBI/ })).toBeVisible();
+    await expect(page.locator('#speciesPhoto')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /Images/ })).toHaveCount(0);
+});

@@ -10,7 +10,8 @@ export function legendEntries(labels, colors) {
 }
 
 export class MoDMap {
-    constructor({ groupSizes, colors, labelNames, legendColors, legendLabels, caption, points, source, cgrsAvailable, distMatrixAvailable }) {
+    constructor({ groupSizes, colors, labelNames, legendColors, legendLabels, caption, points, source, cgrsAvailable, distMatrixAvailable,
+        wikipediaImagesEnabled, googleImagesEnabled }) {
         // For a map made from part of a published one:
         // { map: short name, size: its number of points, rows: matrix row of each point here }
         if (source) this.source = source;
@@ -19,6 +20,8 @@ export class MoDMap {
         // settings and counts as true: the feature shows where there is a folder for it.
         this.cgrsAvailable = cgrsAvailable !== false;
         this.distMatrixAvailable = distMatrixAvailable !== false;
+        this.wikipediaImagesEnabled = wikipediaImagesEnabled !== false;
+        this.googleImagesEnabled = googleImagesEnabled !== false;
         this.groupSizes = groupSizes;
         this.colors = colors;
         this.labelNames = labelNames;
