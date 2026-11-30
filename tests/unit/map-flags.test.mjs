@@ -48,12 +48,3 @@ test('a map computed from sequences offers neither', () => {
     });
     assert.deepStrictEqual([map.cgrsAvailable, map.distMatrixAvailable], [false, false]);
 });
-
-test('the developer maps have folders for what they offer', async () => {
-    const { findMap } = await import('../../src/core/catalog.js');
-    for (const id of ['tmp/hominidae-hylobatidae-2016-17', 'tmp/virus-hiv1-2016-39', 'tmp/hiv-tempmap5-2016-4034']) {
-        const data = JSON.parse(readFileSync(new URL(`../../maps/${id}.json`, import.meta.url), 'utf8'));
-        assert.ok(!data.cgrsAvailable || findMap(id).images, `${id}: no folder of CGR images`);
-        assert.ok(!data.distMatrixAvailable || findMap(id).distances, `${id}: no folder of distances`);
-    }
-});

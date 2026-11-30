@@ -3,7 +3,6 @@ import { computed, onMounted, ref } from 'vue';
 import { loadJson, queryParams } from '../../io/mapStore.js';
 
 const maps = ref([]);
-const extra = ref([]);
 // Maps made by users of the site: published ones in maps/custom/, and those
 // saved on this computer in maps/saved/ (development server only).
 const experimental = ref([]);
@@ -25,7 +24,6 @@ onMounted(async () => {
     ];
     try {
         maps.value = await loadJson('maps/json/index.json');
-        if (dev) extra.value = (await loadJson('maps/maps.json')).dev;
     } catch (e) {
         error.value = e.message;
     }
@@ -51,8 +49,6 @@ const experiments = computed(() => [
     ...matching(experimental.value, (m) => `${m.title} ${m.material} experimental`)
         .map((m) => ({ ...m, key: `${m.folder}/${m.slug}`, href: `load.html?mapid=${m.folder}/${m.slug}.json` })),
 ]);
-
-const pretty = (id) => id.replace(/^tmp\//, '').replace(/-\d{4}-\d+$/, '').replace(/-/g, ' ');
 </script>
 
 <template>
@@ -88,10 +84,4 @@ const pretty = (id) => id.replace(/^tmp\//, '').replace(/-\d{4}-\d+$/, '').repla
     </div>
   </section>
   <p v-if="maps.length && !categories.length && !experiments.length" class="muted">No map matches.</p>
-  <section v-for="group in extra" :key="group.category">
-    <h3 class="category">{{ group.category }} (experimental)</h3>
-    <ul class="files">
-      <li v-for="name in group.maps" :key="name"><a :href="`load.html?map=${name}`">{{ pretty(name) }}</a></li>
-    </ul>
-  </section>
 </template>

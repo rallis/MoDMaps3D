@@ -121,23 +121,10 @@ const FORMER = {
     'haplogroups-all-2026-clean-haplogrep': 'haplogroups-all-clean-haplogrep-2026-53371',
 };
 
-// The developer maps (maps/<id>.json): listed on the homepage only with ?dev=true.
-const developer = (images, distances = null) => ({ images, distances });
-const DEVELOPER = new Map([
-    ['tmp/hominidae-hylobatidae-2016-17', developer('mtDNA', 'hominidae-hylobatidae')],
-    ['tmp/virus-hiv1-2016-39', developer('hiv1')],
-    ['tmp/hiv-tempmap1-2016-295', developer('hiv1')],
-    ['tmp/hiv-tempmap3-2016-1114', developer('hiv1')],
-    ['tmp/hiv-tempmap4-2016-2295', developer('hiv1')],
-    ['tmp/hiv-tempmap5-2016-4034', developer('hiv1')],
-    ['tmp/hiv-tempmap6-2016-4034', developer('hiv1')],
-]);
-
 /** By id, former short name or original file name; null for other maps. */
 export function findMap(id) {
     const slug = Object.hasOwn(FORMER, id) ? FORMER[id] : id;
-    return CATALOG.find((m) => m.slug === slug || m.file === slug)
-        ?? (DEVELOPER.has(slug) ? { slug, path: `${slug}.json`, ...DEVELOPER.get(slug) } : null);
+    return CATALOG.find((m) => m.slug === slug || m.file === slug) ?? null;
 }
 
 export const distanceFolder = (id) => findMap(id)?.distances ?? null;
