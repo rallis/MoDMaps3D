@@ -71,10 +71,10 @@ export const ABOUT = {
     'haplogroups-max2unknown-2026-20782': 'Leaves out sequences with more than two unknown letters (not A, C, G or T), so gaps in the data matter less.',
     'haplogroups-all-2026-73107': 'Every full-length sequence in NCBI; grey where the record states no haplogroup. Positions are approximate.',
     'haplogroups-all-max2unknown-2026-66515': 'Leaves out sequences with more than two unknown letters (not A, C, G or T) or shorter than 16,400, so gaps in the data matter less.',
-    'haplogroups-haplogrep-2026-21209': 'Same points as “stated haplogroup”, coloured by the haplogroup the Haplogrep tool works out, one method for all instead of what each submitter wrote; grey where it is not sure.',
-    'haplogroups-max2unknown-haplogrep-2026-20782': 'Same points as “stated haplogroup, ≤2 unknown letters”, coloured by the haplogroup the Haplogrep tool works out, one method for all instead of what each submitter wrote; grey where it is not sure.',
-    'haplogroups-all-haplogrep-2026-73107': 'Same points as “all records”, coloured by the haplogroup the Haplogrep tool works out, one method for all instead of what each submitter wrote; grey where it is not sure.',
-    'haplogroups-all-max2unknown-haplogrep-2026-66515': 'Same points as “all records, ≤2 unknown letters”, coloured by the haplogroup the Haplogrep tool works out, one method for all instead of what each submitter wrote; grey where it is not sure.',
+    'haplogroups-haplogrep-2026-21209': 'Same points as “stated haplogroup”, coloured by the haplogroup the Haplogrep tool works out, one method for all instead of what each submitter wrote; grey where its quality score is below 0.8 (on a 0 to 1 scale).',
+    'haplogroups-max2unknown-haplogrep-2026-20782': 'Same points as “stated haplogroup, ≤2 unknown letters”, coloured by the haplogroup the Haplogrep tool works out, one method for all instead of what each submitter wrote; grey where its quality score is below 0.8 (on a 0 to 1 scale).',
+    'haplogroups-all-haplogrep-2026-73107': 'Same points as “all records”, coloured by the haplogroup the Haplogrep tool works out, one method for all instead of what each submitter wrote; grey where its quality score is below 0.8 (on a 0 to 1 scale).',
+    'haplogroups-all-max2unknown-haplogrep-2026-66515': 'Same points as “all records, ≤2 unknown letters”, coloured by the haplogroup the Haplogrep tool works out, one method for all instead of what each submitter wrote; grey where its quality score is below 0.8 (on a 0 to 1 scale).',
 };
 
 // The originals are the 2016 work; the maps without an old file name were made in 2026.
