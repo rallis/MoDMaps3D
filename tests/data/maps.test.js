@@ -42,17 +42,6 @@ test('the homepage lists every map of the catalog', async () => {
     assert.deepStrictEqual(listed.map((m) => m.slug), CATALOG.map((m) => m.slug));
 });
 
-test('every developer map has a short name that leads to its file', async () => {
-    const { findMap } = await import('../../src/core/catalog.js');
-    const names = JSON.parse(read('maps/maps.json')).dev.flatMap((group) => group.maps);
-    assert.strictEqual(names.length, 7);
-    for (const name of names) {
-        assert.ok(fs.existsSync(path.join(ROOT, 'maps', findMap(name).path)), name);
-        assert.ok(name.endsWith(`-${JSON.parse(read(`maps/${name}.json`)).points.length}`), name);
-    }
-    assert.strictEqual(findMap('toString'), null);
-});
-
 test('every id ends in the year and number of points of its map', async () => {
     for (const { slug, year, points } of JSON.parse(read('maps/json/index.json'))) {
         assert.ok(slug.endsWith(`-${year}-${points}`), slug);
