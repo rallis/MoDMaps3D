@@ -52,7 +52,7 @@ const experiments = computed(() => [
         .map((m) => ({ ...m, key: `${m.folder}/${m.slug}`, href: `load.html?mapid=${m.folder}/${m.slug}.json` })),
 ]);
 
-const pretty = (file) => file.replace(/^tmp\//, '').replace(/\.txt$/, '').replace(/_/g, ' ');
+const pretty = (file) => file.replace(/^tmp\//, '').replace(/\.json$/, '').replace(/_/g, ' ');
 </script>
 
 <template>

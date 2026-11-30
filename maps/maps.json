@@ -47,18 +47,18 @@
     {
       "category": "mtDNA_various",
       "files": [
-        "tmp/mtDNA_Hominidae_Hylobatidae.txt"
+        "tmp/mtDNA_Hominidae_Hylobatidae.json"
       ]
     },
     {
       "category": "Viruses",
       "files": [
-        "tmp/virus_hiv1.txt",
-        "tmp/hiv_tempmap1.txt",
-        "tmp/hiv_tempmap3.txt",
-        "tmp/hiv_tempmap4.txt",
-        "tmp/hiv_tempmap5.txt",
-        "tmp/hiv_tempmap6.txt"
+        "tmp/virus_hiv1.json",
+        "tmp/hiv_tempmap1.json",
+        "tmp/hiv_tempmap3.json",
+        "tmp/hiv_tempmap4.json",
+        "tmp/hiv_tempmap5.json",
+        "tmp/hiv_tempmap6.json"
       ]
     }
   ]

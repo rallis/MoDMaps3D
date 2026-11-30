@@ -31,6 +31,8 @@ export async function loadMap(id, base = '') {
     }
     // Published maps are read as JSON, whether asked for by short name or old file name.
     const known = findMap(id);
+    // The developer maps in tmp/ were .txt files too: their old names open the JSON.
+    id = id.replace(/^(tmp\/[^/]+)\.txt$/, '$1.json');
     // '+' and '=' stay as they are: some file names contain them, and not every static
     // server decodes %2B or %3D.
     const path = known
