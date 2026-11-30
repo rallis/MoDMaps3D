@@ -244,28 +244,6 @@
   "year": 2016
  },
  {
-  "slug": "haplogroups-2026-21209",
-  "title": "All haplogroups, refreshed 2026",
-  "category": "Human mitochondrial haplogroups",
-  "subject": "Human haplogroups, November 2026",
-  "material": "mtDNA, complete genome",
-  "points": 21209,
-  "groups": 3,
-  "about": "Only sequences whose NCBI record states a haplogroup, coloured by it.",
-  "year": 2026
- },
- {
-  "slug": "haplogroups-clean-2026-20782",
-  "title": "All haplogroups, refreshed 2026 (clean)",
-  "category": "Human mitochondrial haplogroups",
-  "subject": "Human haplogroups, up to two unknown bases (Nov 2026)",
-  "material": "mtDNA, complete genome",
-  "points": 20782,
-  "groups": 3,
-  "about": "As “refreshed 2026”, without sequences that have more than two unknown letters.",
-  "year": 2026
- },
- {
   "slug": "haplogroups-all-2026-73107",
   "title": "All human mtDNA 2026",
   "category": "Human mitochondrial haplogroups",
@@ -288,28 +266,6 @@
   "year": 2026
  },
  {
-  "slug": "haplogroups-haplogrep-2026-21209",
-  "title": "All haplogroups 2026, coloured by Haplogrep",
-  "category": "Human mitochondrial haplogroups",
-  "subject": "Human haplogroups, November 2026, coloured by Haplogrep",
-  "material": "mtDNA, complete genome",
-  "points": 21209,
-  "groups": 4,
-  "about": "Same points as “refreshed 2026”, coloured by the haplogroup the Haplogrep tool finds; grey where it is not sure.",
-  "year": 2026
- },
- {
-  "slug": "haplogroups-clean-haplogrep-2026-20782",
-  "title": "All haplogroups 2026 (clean), coloured by Haplogrep",
-  "category": "Human mitochondrial haplogroups",
-  "subject": "Human haplogroups, up to two unknown bases (Nov 2026), coloured by Haplogrep",
-  "material": "mtDNA, complete genome",
-  "points": 20782,
-  "groups": 4,
-  "about": "Same points as “refreshed 2026 (clean)”, coloured by the haplogroup the Haplogrep tool finds; grey where it is not sure.",
-  "year": 2026
- },
- {
   "slug": "haplogroups-all-haplogrep-2026-73107",
   "title": "All human mtDNA 2026, coloured by Haplogrep",
   "category": "Human mitochondrial haplogroups",
@@ -329,6 +285,50 @@
   "points": 66515,
   "groups": 4,
   "about": "Same points as “All human mtDNA 2026 (clean)”, coloured by the haplogroup the Haplogrep tool finds; grey where it is not sure.",
+  "year": 2026
+ },
+ {
+  "slug": "haplogroups-2026-21209",
+  "title": "All haplogroups, refreshed 2026",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human haplogroups, November 2026",
+  "material": "mtDNA, complete genome",
+  "points": 21209,
+  "groups": 3,
+  "about": "Only sequences whose NCBI record states a haplogroup, coloured by it.",
+  "year": 2026
+ },
+ {
+  "slug": "haplogroups-clean-2026-20782",
+  "title": "All haplogroups, refreshed 2026 (clean)",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human haplogroups, up to two unknown bases (Nov 2026)",
+  "material": "mtDNA, complete genome",
+  "points": 20782,
+  "groups": 3,
+  "about": "As “refreshed 2026”, without sequences that have more than two unknown letters.",
+  "year": 2026
+ },
+ {
+  "slug": "haplogroups-haplogrep-2026-21209",
+  "title": "All haplogroups 2026, coloured by Haplogrep",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human haplogroups, November 2026, coloured by Haplogrep",
+  "material": "mtDNA, complete genome",
+  "points": 21209,
+  "groups": 4,
+  "about": "Same points as “refreshed 2026”, coloured by the haplogroup the Haplogrep tool finds; grey where it is not sure.",
+  "year": 2026
+ },
+ {
+  "slug": "haplogroups-clean-haplogrep-2026-20782",
+  "title": "All haplogroups 2026 (clean), coloured by Haplogrep",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human haplogroups, up to two unknown bases (Nov 2026), coloured by Haplogrep",
+  "material": "mtDNA, complete genome",
+  "points": 20782,
+  "groups": 4,
+  "about": "Same points as “refreshed 2026 (clean)”, coloured by the haplogroup the Haplogrep tool finds; grey where it is not sure.",
   "year": 2026
  }
 ]

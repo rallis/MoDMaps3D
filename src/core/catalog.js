@@ -43,20 +43,21 @@ export const CATALOG = [
     entry('viruses-2026-8036', null, 'Viruses, refreshed 2026', 'Viruses', null, 'vir'),
     entry('haplogroups-2016-7430', 'Haplogroups_All.txt', 'Human haplogroups', 'Human mitochondrial haplogroups', HUMAN),
     entry('haplogroups-african-2016-1954', 'Haplogroups_African.txt', 'African haplogroups', 'Human mitochondrial haplogroups', HUMAN),
-    // Made with pipeline/ from NCBI on 2026-11-28; JSON only, no .txt.
-    entry('haplogroups-2026-21209', null, 'All haplogroups, refreshed 2026', 'Human mitochondrial haplogroups', HUMAN),
-    // The same without sequences that have more than two unknown bases.
-    entry('haplogroups-clean-2026-20782', null, 'All haplogroups, refreshed 2026 (clean)', 'Human mitochondrial haplogroups', HUMAN),
+    // Made with pipeline/ from NCBI on 2026-11-28; JSON only, no .txt. The homepage
+    // shows these in pairs: every sequence, then "clean" (at most two unknown bases).
     // Every full-length record, grey where no haplogroup is given. Placed from
     // 5,000 reference sequences (an approximation).
     entry('haplogroups-all-2026-73107', null, 'All human mtDNA 2026', 'Human mitochondrial haplogroups', HUMAN),
     entry('haplogroups-all-clean-2026-66515', null, 'All human mtDNA 2026 (clean)', 'Human mitochondrial haplogroups', HUMAN),
-    // The four above with the same points, coloured by Haplogrep's haplogroups
-    // instead of the submitted ones (pipeline/relabel_map.py).
-    entry('haplogroups-haplogrep-2026-21209', null, 'All haplogroups 2026, coloured by Haplogrep', 'Human mitochondrial haplogroups', HUMAN),
-    entry('haplogroups-clean-haplogrep-2026-20782', null, 'All haplogroups 2026 (clean), coloured by Haplogrep', 'Human mitochondrial haplogroups', HUMAN),
+    // The same points coloured by Haplogrep's haplogroups (pipeline/relabel_map.py).
     entry('haplogroups-all-haplogrep-2026-73107', null, 'All human mtDNA 2026, coloured by Haplogrep', 'Human mitochondrial haplogroups', HUMAN),
     entry('haplogroups-all-clean-haplogrep-2026-66515', null, 'All human mtDNA 2026 (clean), coloured by Haplogrep', 'Human mitochondrial haplogroups', HUMAN),
+    // Only records that state a haplogroup.
+    entry('haplogroups-2026-21209', null, 'All haplogroups, refreshed 2026', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-clean-2026-20782', null, 'All haplogroups, refreshed 2026 (clean)', 'Human mitochondrial haplogroups', HUMAN),
+    // The same points coloured by Haplogrep's haplogroups.
+    entry('haplogroups-haplogrep-2026-21209', null, 'All haplogroups 2026, coloured by Haplogrep', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-clean-haplogrep-2026-20782', null, 'All haplogroups 2026 (clean), coloured by Haplogrep', 'Human mitochondrial haplogroups', HUMAN),
 ];
 
 // Told apart on the homepage, where maps would otherwise look alike.
