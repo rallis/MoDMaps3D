@@ -934,7 +934,7 @@ onBeforeUnmount(() => {
         <label class="check"><input v-model="showPhotos" type="checkbox"> Species photos (from Wikipedia)</label>
         <div class="row between narrow-only">Theme <ThemeToggle /></div>
         <button @click="viewer.resetCamera()">Reset camera</button>
-        <p class="muted help">Drag to rotate, scroll or pinch to zoom.<br>A D W S move, Q E zoom, arrows rotate.</p>
+        <p class="muted help">Drag to rotate, scroll or pinch to zoom.<br><span class="keys-only">A D W S move, Q E zoom, arrows rotate.</span><span class="touch-only">Drag with two fingers to move.</span></p>
         <button id="showShortcuts" class="link help keys-only" @click="shortcuts = true">All shortcuts: press <kbd>Shift</kbd> + <kbd>?</kbd></button>
       </section>
 

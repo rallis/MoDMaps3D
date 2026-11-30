@@ -28,7 +28,7 @@ The 2016 version is still available under <code>classic/</code>.
 
 #### Controls:
 <ul>
-<li>Drag to rotate, scroll or pinch to zoom, hover or click a point to see it</li>
+<li>Drag to rotate, scroll or pinch to zoom, hover or click a point to see it; on a touch screen, drag with two fingers to move</li>
 <li>A / D move the camera left and right, W / S up and down, E / Q zoom in and out</li>
 <li>Arrow keys rotate</li>
 <li>/ or Ctrl + F search</li>

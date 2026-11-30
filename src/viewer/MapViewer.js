@@ -184,6 +184,12 @@ export class MapViewer {
         this.onView();
     }
 
+    /** How much of the map one screen pixel covers, at the distance of its centre. */
+    unitsPerPixel() {
+        const height = 2 * this.camera.position.z * Math.tan((this.camera.fov * Math.PI) / 360) / this.camera.zoom;
+        return height / this.renderer.domElement.clientHeight;
+    }
+
     resetCamera() {
         this.camera.position.set(0, 0, HOME_Z);
         this.dirty = true;
@@ -284,9 +290,10 @@ export class MapViewer {
         canvas.style.touchAction = 'none';
         const pointers = new Map();
         let moved = false;
+        // Two fingers: how far apart they are, and the point between them.
         const spread = () => {
             const [a, b] = [...pointers.values()];
-            return Math.hypot(a.x - b.x, a.y - b.y);
+            return { size: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
         };
         canvas.addEventListener('pointerdown', (e) => {
             if (e.button !== 0) return;
@@ -309,7 +316,11 @@ export class MapViewer {
             if (pointers.size === 2) {
                 const before = spread();
                 pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-                this.zoom((before - spread()) * 0.03);
+                const after = spread();
+                this.zoom((before.size - after.size) * 0.03);
+                // Moving both together moves the map with them.
+                const unit = this.unitsPerPixel();
+                this.pan((before.x - after.x) * unit, (after.y - before.y) * unit);
                 moved = true;
                 return;
             }
