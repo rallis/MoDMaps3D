@@ -69,7 +69,7 @@ onBeforeUnmount(() => {
       <p>Code: <a href="https://github.com/rallis/MoDMaps3D/" target="_blank" rel="noopener">github.com/rallis/MoDMaps3D</a></p>
       <h3>Viewer shortcuts</h3>
       <ul>
-        <li>Drag to rotate, scroll or pinch to zoom, click a point to select it</li>
+        <li>Drag to rotate, scroll or pinch to zoom, click a point to select it; on a touch screen, drag with two fingers to move</li>
         <li>A / D move the camera left and right, W / S up and down, E / Q zoom in and out</li>
         <li>Arrow keys rotate</li>
         <li>/ or Ctrl + F search, Ctrl + Alt + R reset the camera</li>

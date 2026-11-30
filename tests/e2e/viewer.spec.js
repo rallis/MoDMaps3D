@@ -633,3 +633,31 @@ test('keys still move the map after ticking a setting, and Settings opens while 
     await page.keyboard.press('Control+Alt+KeyM');
     await expect(settings).toBeVisible();
 });
+
+test('two fingers move the map and pinch to zoom', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, hasTouch: true, viewport: { width: 800, height: 600 } });
+    const page = await context.newPage();
+    await open(page, `mapid=${PRIMATES}&hulls=0`);
+    const touch = await context.newCDPSession(page);
+    const fingers = (type, points) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+    async function swipe(from, to) {
+        await fingers('touchStart', from);
+        for (let step = 1; step <= 10; step++) {
+            await fingers('touchMove', from.map(([x, y], i) => [x + (to[i][0] - x) * step / 10, y + (to[i][1] - y) * step / 10]));
+        }
+        await fingers('touchEnd', []);
+    }
+    const view = () => page.evaluate(() => window.modmaps.viewer.getView());
+    const start = await view();
+    // Both fingers go right and down: the map follows, so the camera goes left and up, without turning.
+    await swipe([[300, 300], [400, 300]], [[380, 360], [480, 360]]);
+    const moved = await view();
+    expect(moved.cameraX).toBeLessThan(start.cameraX);
+    expect(moved.cameraY).toBeGreaterThan(start.cameraY);
+    expect(Math.abs(moved.cameraZ - start.cameraZ)).toBeLessThan(0.5);
+    expect(moved.meshesRotY).toBe(start.meshesRotY);
+    // Fingers apart: closer.
+    await swipe([[350, 300], [450, 300]], [[250, 300], [550, 300]]);
+    expect((await view()).cameraZ).toBeLessThan(moved.cameraZ);
+    await context.close();
+});
