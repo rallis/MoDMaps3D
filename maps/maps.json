@@ -46,19 +46,19 @@
   "dev": [
     {
       "category": "mtDNA_various",
-      "files": [
-        "tmp/mtDNA_Hominidae_Hylobatidae.json"
+      "maps": [
+        "hominidae-hylobatidae"
       ]
     },
     {
       "category": "Viruses",
-      "files": [
-        "tmp/virus_hiv1.json",
-        "tmp/hiv_tempmap1.json",
-        "tmp/hiv_tempmap3.json",
-        "tmp/hiv_tempmap4.json",
-        "tmp/hiv_tempmap5.json",
-        "tmp/hiv_tempmap6.json"
+      "maps": [
+        "virus-hiv1",
+        "hiv-tempmap1",
+        "hiv-tempmap3",
+        "hiv-tempmap4",
+        "hiv-tempmap5",
+        "hiv-tempmap6"
       ]
     }
   ]

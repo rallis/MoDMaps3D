@@ -83,8 +83,20 @@ export const ABOUT = {
 // The originals are the 2016 work; the maps without an old file name were made in 2026.
 export const yearOf = ({ file }) => (file ? 2016 : 2026);
 
+// The developer maps: listed on the homepage only with ?dev=true, without distances or images.
+const DEVELOPER = {
+    'hominidae-hylobatidae': 'tmp/mtDNA_Hominidae_Hylobatidae.json',
+    'virus-hiv1': 'tmp/virus_hiv1.json',
+    'hiv-tempmap1': 'tmp/hiv_tempmap1.json',
+    'hiv-tempmap3': 'tmp/hiv_tempmap3.json',
+    'hiv-tempmap4': 'tmp/hiv_tempmap4.json',
+    'hiv-tempmap5': 'tmp/hiv_tempmap5.json',
+    'hiv-tempmap6': 'tmp/hiv_tempmap6.json',
+};
+
 /** By short name or by original file name; null for other maps. */
-export const findMap = (id) => CATALOG.find((m) => m.slug === id || m.file === id) ?? null;
+export const findMap = (id) => CATALOG.find((m) => m.slug === id || m.file === id)
+    ?? (Object.hasOwn(DEVELOPER, id) ? { slug: id, path: DEVELOPER[id] } : null);
 
 export const distanceFolder = (id) => findMap(id)?.distances ?? null;
 

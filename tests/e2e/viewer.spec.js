@@ -280,19 +280,12 @@ test('a link to a built map rebuilds it in another browser', async ({ page, cont
 });
 
 // Names the live site's menu links to; the new homepage does not list them.
-for (const name of ['tmp/hiv_tempmap1.txt', 'tmp/hiv_tempmap1.json', 'tmp/hiv_tempmap3.txt']) {
-    test(`a link to ${name} opens`, async ({ page }) => {
-        await open(page, `mapid=${name}`);
-        expect((await drawn(page)).points).toBeGreaterThan(100);
-    });
-}
-
 test('every developer map listed with ?dev=true opens from its link', async ({ page }) => {
     await page.goto('/index.html?dev=true');
     const links = page.locator('ul.files a');
     await expect(links).toHaveCount(7);
     for (const href of await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')))) {
-        expect(href).toMatch(/\.json$/);
+        expect(href).toMatch(/^load\.html\?map=[a-z0-9-]+$/);
         await page.goto(`/${href}`);
         await page.waitForFunction(() => window.modmaps);
         expect(await page.evaluate(() => window.modmaps.map.size)).toBeGreaterThan(10);

@@ -41,3 +41,11 @@ test('the homepage lists every map of the catalog', async () => {
     const listed = JSON.parse(read('maps/json/index.json'));
     assert.deepStrictEqual(listed.map((m) => m.slug), CATALOG.map((m) => m.slug));
 });
+
+test('every developer map has a short name that leads to its file', async () => {
+    const { findMap } = await import('../../src/core/catalog.js');
+    const names = JSON.parse(read('maps/maps.json')).dev.flatMap((group) => group.maps);
+    assert.strictEqual(names.length, 7);
+    for (const name of names) assert.ok(fs.existsSync(path.join(ROOT, 'maps', findMap(name).path)), name);
+    assert.strictEqual(findMap('toString'), null);
+});
