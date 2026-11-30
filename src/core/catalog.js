@@ -1,6 +1,7 @@
 // The published maps: short name, title, original file, and the folders with
 // their distance matrix (dists/<folder>) and CGR images (fcgrs/<folder>).
-// The app reads maps/json/<slug>.json. The .txt files stay for old links.
+// The app reads maps/json/<slug>.json. `file` is the name of the map's 2016 text file: it no longer exists,
+// but old links (load.html?mapid=<file>) use the name.
 
 const entry = (slug, file, title, category, distances = null, images = null) =>
     ({ slug, file, title, category, distances, images });
@@ -79,7 +80,7 @@ export const ABOUT = {
     'haplogroups-all-2026-clean-haplogrep': `Same points as “All human mtDNA 2026 (clean)”, ${GREP}`,
 };
 
-// The originals are the 2016 work; the maps without a .txt file were made in 2026.
+// The originals are the 2016 work; the maps without an old file name were made in 2026.
 export const yearOf = ({ file }) => (file ? 2016 : 2026);
 
 /** By short name or by original file name; null for other maps. */

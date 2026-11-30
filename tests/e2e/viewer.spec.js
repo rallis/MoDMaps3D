@@ -1,5 +1,5 @@
 const { test, expect } = require('./fixtures');
-const { read, publishedMaps, parseMap } = require('../helpers');
+const { read, publishedMaps, publishedMap } = require('../helpers');
 
 const PRIMATES = 'Animalia_mtDNA_OrderPrimates.txt';
 
@@ -20,7 +20,7 @@ async function selectBySearch(page, accession) {
 
 for (const name of publishedMaps()) {
     test(`draws every point of ${name}`, async ({ page }) => {
-        const expected = parseMap(read(`maps/${name}`)).points.length;
+        const expected = (await publishedMap(name)).size;
         await open(page, `mapid=${name}`);
         await expect.poll(async () => (await drawn(page)).triangles).toBeGreaterThan(0);
         const result = await drawn(page);
@@ -154,7 +154,7 @@ test('a taxonomy name selects the points that share it', async ({ page }) => {
 
 test('distance panel shows the published distance', async ({ page }) => {
     await open(page, `mapid=${PRIMATES}`);
-    const map = parseMap(read(`maps/${PRIMATES}`));
+    const map = await publishedMap(PRIMATES);
     const [first, second] = map.points.filter((p) => Number(p.labels[0]) >= 1 && Number(p.labels[0]) <= 100);
     const [low, high] = [Number(first.labels[0]), Number(second.labels[0])].sort((a, b) => a - b);
     const block = read('dists/primates/dSubMat_1_100_1_100.txt').trim().split('\n');
@@ -492,7 +492,7 @@ test('a built map can be measured and built from again', async ({ page }) => {
     await page.locator('#openBuilt').click();
     await page.waitForFunction(() => window.modmaps);
 
-    const map = parseMap(read(`maps/${PRIMATES}`));
+    const map = await publishedMap(PRIMATES);
     const [first, second] = await page.evaluate(() => [0, 1].map((i) => window.modmaps.map.label(i, 'Acc')));
     const rowOf = (acc) => Number(map.points.find((p) => p.labels[1] === acc).labels[0]);
     const [low, high] = [rowOf(first), rowOf(second)].sort((a, b) => a - b);
@@ -660,4 +660,14 @@ test('two fingers move the map and pinch to zoom', async ({ browser, baseURL }) 
     await swipe([[350, 300], [450, 300]], [[250, 300], [550, 300]]);
     expect((await view()).cameraZ).toBeLessThan(moved.cameraZ);
     await context.close();
+});
+
+test('addresses of the retired 2016 site lead to the new one', async ({ page }) => {
+    await page.goto(`/classic/load.html?mapid=${PRIMATES}`);
+    await page.waitForFunction(() => window.modmaps);
+    expect(new URL(page.url()).pathname).toBe('/load.html');
+    expect(await page.evaluate(() => window.modmaps.map.size)).toBe(148);
+    await page.goto('/classic/index.html');
+    await expect(page).toHaveURL(/\/index\.html$/);
+    await expect(page.getByRole('link', { name: /^Primates/ })).toBeVisible();
 });

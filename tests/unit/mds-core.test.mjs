@@ -3,13 +3,13 @@ import { test } from 'node:test';
 import assert from 'node:assert';
 import { createRequire } from 'node:module';
 import { mds } from '../../src/core/mds.js';
-import { parseMapText } from '../../src/core/mapFile.js';
+import { parseMapJson } from '../../src/core/mapFile.js';
 
 const require = createRequire(import.meta.url);
 const { read, publishedMatrix, correlation } = require('../helpers');
 
 test('new MDS reproduces the published primates map', () => {
-    const published = parseMapText(read('maps/Animalia_mtDNA_OrderPrimates.txt'));
+    const published = parseMapJson(read('maps/json/primates.json'));
     const points = mds(publishedMatrix('primates', published.size));
     const indices = published.points.map((_, i) => Number(published.label(i, 'Index')));
     const base = Math.min(...indices);
