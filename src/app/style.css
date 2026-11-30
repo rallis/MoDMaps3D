@@ -247,3 +247,15 @@ fieldset.lock:disabled { opacity: 0.55; }
 
 .map-card .about { font-size: 12.5px; margin-bottom: 4px; }
 .repo { display: inline-flex; align-items: center; gap: 7px; }
+
+/* Panels that a click on the heading opens and shuts: a tinted heading, edge to edge. */
+.settings header, .hull-card header { background: var(--line); }
+.settings header { margin: -8px -14px 8px; padding-right: 8px; }
+.hull-card header { margin: -10px -12px 6px; padding-right: 6px; }
+.fold-toggle, .hull-toggle { padding: 10px 14px; }
+.hull-toggle { padding: 10px 12px; }
+.settings header:has([aria-expanded="false"]) { margin-bottom: -12px; }
+.hull-card header:has([aria-expanded="false"]) { margin-bottom: -10px; }
+.legend-card { overflow: hidden; }
+.legend-toggle { background: var(--line); border-radius: 0; padding: 10px 14px; flex-shrink: 0; }
+.legend-card .legend { padding-top: 6px; }
