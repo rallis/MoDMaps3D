@@ -255,7 +255,7 @@
   "year": 2026
  },
  {
-  "slug": "haplogroups-all-clean-2026-66515",
+  "slug": "haplogroups-all-max2unknown-2026-66515",
   "title": "Human 2026: all records, ≤2 unknown letters",
   "category": "Human mitochondrial haplogroups",
   "subject": "All human mtDNA, up to two unknown bases (Nov 2026)",
@@ -277,7 +277,7 @@
   "year": 2026
  },
  {
-  "slug": "haplogroups-all-clean-haplogrep-2026-66515",
+  "slug": "haplogroups-all-max2unknown-haplogrep-2026-66515",
   "title": "Human 2026: all records, ≤2 unknown letters, Haplogrep colours",
   "category": "Human mitochondrial haplogroups",
   "subject": "All human mtDNA, up to two unknown bases (Nov 2026), coloured by Haplogrep",
@@ -299,7 +299,7 @@
   "year": 2026
  },
  {
-  "slug": "haplogroups-clean-2026-20782",
+  "slug": "haplogroups-max2unknown-2026-20782",
   "title": "Human 2026: stated haplogroup, ≤2 unknown letters",
   "category": "Human mitochondrial haplogroups",
   "subject": "Human haplogroups, up to two unknown bases (Nov 2026)",
@@ -321,7 +321,7 @@
   "year": 2026
  },
  {
-  "slug": "haplogroups-clean-haplogrep-2026-20782",
+  "slug": "haplogroups-max2unknown-haplogrep-2026-20782",
   "title": "Human 2026: stated haplogroup, ≤2 unknown letters, Haplogrep colours",
   "category": "Human mitochondrial haplogroups",
   "subject": "Human haplogroups, up to two unknown bases (Nov 2026), coloured by Haplogrep",

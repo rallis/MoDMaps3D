@@ -44,20 +44,20 @@ export const CATALOG = [
     entry('haplogroups-2016-7430', 'Haplogroups_All.txt', 'Human haplogroups', 'Human mitochondrial haplogroups', HUMAN),
     entry('haplogroups-african-2016-1954', 'Haplogroups_African.txt', 'African haplogroups', 'Human mitochondrial haplogroups', HUMAN),
     // Made with pipeline/ from NCBI on 2026-11-28; JSON only, no .txt. The homepage
-    // shows these in pairs: every sequence, then "clean" (at most two unknown bases).
+    // shows these in pairs: every sequence, then those with at most two unknown bases.
     // Every full-length record, grey where no haplogroup is given. Placed from
     // 5,000 reference sequences (an approximation).
     entry('haplogroups-all-2026-73107', null, 'Human 2026: all records', 'Human mitochondrial haplogroups', HUMAN),
-    entry('haplogroups-all-clean-2026-66515', null, 'Human 2026: all records, ≤2 unknown letters', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-all-max2unknown-2026-66515', null, 'Human 2026: all records, ≤2 unknown letters', 'Human mitochondrial haplogroups', HUMAN),
     // The same points coloured by Haplogrep's haplogroups (pipeline/relabel_map.py).
     entry('haplogroups-all-haplogrep-2026-73107', null, 'Human 2026: all records, Haplogrep colours', 'Human mitochondrial haplogroups', HUMAN),
-    entry('haplogroups-all-clean-haplogrep-2026-66515', null, 'Human 2026: all records, ≤2 unknown letters, Haplogrep colours', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-all-max2unknown-haplogrep-2026-66515', null, 'Human 2026: all records, ≤2 unknown letters, Haplogrep colours', 'Human mitochondrial haplogroups', HUMAN),
     // Only records that state a haplogroup.
     entry('haplogroups-2026-21209', null, 'Human 2026: stated haplogroup', 'Human mitochondrial haplogroups', HUMAN),
-    entry('haplogroups-clean-2026-20782', null, 'Human 2026: stated haplogroup, ≤2 unknown letters', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-max2unknown-2026-20782', null, 'Human 2026: stated haplogroup, ≤2 unknown letters', 'Human mitochondrial haplogroups', HUMAN),
     // The same points coloured by Haplogrep's haplogroups.
     entry('haplogroups-haplogrep-2026-21209', null, 'Human 2026: stated haplogroup, Haplogrep colours', 'Human mitochondrial haplogroups', HUMAN),
-    entry('haplogroups-clean-haplogrep-2026-20782', null, 'Human 2026: stated haplogroup, ≤2 unknown letters, Haplogrep colours', 'Human mitochondrial haplogroups', HUMAN),
+    entry('haplogroups-max2unknown-haplogrep-2026-20782', null, 'Human 2026: stated haplogroup, ≤2 unknown letters, Haplogrep colours', 'Human mitochondrial haplogroups', HUMAN),
 ];
 
 // Told apart on the homepage, where maps would otherwise look alike.
@@ -68,13 +68,13 @@ export const ABOUT = {
     'haplogroups-2016-7430': 'The original set.',
     'haplogroups-african-2016-1954': 'The original set of African (L) haplogroups only.',
     'haplogroups-2026-21209': 'Only sequences whose NCBI record states a haplogroup, coloured by it.',
-    'haplogroups-clean-2026-20782': 'Leaves out sequences with more than two unknown letters (not A, C, G or T), so gaps in the data matter less.',
+    'haplogroups-max2unknown-2026-20782': 'Leaves out sequences with more than two unknown letters (not A, C, G or T), so gaps in the data matter less.',
     'haplogroups-all-2026-73107': 'Every full-length sequence in NCBI; grey where the record states no haplogroup. Positions are approximate.',
-    'haplogroups-all-clean-2026-66515': 'Leaves out sequences with more than two unknown letters (not A, C, G or T) or shorter than 16,400, so gaps in the data matter less.',
+    'haplogroups-all-max2unknown-2026-66515': 'Leaves out sequences with more than two unknown letters (not A, C, G or T) or shorter than 16,400, so gaps in the data matter less.',
     'haplogroups-haplogrep-2026-21209': 'Same points as “stated haplogroup”, coloured by the haplogroup the Haplogrep tool works out, one method for all instead of what each submitter wrote; grey where it is not sure.',
-    'haplogroups-clean-haplogrep-2026-20782': 'Same points as “stated haplogroup, ≤2 unknown letters”, coloured by the haplogroup the Haplogrep tool works out, one method for all instead of what each submitter wrote; grey where it is not sure.',
+    'haplogroups-max2unknown-haplogrep-2026-20782': 'Same points as “stated haplogroup, ≤2 unknown letters”, coloured by the haplogroup the Haplogrep tool works out, one method for all instead of what each submitter wrote; grey where it is not sure.',
     'haplogroups-all-haplogrep-2026-73107': 'Same points as “all records”, coloured by the haplogroup the Haplogrep tool works out, one method for all instead of what each submitter wrote; grey where it is not sure.',
-    'haplogroups-all-clean-haplogrep-2026-66515': 'Same points as “all records, ≤2 unknown letters”, coloured by the haplogroup the Haplogrep tool works out, one method for all instead of what each submitter wrote; grey where it is not sure.',
+    'haplogroups-all-max2unknown-haplogrep-2026-66515': 'Same points as “all records, ≤2 unknown letters”, coloured by the haplogroup the Haplogrep tool works out, one method for all instead of what each submitter wrote; grey where it is not sure.',
 };
 
 // The originals are the 2016 work; the maps without an old file name were made in 2026.

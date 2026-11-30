@@ -50,12 +50,12 @@ const experiments = computed(() => [
         .map((m) => ({ ...m, key: `${m.folder}/${m.slug}`, href: `load.html?mapid=${m.folder}/${m.slug}.json` })),
 ]);
 
-// Experimental maps in rows of those to be compared: a map and its "clean" one
+// Experimental maps in rows of those to be compared: a map and its filtered one
 // share a row, and maps saved or made by users come last.
 const rows = computed(() => {
     const out = new Map();
     for (const map of experiments.value) {
-        const row = map.folder ?? (map.slug.startsWith('haplogroups') ? map.slug.replace(/-clean|-2026-\d+$/g, '') : 'others');
+        const row = map.folder ?? (map.slug.startsWith('haplogroups') ? map.slug.replace(/-max2unknown|-2026-\d+$/g, '') : 'others');
         out.set(row, [...(out.get(row) ?? []), map]);
     }
     return [...out].map(([key, maps]) => ({ key, maps }));
