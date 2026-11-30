@@ -458,7 +458,7 @@ const details = computed(() => {
         name,
         acc,
         ncbi: acc ? `https://www.ncbi.nlm.nih.gov/${/^GC[AF]/.test(acc) ? 'assembly' : 'nuccore'}/${encodeURIComponent(acc)}` : null,
-        images: `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(words)}`,
+        images: m.googleImagesEnabled ? `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(words)}` : null,
         color: pointColor(m.pointColors()[i], dark.value),
         rows: m.labelNames
             .map((label, column) => ({ label, value: String(m.points[i].labels[column]) }))
@@ -491,7 +491,9 @@ watch(showPhotos, (on) => {
 const photo = shallowRef({ status: 'loading' });
 let photoTimer = null;
 
-watch(() => [details.value?.name, showPhotos.value], ([name, on], [previousName, wasOn] = []) => {
+// A map can switch the photos off, whatever the viewer chose.
+const photosOn = computed(() => showPhotos.value && map.value?.wikipediaImagesEnabled !== false);
+watch(() => [details.value?.name, photosOn.value], ([name, on], [previousName, wasOn] = []) => {
     if (name === previousName && on === wasOn) return;
     clearTimeout(photoTimer);
     photo.value = { status: 'loading' };
@@ -933,7 +935,7 @@ onBeforeUnmount(() => {
         <label class="row between">Highlight colour <input v-model="settings.color" type="color"></label>
         <label class="check"><input v-model="settings.hover" type="checkbox" @change="keepPref('hover', settings.hover)"> Select on mouseover</label>
         <label class="check"><input v-model="hulls.on" type="checkbox" @change="keepPref('hulls', hulls.on)"> Convex hulls around sub-groups</label>
-        <label class="check"><input v-model="showPhotos" type="checkbox"> Species photos (from Wikipedia)</label>
+        <label v-if="map?.wikipediaImagesEnabled !== false" class="check"><input v-model="showPhotos" type="checkbox"> Species photos (from Wikipedia)</label>
         <div class="row between narrow-only">Theme <ThemeToggle /></div>
         <button @click="viewer.resetCamera()">Reset camera</button>
         <p class="muted help">Drag to rotate, scroll or pinch to zoom.<br><span class="keys-only">A D W S move, Q E zoom, arrows rotate.</span><span class="touch-only">Drag with two fingers to move.</span></p>
@@ -970,9 +972,9 @@ onBeforeUnmount(() => {
         <p class="links">
           <span class="muted">{{ details.acc }}</span>
           <a v-if="details.ncbi" :href="details.ncbi" target="_blank" rel="noopener">NCBI ↗</a>
-          <a :href="details.images" target="_blank" rel="noopener">Images ↗</a>
+          <a v-if="details.images" :href="details.images" target="_blank" rel="noopener">Images ↗</a>
         </p>
-        <figure v-if="showPhotos" id="speciesPhoto" class="photo" :data-status="photo.status">
+        <figure v-if="photosOn" id="speciesPhoto" class="photo" :data-status="photo.status">
           <div class="photo-frame" :aria-busy="photo.status === 'loading'">
             <img v-if="photo.src" v-show="photo.status === 'ready'" :key="photo.src" :src="photo.src" :alt="photo.title"
               @load="photoArrived(photo.src, true)" @error="photoArrived(photo.src, false)">

@@ -58,7 +58,7 @@ def main():
         "legend": [{"label": g["label"], "color": g["color"]} for g in groups],
         "labels": ["Index", "Acc", "Name", "Length", "Taxa"],
         # No CGR images are exported. Distances: set false for a map that will have none.
-        "cgrsAvailable": False, "distMatrixAvailable": True,
+        "cgrsAvailable": False, "distMatrixAvailable": True, "wikipediaImagesEnabled": True, "googleImagesEnabled": True,
         "caption": caption,
     }
     if args.blocks:

@@ -64,6 +64,8 @@ export function serializeMapJson(map) {
         source: map.source, // left out when there is none
         cgrsAvailable: map.cgrsAvailable,
         distMatrixAvailable: map.distMatrixAvailable,
+        wikipediaImagesEnabled: map.wikipediaImagesEnabled,
+        googleImagesEnabled: map.googleImagesEnabled,
     };
     const points = map.points.map((p) => JSON.stringify([p.coords, p.labels])).join(',\n');
     return `${JSON.stringify(head).slice(0, -1)},"caption":${JSON.stringify(map.caption)},"points":[\n${points}\n]}\n`;
@@ -97,6 +99,8 @@ export function parseMapJson(text) {
         source: data.source,
         cgrsAvailable: data.cgrsAvailable,
         distMatrixAvailable: data.distMatrixAvailable,
+        wikipediaImagesEnabled: data.wikipediaImagesEnabled,
+        googleImagesEnabled: data.googleImagesEnabled,
     });
 }
 

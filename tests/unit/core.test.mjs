@@ -60,7 +60,9 @@ test('MDS: few points get zeros in unused dimensions, identical points an error'
 for (const name of publishedMaps()) {
     test(`writes ${name} as text and reads it back without loss`, async () => {
         // The text format has no settings: read back, they are the default, true.
-        const map = Object.assign(await publishedMap(name), { cgrsAvailable: true, distMatrixAvailable: true });
+        const map = Object.assign(await publishedMap(name), {
+            cgrsAvailable: true, distMatrixAvailable: true, wikipediaImagesEnabled: true, googleImagesEnabled: true,
+        });
         assert.deepStrictEqual(map.validate(), []);
         assert.deepStrictEqual(parseMapText(serializeMapText(map)), map);
     });

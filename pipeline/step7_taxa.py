@@ -49,7 +49,7 @@ def main():
         "groups": [{"size": len(g["accessions"]), "color": g["color"]} for g in groups],
         "legend": legend(groups),
         "labels": ["Index", "Acc", "Name", "Length", "Taxa"],
-        "cgrsAvailable": False, "distMatrixAvailable": False,
+        "cgrsAvailable": False, "distMatrixAvailable": False, "wikipediaImagesEnabled": True, "googleImagesEnabled": True,
         "caption": f"{spec['title']}#{spec['material']}#{count}#{method}#{average}",
     }
     lines = []

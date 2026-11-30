@@ -1,6 +1,12 @@
 const { test, expect } = require('./fixtures');
 
 test('a human map measures distances and builds from a selection', async ({ page }) => {
+    // Human maps have measuring switched off for now; switch it on for this one.
+    await page.route(/maps\/json\/haplogroups-african-2016-1954\.json/, async (route) => {
+        const response = await route.fetch();
+        const body = (await response.text()).replace(/("distMatrixAvailable": ?)false/, '$1true');
+        await route.fulfill({ response, body });
+    });
     await page.goto('/load.html?map=haplogroups-african&hulls=0');
     await page.waitForFunction(() => window.modmaps);
     const [first, second] = await page.evaluate(() => [0, 1].map((i) => window.modmaps.map.label(i, 'Acc')));

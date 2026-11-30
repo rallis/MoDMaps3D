@@ -36,9 +36,11 @@ Samples:
 </ul>
 
 #### Map settings:
-Every map file (`maps/json/<name>.json`) states `cgrsAvailable` and `distMatrixAvailable`.
-`false` hides the CGR images, or measuring and building from a selection, on that map.
-`true` needs a folder for them in `src/core/catalog.js`; it does not create the files.
+Every map file (`maps/json/<id>.json`) states four settings:
+`cgrsAvailable`, `distMatrixAvailable`, `wikipediaImagesEnabled` and `googleImagesEnabled`.
+`false` hides the CGR images, measuring and building from a selection, the species photo,
+or the Google Images link. The first two also need a folder in `src/core/catalog.js`;
+`true` does not create the files.
 
 #### Run locally:
 `./dev.sh` (needs Node.js 22+), then open http://localhost:8027. Pass a port to use another one: `./dev.sh 8100`.
