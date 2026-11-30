@@ -281,7 +281,7 @@ function build(indices) {
 // Hulls: on by default on every map.
 const HULL_COLORS = ['#e8590c', '#7048e8', '#0ca678', '#d6336c', '#1c7ed6', '#f59f00', '#5c940d', '#495057'];
 // The side of the cubes that decide which points are one cluster; the map is 2 wide.
-const CELL = 0.1;
+const CELL = 0.08;
 const cellSize = (value) => Math.min(0.3, Math.max(0.03, number(value, CELL)));
 const hulls = reactive({ on: false, path: [], links: wanted('links'), split: wanted('split'), cell: cellSize(params.hullcell ?? prefs.cell), hover: -1 });
 const cardFolded = ref(prefs.cardFolded ?? window.innerWidth <= 700);

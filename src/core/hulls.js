@@ -87,7 +87,7 @@ export function centroid(map, indices) {
  * and touching cubes belong together. Every point is in one cloud, so the
  * hulls leave nothing out.
  */
-export function clouds(positions, cell = 0.1) {
+export function clouds(positions, cell = 0.08) {
     const cubes = new Map();
     for (const p of positions) {
         const key = p.map((v) => Math.floor(v / cell)).join();
