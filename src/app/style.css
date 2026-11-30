@@ -214,6 +214,8 @@ kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--line); 
 .hull-card li:hover { background: var(--line); border-radius: 6px; }
 .hull-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; background: none; border: 0; padding: 2px 0; }
 .hull-select { font-size: 11px; padding: 1px 6px; }
+/* A cluster's name is all that says what is in it, so none of it is cut off. */
+span.hull-name { white-space: normal; overflow-wrap: anywhere; cursor: default; }
 .note-small { font-size: 11px; margin: 4px 0 0; }
 .cell-size { padding-left: 23px; margin-bottom: 6px; }
 .hull-card .modes { display: flex; margin: 8px 0 4px; }
