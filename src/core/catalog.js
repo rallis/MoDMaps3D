@@ -85,13 +85,13 @@ export const yearOf = ({ file }) => (file ? 2016 : 2026);
 
 // The developer maps: listed on the homepage only with ?dev=true, without distances or images.
 const DEVELOPER = {
-    'hominidae-hylobatidae': 'tmp/mtDNA_Hominidae_Hylobatidae.json',
-    'virus-hiv1': 'tmp/virus_hiv1.json',
-    'hiv-tempmap1': 'tmp/hiv_tempmap1.json',
-    'hiv-tempmap3': 'tmp/hiv_tempmap3.json',
-    'hiv-tempmap4': 'tmp/hiv_tempmap4.json',
-    'hiv-tempmap5': 'tmp/hiv_tempmap5.json',
-    'hiv-tempmap6': 'tmp/hiv_tempmap6.json',
+    'tmp/hominidae-hylobatidae': 'tmp/mtDNA_Hominidae_Hylobatidae.json',
+    'tmp/virus-hiv1': 'tmp/virus_hiv1.json',
+    'tmp/hiv-tempmap1': 'tmp/hiv_tempmap1.json',
+    'tmp/hiv-tempmap3': 'tmp/hiv_tempmap3.json',
+    'tmp/hiv-tempmap4': 'tmp/hiv_tempmap4.json',
+    'tmp/hiv-tempmap5': 'tmp/hiv_tempmap5.json',
+    'tmp/hiv-tempmap6': 'tmp/hiv_tempmap6.json',
 };
 
 /** By short name or by original file name; null for other maps. */

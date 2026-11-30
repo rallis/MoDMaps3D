@@ -47,18 +47,18 @@
     {
       "category": "mtDNA_various",
       "maps": [
-        "hominidae-hylobatidae"
+        "tmp/hominidae-hylobatidae"
       ]
     },
     {
       "category": "Viruses",
       "maps": [
-        "virus-hiv1",
-        "hiv-tempmap1",
-        "hiv-tempmap3",
-        "hiv-tempmap4",
-        "hiv-tempmap5",
-        "hiv-tempmap6"
+        "tmp/virus-hiv1",
+        "tmp/hiv-tempmap1",
+        "tmp/hiv-tempmap3",
+        "tmp/hiv-tempmap4",
+        "tmp/hiv-tempmap5",
+        "tmp/hiv-tempmap6"
       ]
     }
   ]

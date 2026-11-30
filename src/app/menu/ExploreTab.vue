@@ -52,7 +52,7 @@ const experiments = computed(() => [
         .map((m) => ({ ...m, key: `${m.folder}/${m.slug}`, href: `load.html?mapid=${m.folder}/${m.slug}.json` })),
 ]);
 
-const pretty = (name) => name.replace(/-/g, ' ');
+const pretty = (name) => name.replace(/^tmp\//, '').replace(/-/g, ' ');
 </script>
 
 <template>

@@ -285,10 +285,13 @@ test('every developer map listed with ?dev=true opens from its link', async ({ p
     const links = page.locator('ul.files a');
     await expect(links).toHaveCount(7);
     for (const href of await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')))) {
-        expect(href).toMatch(/^load\.html\?map=[a-z0-9-]+$/);
+        expect(href).toMatch(/^load\.html\?map=tmp\/[a-z0-9-]+$/);
         await page.goto(`/${href}`);
         await page.waitForFunction(() => window.modmaps);
         expect(await page.evaluate(() => window.modmaps.map.size)).toBeGreaterThan(10);
+        // The address keeps this name, slash and all, after the viewer has rewritten it.
+        await page.mouse.wheel(0, 100);
+        await expect(page).toHaveURL(/load\.html\?map=tmp\/[a-z0-9-]+&/);
     }
 });
 
