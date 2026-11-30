@@ -107,6 +107,8 @@ pre { overflow: auto; max-height: 320px; background: var(--bg); padding: 10px; b
 .topbar > * > *, .topbar > .title { pointer-events: auto; }
 .title { display: flex; gap: 10px; align-items: center; justify-self: start; max-width: 100%; padding: 6px 14px 6px 8px; }
 .title h1 { font-size: 15px; margin: 0; }
+/* Laid over what is below, so nothing in the bar moves. */
+.full-title { position: absolute; top: 48px; left: 0; right: 0; z-index: 5; margin: 0; padding: 10px 14px; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; pointer-events: auto; }
 .title p { margin: 0; font-size: 11px; color: var(--muted); }
 .back { font-size: 24px; line-height: 1; text-decoration: none; color: var(--muted); padding: 0 6px 3px; }
 .search { position: relative; }

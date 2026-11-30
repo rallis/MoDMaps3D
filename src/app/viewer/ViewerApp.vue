@@ -170,6 +170,12 @@ const title = computed(() => {
     if (mapid.startsWith('sel-')) return map.value?.caption.split('#')[0] ?? 'Your selection';
     return isLocal ? 'Your map' : mapid;
 });
+// A name cut off by the narrow top bar: a tap shows all of it, the next tap anywhere hides it.
+const fullTitle = ref(false);
+function toggleTitle(e) {
+    const heading = e.currentTarget;
+    fullTitle.value = !fullTitle.value && heading.scrollHeight > heading.clientHeight + 1;
+}
 const subtitle = computed(() => {
     const [, material, count, distance, average] = map.value?.caption.split('#') ?? [];
     return [material, count, distance, average && average !== 'NA' ? `average length ${average}` : '']
@@ -392,6 +398,7 @@ function clearAll() {
 
 // A click anywhere else closes the search results; the matches stay marked.
 function closeResults(e) {
+    if (!e.target.closest?.('.title h1, .full-title')) fullTitle.value = false;
     if (e.target.closest?.('.search')) return;
     open.results = false;
     if (document.activeElement === searchBox.value) searchBox.value.blur();
@@ -875,10 +882,12 @@ onBeforeUnmount(() => {
         <div class="float title">
           <a href="index.html" class="back" aria-label="All maps" title="All maps">‹</a>
           <div>
-            <h1 :title="title">{{ title }}</h1>
+            <h1 :title="title" @click="toggleTitle">{{ title }}</h1>
             <p>{{ subtitle }}</p>
           </div>
         </div>
+
+        <p v-if="fullTitle" class="float full-title" @click="fullTitle = false">{{ title }}</p>
 
         <div class="search">
           <input id="tosearch" ref="searchBox" v-model="query" class="float" type="search" autocomplete="off"

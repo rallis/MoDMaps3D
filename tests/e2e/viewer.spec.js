@@ -726,3 +726,23 @@ test('a click on a panel heading minimizes it where it is, and another restores 
     await page.getByRole('button', { name: 'Expand this panel' }).click();
     await expect(page.locator('#radius')).toBeVisible();
 });
+
+test('on a narrow screen a tap shows a name that is cut off, and another hides it', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await open(page, 'map=primates');
+    const heading = page.locator('.title h1');
+    const full = page.locator('.full-title');
+    await heading.click();
+    await expect(full).toHaveCount(0); // it fits, so there is nothing to show
+    await heading.evaluate((el) => (el.textContent = 'A very long map name that cannot fit in two short lines of the bar'));
+    const search = page.locator('.search');
+    const before = await search.boundingBox();
+    await heading.click();
+    await expect(full).toBeVisible();
+    expect(await search.boundingBox()).toEqual(before);
+    await heading.click();
+    await expect(full).toHaveCount(0);
+    await heading.click();
+    await page.mouse.click(180, 500);
+    await expect(full).toHaveCount(0);
+});
