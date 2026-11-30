@@ -10,8 +10,8 @@ import numpy as np
 from common import REPO, parser, read_json, run_dir
 from step4_signatures import load
 
-DISTS = {"primates": "primates", "mammals": "mammals", "amphibians": "amphibians", "fungi": "fungi",
-         "plants": "plants", "insects": "insects", "vertebrata": "vertebrata"}
+DISTS = {"primates-2016-148": "primates", "mammals-2016-872": "mammals", "amphibians-2016-291": "amphibians", "fungi-2016-311": "fungi",
+         "plants-2016-306": "plants", "insects-2016-995": "insects", "vertebrata-2016-4322": "vertebrata"}
 
 
 def check_sample(directory, samples=300):
@@ -74,7 +74,7 @@ def compare(directory, name):
 
 def main():
     p = parser(__doc__)
-    p.add_argument("--published", help="a name in maps/json, e.g. haplogroups-african or primates")
+    p.add_argument("--published", help="a name in maps/json, e.g. haplogroups-african-2016-1954 or primates-2016-148")
     args = p.parse_args()
     directory = run_dir(args.run)
     check_sample(directory)

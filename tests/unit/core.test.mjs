@@ -80,7 +80,7 @@ test('a computed dataset keeps its taxonomy', () => {
 });
 
 test('search is plain text, not a regular expression', () => {
-    const map = parseMapJson(read('maps/json/primates.json'));
+    const map = parseMapJson(read('maps/json/primates-2016-148.json'));
     assert.strictEqual(map.search('((((').length, 0);
     assert.strictEqual(map.search('slow loris').length >= 1, true);
 });

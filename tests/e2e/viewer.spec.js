@@ -257,12 +257,12 @@ test('a link to a built map rebuilds it in another browser', async ({ page, cont
         id: new URLSearchParams(window.location.search).get('mapid'),
         points: window.modmaps.map.points.map((p) => [p.labels[1], ...p.coords]),
     });
-    await expect(page).toHaveURL(/mapid=sel-.*from=primates&of=148&rows=/);
+    await expect(page).toHaveURL(/mapid=sel-.*from=primates-2016-148&of=148&rows=/);
     const here = await page.evaluate(built);
     await page.getByRole('button', { name: 'Share', exact: true }).click();
     await expect(page.getByRole('status').filter({ hasText: 'copied' })).toBeVisible();
     const link = await page.evaluate(() => navigator.clipboard.readText());
-    expect(link).toMatch(/load\.html\?from=primates&of=148&rows=[\w-]+/);
+    expect(link).toMatch(/load\.html\?from=primates-2016-148&of=148&rows=[\w-]+/);
     expect(link).not.toContain('mapid=');
 
     // Someone else: nothing stored. Both the shared link and the address bar work.
@@ -285,7 +285,7 @@ test('every developer map listed with ?dev=true opens from its link', async ({ p
     const links = page.locator('ul.files a');
     await expect(links).toHaveCount(7);
     for (const href of await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')))) {
-        expect(href).toMatch(/^load\.html\?map=tmp\/[a-z0-9-]+$/);
+        expect(href).toMatch(/^load\.html\?map=tmp\/[a-z0-9-]+-2016-\d+$/);
         await page.goto(`/${href}`);
         await page.waitForFunction(() => window.modmaps);
         expect(await page.evaluate(() => window.modmaps.map.size)).toBeGreaterThan(10);
@@ -445,7 +445,7 @@ test('a built map can be saved to the homepage, with its distances', async ({ pa
         await page.goto('/index.html');
         await page.locator('#experimental').getByRole('link', { name: /My lemurs!/ }).click();
         await page.waitForFunction(() => window.modmaps);
-        expect(await page.evaluate(() => window.modmaps.map.source.map)).toBe('primates');
+        expect(await page.evaluate(() => window.modmaps.map.source.map)).toBe('primates-2016-148');
         await page.locator('#tosearch').fill('lemur');
         await page.locator('.hit').first().click();
         await expect(page.locator('#addFrom')).toBeVisible(); // still measurable
@@ -524,7 +524,7 @@ test('a built map can be measured and built from again', async ({ page }) => {
     await page.locator('#openBuilt').click();
     await page.waitForFunction(() => window.modmaps);
     expect((await drawn(page)).points).toBeLessThan(115);
-    expect(await page.evaluate(() => window.modmaps.map.source.map)).toBe('primates');
+    expect(await page.evaluate(() => window.modmaps.map.source.map)).toBe('primates-2016-148');
 });
 
 test('a map built before the origin was recorded finds it again', async ({ page }) => {
@@ -576,7 +576,7 @@ test('an address outside maps/ is refused', async ({ page }) => {
 });
 
 test('a map can switch off its distances and images', async ({ page }) => {
-    await page.route('**/maps/json/primates.json', async (route) => {
+    await page.route('**/maps/json/primates-2016-148.json', async (route) => {
         const body = await (await route.fetch()).text();
         await route.fulfill({ body: body.replace(/("(?:cgrs|distMatrix)Available": ?)true/g, '$1false') });
     });
@@ -682,7 +682,7 @@ test('addresses of the retired 2016 site lead to the new one', async ({ page }) 
 
 test('an old link is rewritten to the short form at once, keeping its settings, without reloading', async ({ page }) => {
     await open(page, `mapid=${PRIMATES}&cameraZ=9&hulls=0`);
-    await expect(page).toHaveURL(/load\.html\?map=primates&/);
+    await expect(page).toHaveURL(/load\.html\?map=primates-2016-148&/);
     const query = new URL(page.url()).searchParams;
     expect(query.get('mapid')).toBeNull();
     expect(query.get('cameraZ')).toBe('9');
@@ -691,4 +691,9 @@ test('an old link is rewritten to the short form at once, keeping its settings, 
     await page.reload();
     await page.waitForFunction(() => window.modmaps);
     expect(await page.evaluate(() => window.modmaps.viewer.getView().cameraZ)).toBe(9);
+});
+
+test('a former short name opens the map and is rewritten to its id', async ({ page }) => {
+    await open(page, 'map=primates&hulls=0');
+    await expect(page).toHaveURL(/load\.html\?map=primates-2016-148&hulls=0/);
 });

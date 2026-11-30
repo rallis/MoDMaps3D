@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const { read, publishedMatrix, correlation } = require('../helpers');
 
 test('new MDS reproduces the published primates map', () => {
-    const published = parseMapJson(read('maps/json/primates.json'));
+    const published = parseMapJson(read('maps/json/primates-2016-148.json'));
     const points = mds(publishedMatrix('primates', published.size));
     const indices = published.points.map((_, i) => Number(published.label(i, 'Index')));
     const base = Math.min(...indices);

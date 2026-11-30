@@ -46,6 +46,23 @@ test('every developer map has a short name that leads to its file', async () => 
     const { findMap } = await import('../../src/core/catalog.js');
     const names = JSON.parse(read('maps/maps.json')).dev.flatMap((group) => group.maps);
     assert.strictEqual(names.length, 7);
-    for (const name of names) assert.ok(fs.existsSync(path.join(ROOT, 'maps', findMap(name).path)), name);
+    for (const name of names) {
+        assert.ok(fs.existsSync(path.join(ROOT, 'maps', findMap(name).path)), name);
+        assert.ok(name.endsWith(`-${JSON.parse(read(`maps/${name}.json`)).points.length}`), name);
+    }
     assert.strictEqual(findMap('toString'), null);
+});
+
+test('every id ends in the year and number of points of its map', async () => {
+    for (const { slug, year, points } of JSON.parse(read('maps/json/index.json'))) {
+        assert.ok(slug.endsWith(`-${year}-${points}`), slug);
+    }
+});
+
+test('the short names used before still stand for the same maps', async () => {
+    const { findMap } = await import('../../src/core/catalog.js');
+    assert.strictEqual(findMap('primates').slug, 'primates-2016-148');
+    assert.strictEqual(findMap('vertebrata-2026').slug, 'vertebrata-2026-7745');
+    assert.strictEqual(findMap('haplogroups-all-2026-clean').slug, 'haplogroups-all-clean-2026-53371');
+    assert.strictEqual(findMap('Fungi_mtDNA.txt').slug, 'fungi-2016-311');
 });

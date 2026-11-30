@@ -9,7 +9,7 @@ const { read } = require('../helpers');
 const load = (slug) => parseMapJson(read(`maps/json/${slug}.json`));
 
 test('taxonomy: the shared top is skipped, then the sub-groups', () => {
-    const tree = hierarchy(load('primates'));
+    const tree = hierarchy(load('primates-2016-148'));
     assert.strictEqual(tree.kind, 'taxonomy');
     const path = startPath(tree);
     assert.strictEqual(path.at(-1), 'Primates');
@@ -18,7 +18,7 @@ test('taxonomy: the shared top is skipped, then the sub-groups', () => {
 });
 
 test('haplogroups are a hierarchy by their parts', () => {
-    const tree = hierarchy(load('haplogroups-african'));
+    const tree = hierarchy(load('haplogroups-african-2016-1954'));
     assert.strictEqual(tree.kind, 'haplogroup');
     const path = startPath(tree);
     assert.deepStrictEqual(path, ['L']); // every point is an L
@@ -28,7 +28,7 @@ test('haplogroups are a hierarchy by their parts', () => {
 });
 
 test('a map without either uses its colour groups; large lists are cut', () => {
-    const tree = hierarchy(load('escherichia'));
+    const tree = hierarchy(load('escherichia-2016-40'));
     assert.strictEqual(tree.kind, 'group');
     assert.strictEqual(childGroups(tree, []).groups.length, 2);
     const many = { paths: Array.from({ length: 30 }, (_, i) => [`g${i % 10}`]) };
@@ -43,16 +43,16 @@ test('the highlight colour avoids the colours of the map', async () => {
     assert.strictEqual(contrastColor(['green', 'blue', 'red']), '#ffe600');
     assert.strictEqual(contrastColor(['green', 'blue', 'red', 'silver']), '#ffe600');
     // Vertebrata already has yellow.
-    assert.strictEqual(contrastColor(load('vertebrata').colors), '#ff1fd1');
+    assert.strictEqual(contrastColor(load('vertebrata-2016-4322').colors), '#ff1fd1');
     // Never a colour of a family the map already uses.
-    for (const slug of ['haplogroups-african', 'mammals', 'protists-mtdna']) {
+    for (const slug of ['haplogroups-african-2016-1954', 'mammals-2016-872', 'protists-mtdna-2016-117']) {
         assert.strictEqual(contrastColor(load(slug).colors), '#ff1fd1', slug);
     }
 });
 
 test('the readable JSON holds the same data, one point per line', async () => {
     const { readableMapJson } = await import('../../src/core/mapFile.js');
-    const text = read('maps/json/escherichia.json');
+    const text = read('maps/json/escherichia-2016-40.json');
     const readable = readableMapJson(text);
     assert.deepStrictEqual(JSON.parse(readable), JSON.parse(text));
     assert.ok(readable.includes('\n  "title": '));

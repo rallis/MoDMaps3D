@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { mapFromDataset, parseMapJson, serializeMapJson } from '../../src/core/mapFile.js';
 import { subsetMap } from '../../src/core/subset.js';
 
-const text = readFileSync(new URL('../../maps/json/primates.json', import.meta.url), 'utf8');
+const text = readFileSync(new URL('../../maps/json/primates-2016-148.json', import.meta.url), 'utf8');
 
 test('a map keeps its settings through writing, reading and taking a selection', () => {
     const map = parseMapJson(text);
