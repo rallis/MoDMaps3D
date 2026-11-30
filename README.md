@@ -3,9 +3,9 @@ Build your Molecular Distance Map and visualize it in 3D!
 
 See it in action, here http://rallis.github.io/MoDMaps3D
 
-<a href="https://rallis.github.io/MoDMaps3D/img/video/modmaps3d.mp4"><img src="img/video/poster.jpg" width="640" alt="Watch the MoDMaps3D video (76 seconds)"></a>
+<a href="https://rallis.github.io/MoDMaps3D/img/video/modmaps3d.mp4"><img src="img/video/poster.jpg" width="640" alt="Watch the MoDMaps3D video (86 seconds)"></a>
 
-<a href="https://rallis.github.io/MoDMaps3D/img/video/modmaps3d.mp4">▶ Watch the video (76 seconds)</a>
+<a href="https://rallis.github.io/MoDMaps3D/img/video/modmaps3d.mp4">▶ Watch the video (86 seconds)</a>
 
 Samples:
 <ul>
