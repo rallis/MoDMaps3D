@@ -12,35 +12,11 @@ function publishedMaps() {
     return JSON.parse(read('maps/maps.json')).maps.flatMap((group) => group.files);
 }
 
-// Strict reader of the text map format, independent of the application code.
-function parseMap(text) {
-    const lines = text.trim().split('\n').map((line) => line.trim());
-    const labelCount = Number(lines[2]);
-    let dims = 5;
-    let start = 7;
-    if (lines[7] === 'pointDimensions') {
-        dims = Number(lines[8]);
-        start = 9;
-    }
-    const size = dims + labelCount;
-    const points = [];
-    for (let i = start; i < lines.length; i += size) {
-        points.push({
-            coords: lines.slice(i, i + dims).map(Number),
-            labels: lines.slice(i + dims, i + size),
-        });
-    }
-    return {
-        groupSizes: lines[0].split(','),
-        colors: lines[1].split(','),
-        labelNames: lines[3].split(','),
-        legendColors: lines[4].split(','),
-        legendLabels: lines[5].split(','),
-        caption: lines[6],
-        leftover: (lines.length - start) % size,
-        dims,
-        points,
-    };
+/** The published map that an old file name (or a short name) stands for. */
+async function publishedMap(name) {
+    const { findMap } = await import('../src/core/catalog.js');
+    const { parseMapJson } = await import('../src/core/mapFile.js');
+    return parseMapJson(read(`maps/json/${findMap(name).slug}.json`));
 }
 
 /** Full symmetric matrix from the published 100 x 100 blocks in dists/. */
@@ -78,4 +54,4 @@ function correlation(x, y) {
     return xy / Math.sqrt(xx * yy);
 }
 
-module.exports = { ROOT, read,publishedMaps, parseMap, publishedMatrix, correlation };
+module.exports = { ROOT, read,publishedMaps, publishedMap, publishedMatrix, correlation };

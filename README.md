@@ -24,8 +24,6 @@ Samples:
 <li>Share a view: the address keeps the selection, camera and settings</li>
 </ul>
 
-The 2016 version is still available under <code>classic/</code>.
-
 #### Controls:
 <ul>
 <li>Drag to rotate, scroll or pinch to zoom, hover or click a point to see it; on a touch screen, drag with two fingers to move</li>
@@ -51,7 +49,7 @@ Tests: see `tests/README.md`.
 The `gh-pages` branch is both the source and the live site, https://rallis.github.io/MoDMaps3D.
 `index.html`, `load.html` and `assets/` are built files: edit the sources in `pages/` and `src/`,
 then run `./build.sh "what changed"`: it builds, shows what will be committed, and after you confirm, commits and pushes. Pushing to `gh-pages` publishes.
-Changes under `maps/`, `dists/`, `fcgrs/` and `classic/` are published as they are.
+Changes under `maps/`, `dists/` and `fcgrs/` are published as they are.
 
 #### Code layout:
 <ul>

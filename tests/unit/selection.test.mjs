@@ -27,7 +27,7 @@ test('a sub-matrix matches the full matrix', () => {
 });
 
 test('matrix rows are right for a map that numbers its points from 0', () => {
-    const map = load('protists-ptdna');
+    const map = load('protists-ptdna-2016-211');
     const rows = matrixRows(map);
     assert.strictEqual(Math.min(...rows), 1);
     const folder = findMap('protists-ptdna').distances;
@@ -52,7 +52,7 @@ test('the fast MDS agrees with the full one', () => {
 });
 
 test('a subset keeps labels, colours and group order', () => {
-    const map = load('primates');
+    const map = load('primates-2016-148');
     const indices = [0, 1, 40, 41, 42, 43];
     const sub = subsetMap(map, indices, indices.map(() => [0, 0, 0, 0, 0]));
     assert.deepStrictEqual(sub.validate(), []);
@@ -84,7 +84,7 @@ test('species names are found in sequence titles', async () => {
 });
 
 test('haplogroup details are split into fields', () => {
-    const map = load('haplogroups');
+    const map = load('haplogroups-2016-7430');
     const rows = sourceQualifiers(map.label(0, 'Taxa'));
     const value = (label) => rows.find((r) => r.label === label)?.value;
     assert.strictEqual(value('Haplogroup'), 'L2a1l2a');

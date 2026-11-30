@@ -52,7 +52,7 @@ const experiments = computed(() => [
         .map((m) => ({ ...m, key: `${m.folder}/${m.slug}`, href: `load.html?mapid=${m.folder}/${m.slug}.json` })),
 ]);
 
-const pretty = (file) => file.replace(/^tmp\//, '').replace(/\.txt$/, '').replace(/_/g, ' ');
+const pretty = (id) => id.replace(/^tmp\//, '').replace(/-\d{4}-\d+$/, '').replace(/-/g, ' ');
 </script>
 
 <template>
@@ -91,7 +91,7 @@ const pretty = (file) => file.replace(/^tmp\//, '').replace(/\.txt$/, '').replac
   <section v-for="group in extra" :key="group.category">
     <h3 class="category">{{ group.category }} (experimental)</h3>
     <ul class="files">
-      <li v-for="file in group.files" :key="file"><a :href="`load.html?mapid=${file}`">{{ pretty(file) }}</a></li>
+      <li v-for="name in group.maps" :key="name"><a :href="`load.html?map=${name}`">{{ pretty(name) }}</a></li>
     </ul>
   </section>
 </template>

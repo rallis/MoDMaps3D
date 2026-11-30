@@ -41,12 +41,12 @@ use `--file data/human_mtdna_accessions_2020.txt` to repeat that set.
 
 Then run `./dev.sh` in the repository and open `http://localhost:8027/load.html?mapid=local/human.json`.
 
-Step 1 can also take a list: `--file ../maps/json/haplogroups-african.json`, or any text file of accessions.
+Step 1 can also take a list: `--file ../maps/json/haplogroups-african-2016-1954.json`, or any text file of accessions.
 
 ## Distances for the published haplogroup maps
 
 ```
-.venv/bin/python step1_accessions.py hap --file ../maps/json/haplogroups.json
+.venv/bin/python step1_accessions.py hap --file ../maps/json/haplogroups-2016-7430.json
 .venv/bin/python step2_fetch.py hap
 .venv/bin/python matrix_for_published.py haplogroups
 .venv/bin/python matrix_for_published.py haplogroups-african
@@ -74,7 +74,7 @@ classifies every sequence the same way:
 ```
 .venv/bin/python get_haplogrep.py                    # once; needs Java 8+
 .venv/bin/python classify_haplogroups.py human-all   # writes work/human-all/haplogroups.tsv
-.venv/bin/python relabel_map.py human-all ../maps/json/haplogroups-2026.json ../maps/json/haplogroups-2026-haplogrep.json
+.venv/bin/python relabel_map.py human-all ../maps/json/haplogroups-2026-21209.json ../maps/json/haplogroups-haplogrep-2026-21209.json
 .venv/bin/python step3_select.py human-all --labels haplogrep --group macro --keep-unlabelled --one-species
 ```
 

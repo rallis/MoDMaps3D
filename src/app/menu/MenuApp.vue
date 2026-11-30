@@ -48,7 +48,6 @@ onBeforeUnmount(() => {
     </nav>
     <div class="nav-end">
       <ThemeToggle />
-      <a class="classic-link" href="classic/index.html" title="Open the classic MoDMaps3D">2016 version</a>
     </div>
   </header>
   <main class="page">

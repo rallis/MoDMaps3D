@@ -1,6 +1,6 @@
 [
  {
-  "slug": "vertebrata",
+  "slug": "vertebrata-2016-4322",
   "title": "Vertebrata",
   "category": "Kingdoms",
   "subject": "Subphylum Vertebrata",
@@ -10,7 +10,7 @@
   "year": 2016
  },
  {
-  "slug": "insects-mammals-amphibians",
+  "slug": "insects-mammals-amphibians-2016-2171",
   "title": "Insects, mammals and amphibians",
   "category": "Kingdoms",
   "subject": "Classes Insecta, Mammalia, Amphibia",
@@ -20,7 +20,7 @@
   "year": 2016
  },
  {
-  "slug": "mammals",
+  "slug": "mammals-2016-872",
   "title": "Mammalia",
   "category": "Kingdoms",
   "subject": "Class Mammalia",
@@ -30,7 +30,7 @@
   "year": 2016
  },
  {
-  "slug": "amphibians",
+  "slug": "amphibians-2016-291",
   "title": "Amphibia",
   "category": "Kingdoms",
   "subject": "Class Amphibia",
@@ -40,7 +40,7 @@
   "year": 2016
  },
  {
-  "slug": "insects",
+  "slug": "insects-2016-995",
   "title": "Insecta",
   "category": "Kingdoms",
   "subject": "Class Insecta",
@@ -50,7 +50,7 @@
   "year": 2016
  },
  {
-  "slug": "primates",
+  "slug": "primates-2016-148",
   "title": "Primates",
   "category": "Kingdoms",
   "subject": "Order Primates",
@@ -60,7 +60,7 @@
   "year": 2016
  },
  {
-  "slug": "fungi",
+  "slug": "fungi-2016-311",
   "title": "Fungi",
   "category": "Kingdoms",
   "subject": "Kingdom Fungi",
@@ -70,7 +70,7 @@
   "year": 2016
  },
  {
-  "slug": "plants",
+  "slug": "plants-2016-306",
   "title": "Plants",
   "category": "Kingdoms",
   "subject": "Kingdom Plants",
@@ -80,7 +80,7 @@
   "year": 2016
  },
  {
-  "slug": "protists-mtdna",
+  "slug": "protists-mtdna-2016-117",
   "title": "Protists (mtDNA)",
   "category": "Kingdoms",
   "subject": "Protists",
@@ -90,7 +90,7 @@
   "year": 2016
  },
  {
-  "slug": "protists-ptdna",
+  "slug": "protists-ptdna-2016-211",
   "title": "Protists (ptDNA)",
   "category": "Kingdoms",
   "subject": "Protists",
@@ -100,7 +100,7 @@
   "year": 2016
  },
  {
-  "slug": "archaea",
+  "slug": "archaea-2016-259",
   "title": "Archaea",
   "category": "Kingdoms",
   "subject": "Archaea",
@@ -110,7 +110,7 @@
   "year": 2016
  },
  {
-  "slug": "bacteria",
+  "slug": "bacteria-2016-121",
   "title": "Bacteria",
   "category": "Kingdoms",
   "subject": "Bacteria",
@@ -120,7 +120,7 @@
   "year": 2016
  },
  {
-  "slug": "vertebrata-2026",
+  "slug": "vertebrata-2026-7745",
   "title": "Vertebrata, refreshed 2026",
   "category": "Kingdoms",
   "subject": "Subphylum Vertebrata",
@@ -131,7 +131,7 @@
   "year": 2026
  },
  {
-  "slug": "human-chimpanzee",
+  "slug": "human-chimpanzee-2016-980",
   "title": "Human and chimpanzee",
   "category": "Closely related species",
   "subject": "H.sapiens and P.troglodytes",
@@ -141,7 +141,7 @@
   "year": 2016
  },
  {
-  "slug": "brassica",
+  "slug": "brassica-2016-560",
   "title": "B. oleracea and B. napus",
   "category": "Closely related species",
   "subject": "B.oleracea and B.napus",
@@ -151,7 +151,7 @@
   "year": 2016
  },
  {
-  "slug": "escherichia",
+  "slug": "escherichia-2016-40",
   "title": "E. coli and E. fergusonii",
   "category": "Closely related species",
   "subject": "E.coli and E.fergusonii",
@@ -161,7 +161,7 @@
   "year": 2016
  },
  {
-  "slug": "hiv-1",
+  "slug": "hiv-1-2016-3943",
   "title": "HIV-1 subtypes",
   "category": "Viruses",
   "subject": "HIV-1 subtypes",
@@ -171,7 +171,7 @@
   "year": 2016
  },
  {
-  "slug": "viruses",
+  "slug": "viruses-2016-2542",
   "title": "Viruses",
   "category": "Viruses",
   "subject": "Viruses",
@@ -181,7 +181,7 @@
   "year": 2016
  },
  {
-  "slug": "viruses-subset-2",
+  "slug": "viruses-subset-2-2016-1462",
   "title": "Viruses, subset 2",
   "category": "Viruses",
   "subject": "Viruses",
@@ -191,7 +191,7 @@
   "year": 2016
  },
  {
-  "slug": "viruses-subset-3",
+  "slug": "viruses-subset-3-2016-984",
   "title": "Viruses, subset 3",
   "category": "Viruses",
   "subject": "Viruses",
@@ -201,7 +201,7 @@
   "year": 2016
  },
  {
-  "slug": "viruses-subset-4",
+  "slug": "viruses-subset-4-2016-793",
   "title": "Viruses, subset 4",
   "category": "Viruses",
   "subject": "Viruses",
@@ -211,7 +211,7 @@
   "year": 2016
  },
  {
-  "slug": "viruses-2026",
+  "slug": "viruses-2026-8036",
   "title": "Viruses, refreshed 2026",
   "category": "Viruses",
   "subject": "Viruses",
@@ -222,7 +222,7 @@
   "year": 2026
  },
  {
-  "slug": "haplogroups",
+  "slug": "haplogroups-2016-7430",
   "title": "Human haplogroups",
   "category": "Human mitochondrial haplogroups",
   "subject": "African (1954), European (4785) and Asian (691) Human Mitochondrial Haplogroups from http://www.mitomap.org",
@@ -233,7 +233,7 @@
   "year": 2016
  },
  {
-  "slug": "haplogroups-african",
+  "slug": "haplogroups-african-2016-1954",
   "title": "African haplogroups",
   "category": "Human mitochondrial haplogroups",
   "subject": "African Human Mitochondrial Haplogroups (L0-L6) from http://www.mitomap.org",
@@ -244,7 +244,7 @@
   "year": 2016
  },
  {
-  "slug": "haplogroups-2026",
+  "slug": "haplogroups-2026-21209",
   "title": "All haplogroups, refreshed 2026",
   "category": "Human mitochondrial haplogroups",
   "subject": "Human haplogroups, November 2026",
@@ -255,7 +255,7 @@
   "year": 2026
  },
  {
-  "slug": "haplogroups-2026-clean",
+  "slug": "haplogroups-clean-2026-16647",
   "title": "All haplogroups, refreshed 2026 (clean)",
   "category": "Human mitochondrial haplogroups",
   "subject": "Human haplogroups, no unknown bases (Nov 2026)",
@@ -266,7 +266,7 @@
   "year": 2026
  },
  {
-  "slug": "haplogroups-all-2026",
+  "slug": "haplogroups-all-2026-73107",
   "title": "All human mtDNA 2026",
   "category": "Human mitochondrial haplogroups",
   "subject": "All human mtDNA 2026",
@@ -277,7 +277,7 @@
   "year": 2026
  },
  {
-  "slug": "haplogroups-all-2026-clean",
+  "slug": "haplogroups-all-clean-2026-53371",
   "title": "All human mtDNA 2026 (clean)",
   "category": "Human mitochondrial haplogroups",
   "subject": "All human mtDNA 2026, clean",
@@ -288,7 +288,7 @@
   "year": 2026
  },
  {
-  "slug": "haplogroups-2026-haplogrep",
+  "slug": "haplogroups-haplogrep-2026-21209",
   "title": "All haplogroups 2026, coloured by Haplogrep",
   "category": "Human mitochondrial haplogroups",
   "subject": "Human haplogroups, November 2026, coloured by Haplogrep",
@@ -299,7 +299,7 @@
   "year": 2026
  },
  {
-  "slug": "haplogroups-2026-clean-haplogrep",
+  "slug": "haplogroups-clean-haplogrep-2026-16647",
   "title": "All haplogroups 2026 (clean), coloured by Haplogrep",
   "category": "Human mitochondrial haplogroups",
   "subject": "Human haplogroups, no unknown bases (Nov 2026), coloured by Haplogrep",
@@ -310,7 +310,7 @@
   "year": 2026
  },
  {
-  "slug": "haplogroups-all-2026-haplogrep",
+  "slug": "haplogroups-all-haplogrep-2026-73107",
   "title": "All human mtDNA 2026, coloured by Haplogrep",
   "category": "Human mitochondrial haplogroups",
   "subject": "All human mtDNA 2026, coloured by Haplogrep",
@@ -321,7 +321,7 @@
   "year": 2026
  },
  {
-  "slug": "haplogroups-all-2026-clean-haplogrep",
+  "slug": "haplogroups-all-clean-haplogrep-2026-53371",
   "title": "All human mtDNA 2026 (clean), coloured by Haplogrep",
   "category": "Human mitochondrial haplogroups",
   "subject": "All human mtDNA 2026, clean, coloured by Haplogrep",

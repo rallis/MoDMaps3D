@@ -34,7 +34,7 @@ export async function loadMap(id, base = '') {
     // '+' and '=' stay as they are: some file names contain them, and not every static
     // server decodes %2B or %3D.
     const path = known
-        ? `json/${known.slug}.json`
+        ? known.path ?? `json/${known.slug}.json`
         : id.split('/').map((part) => encodeURIComponent(part).replace(/%2B/g, '+').replace(/%3D/g, '=')).join('/');
     return parseMap(await (await fetchOk(`${base}maps/${path}`)).text());
 }

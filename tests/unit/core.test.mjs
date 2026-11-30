@@ -5,11 +5,11 @@ import { parseFasta } from '../../src/core/sequence.js';
 import { kmerSignature } from '../../src/core/kmer.js';
 import { aidDistance, distanceMatrix } from '../../src/core/distance.js';
 import { mds } from '../../src/core/mds.js';
-import { parseMapText, serializeMapText, mapFromDataset } from '../../src/core/mapFile.js';
+import { parseMapText, parseMapJson, serializeMapText, mapFromDataset } from '../../src/core/mapFile.js';
 import { NcbiClient } from '../../src/io/ncbi.js';
 
 const require = createRequire(import.meta.url);
-const { read, publishedMaps } = require('../helpers');
+const { read, publishedMaps, publishedMap } = require('../helpers');
 
 const SEQ = 'ACGTTGCAAGGTCCATGACA';
 
@@ -58,8 +58,9 @@ test('MDS: few points get zeros in unused dimensions, identical points an error'
 });
 
 for (const name of publishedMaps()) {
-    test(`reads and writes ${name} without loss`, () => {
-        const map = parseMapText(read(`maps/${name}`));
+    test(`writes ${name} as text and reads it back without loss`, async () => {
+        // The text format has no settings: read back, they are the default, true.
+        const map = Object.assign(await publishedMap(name), { cgrsAvailable: true, distMatrixAvailable: true });
         assert.deepStrictEqual(map.validate(), []);
         assert.deepStrictEqual(parseMapText(serializeMapText(map)), map);
     });
@@ -79,7 +80,7 @@ test('a computed dataset keeps its taxonomy', () => {
 });
 
 test('search is plain text, not a regular expression', () => {
-    const map = parseMapText(read('maps/Animalia_mtDNA_OrderPrimates.txt'));
+    const map = parseMapJson(read('maps/json/primates-2016-148.json'));
     assert.strictEqual(map.search('((((').length, 0);
     assert.strictEqual(map.search('slow loris').length >= 1, true);
 });
