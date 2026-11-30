@@ -871,7 +871,7 @@ onBeforeUnmount(() => {
         <div class="float title">
           <a href="index.html" class="back" aria-label="All maps" title="All maps">‹</a>
           <div>
-            <h1>{{ title }}</h1>
+            <h1 :title="title">{{ title }}</h1>
             <p>{{ subtitle }}</p>
           </div>
         </div>

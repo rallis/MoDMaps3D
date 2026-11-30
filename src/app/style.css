@@ -215,14 +215,19 @@ kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--line); 
 
 @media (max-width: 760px) {
   .row.narrow-only { display: flex; }
-  .topbar { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-  .search { grid-column: 1 / -1; grid-row: 2; }
+  /* The name has a line of its own, so the bar is as tall for a long name as for a short one. */
+  .viewer { --below-bar: 166px; }
+  .topbar { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .title { max-width: 100%; min-width: 0; }
+  .title > div { min-width: 0; }
+  .title h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .actions { grid-row: 2; }
+  .search { grid-row: 3; }
   .title p { display: none; }
   .actions .segmented { display: none; }
-  .settings, .settings.beside { top: 118px; right: 12px; z-index: 4; }
-  .hint { top: 118px; }
-  .left-column { top: 118px; bottom: 8px; left: 8px; }
-  .hull-card { max-height: 40vh; }
+  .settings, .settings.beside { top: var(--below-bar); right: 12px; z-index: 4; max-height: calc(100dvh - var(--below-bar) - 8px); }
+  .hint, .toast { top: var(--below-bar); }
+  .left-column { top: var(--below-bar); bottom: 8px; left: 8px; }
   .details { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 55vh; z-index: 3; }
   .legend-card { max-height: 40%; }
   .measure { bottom: 60px; white-space: normal; flex-wrap: wrap; width: calc(100vw - 24px); }
