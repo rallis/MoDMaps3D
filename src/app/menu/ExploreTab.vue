@@ -75,10 +75,12 @@ const experiments = computed(() => [
         <strong>{{ map.title }}</strong>
         <span v-if="map.about" class="about">{{ map.about }}</span>
         <span class="muted">{{ map.material }}</span>
-        <span v-if="map.local" class="muted">On this computer only</span>
         <span class="foot">
           <span class="count">{{ map.points.toLocaleString() }} points</span>
-          <span v-if="map.year" class="year" :class="{ new: isNew(map) }">{{ map.year }}</span>
+          <span class="badges">
+            <span v-if="map.local" class="year local" title="Saved on this computer; not on the published site">Local only</span>
+            <span v-if="map.year" class="year" :class="{ new: isNew(map) }">{{ map.year }}</span>
+          </span>
         </span>
       </a>
     </div>
