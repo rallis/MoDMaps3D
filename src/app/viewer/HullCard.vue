@@ -20,6 +20,7 @@ const emit = defineEmits(['go', 'links', 'split', 'hover', 'select', 'close', 'f
 const LEVEL = { taxonomy: 'Taxonomy', haplogroup: 'Haplogroups', group: 'Map groups' };
 const LISTED = 12;
 const WITHIN = { taxonomy: 'Clusters respect taxonomy', haplogroup: 'Clusters respect haplogroups', group: 'Clusters respect map groups' };
+const GROUPS = { taxonomy: 'Taxa groups', haplogroup: 'Haplogroups', group: 'Map groups' };
 // Long lineages keep their last few levels.
 const crumbs = computed(() => props.path.map((name, i) => ({ name, depth: i + 1 })).slice(-3));
 </script>
@@ -34,7 +35,7 @@ const crumbs = computed(() => props.path.map((name, i) => ({ name, depth: i + 1 
     </header>
     <div v-show="!folded">
     <div class="segmented modes" role="group" aria-label="What is wrapped">
-      <button :class="{ active: !split }" :aria-pressed="!split" @click="emit('split', false)">Group hulls</button>
+      <button :class="{ active: !split }" :aria-pressed="!split" @click="emit('split', false)">{{ GROUPS[kind] }}</button>
       <button :class="{ active: split }" :aria-pressed="split" @click="emit('split', true)">Clusters</button>
     </div>
     <p class="crumbs">
@@ -78,7 +79,7 @@ const crumbs = computed(() => props.path.map((name, i) => ({ name, depth: i + 1 
           <button v-if="cell !== defaultCell" class="link" @click="emit('cell', defaultCell)">Reset to {{ defaultCell }}</button></p>
       </div>
     </template>
-    <label class="check"><input type="checkbox" :checked="links" @change="emit('links', $event.target.checked)"> Link nearest {{ split ? 'clusters' : 'hulls' }}</label>
+    <label class="check"><input type="checkbox" :checked="links" @change="emit('links', $event.target.checked)"> Link nearest {{ split ? 'clusters' : 'groups' }}</label>
     <p class="muted note-small">{{ split ? 'A cluster is a set of nearby points in the three axes shown.' : 'Each hull contains every point of its group.' }}
       Links join the closest centres (in the map's 5 dimensions); they are not an evolutionary tree.</p>
     </div>
