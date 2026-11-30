@@ -828,7 +828,8 @@ onMounted(async () => {
             viewer.setView(view);
             ready = true;
         }
-        if (isLocal) remember(); // the address then says how to rebuild it
+        // A local map's address then says how to rebuild it; an old ?mapid= link becomes ?map=.
+        if (isLocal || params.mapid) remember();
     }
     window.addEventListener('keydown', onKey);
     window.addEventListener('keydown', onSpace);

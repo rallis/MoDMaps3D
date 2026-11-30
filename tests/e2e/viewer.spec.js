@@ -683,3 +683,16 @@ test('addresses of the retired 2016 site lead to the new one', async ({ page }) 
     await expect(page).toHaveURL(/\/index\.html$/);
     await expect(page.getByRole('link', { name: /^Primates/ })).toBeVisible();
 });
+
+test('an old link is rewritten to the short form at once, keeping its settings, without reloading', async ({ page }) => {
+    await open(page, `mapid=${PRIMATES}&cameraZ=9&hulls=0`);
+    await expect(page).toHaveURL(/load\.html\?map=primates&/);
+    const query = new URL(page.url()).searchParams;
+    expect(query.get('mapid')).toBeNull();
+    expect(query.get('cameraZ')).toBe('9');
+    expect(query.get('hulls')).toBe('0');
+    expect(await page.evaluate(() => performance.getEntriesByType('navigation').length)).toBe(1);
+    await page.reload();
+    await page.waitForFunction(() => window.modmaps);
+    expect(await page.evaluate(() => window.modmaps.viewer.getView().cameraZ)).toBe(9);
+});
