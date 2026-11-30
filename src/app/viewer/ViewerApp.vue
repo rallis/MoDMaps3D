@@ -3,8 +3,7 @@ import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, reactive, ref,
 import { MapViewer } from '../../viewer/MapViewer.js';
 import { cgrImage, distanceFolder, findMap, isDifferences } from '../../core/catalog.js';
 import { differenceRows, loadDifferences } from '../../io/differences.js';
-import { differenceMatrix } from '../../core/differences.js';
-import { assembleSubmatrix, submatrixFiles } from '../../core/distances.js';
+import { submatrixFiles } from '../../core/distances.js';
 import { legendEntries } from '../../core/MoDMap.js';
 import { hasMatrix, loadDistance, loadMap, loadTexts, queryParams, recoverOrigin } from '../../io/mapStore.js';
 import { originOf, selectionId } from '../../core/subset.js';
@@ -12,7 +11,7 @@ import { getMap } from '../../io/selectionStore.js';
 import { speciesPhoto } from '../../io/photo.js';
 import { pointsWithTerm, taxonomyRows } from '../../core/taxonomy.js';
 import { combine, pointInPolygon } from '../../core/selection.js';
-import { centroid, childGroups, closestLinks, clouds, composition, hierarchy, pointsUnder, spanningTree, startPath } from '../../core/hulls.js';
+import { centroid, childGroups, clouds, composition, hierarchy, pointsUnder, spanningTree, startPath } from '../../core/hulls.js';
 import { contrastColor } from '../../core/colors.js';
 import HullCard from './HullCard.vue';
 import BuildPanel from './BuildPanel.vue';
@@ -365,48 +364,63 @@ function drawHulls() {
     viewer.setHulls(shells, links, hulls.hover, bridges, accent);
 }
 
-// Links by closest pair read the distance matrix, only once asked for. Above these sizes it is too much for a page.
-const NEAR_LIMIT = 5000;
-const NEAR_LIMIT_DIFFERENCES = 2000; // each of these distances is worked out here
+// Links by closest pair read the distances, only once asked for. There is no
+// size limit: a large view takes long, so it is worked out in a worker.
 const closest = shallowRef({ shapes: null, pairs: [] });
 const nearNote = ref('');
-let held = null; // the matrix last read: { folder, at: point -> row of it, matrix }
+let held = null; // the distances last read: { folder, at: point -> row of them, data }
+let search = null; // the worker at work
 
-async function matrixAmong(name, indices) {
-    if (held?.folder === name && indices.every((i) => held.at.has(i))) return held;
-    const limit = isDifferences(name) ? NEAR_LIMIT_DIFFERENCES : NEAR_LIMIT;
-    if (indices.length > limit) {
-        throw new Error(`Too many points (${indices.length.toLocaleString()}; the limit is ${limit.toLocaleString()}). Open a smaller group.`);
-    }
+async function distancesAmong(name, indices) {
+    if (held?.folder === name && indices.length === held.at.size && indices.every((i) => held.at.has(i))) return held;
     const { rows: all, size } = origin.value;
     const rows = indices.map((i) => all[i]);
     const onProgress = (done, total) => (nearNote.value = `Loading distances… ${done}/${total}`);
     nearNote.value = 'Loading distances…';
-    let matrix;
-    if (isDifferences(name)) {
-        const { typical, sequences } = await loadDifferences(name, rows, { onProgress });
-        matrix = differenceMatrix(sequences, typical);
-    } else {
-        const texts = await loadTexts(submatrixFiles(name, rows, size).map((f) => f.url), { onProgress });
-        matrix = assembleSubmatrix(name, rows, size, texts);
-    }
-    held = { folder: name, at: new Map(indices.map((i, k) => [i, k])), matrix };
+    const data = isDifferences(name)
+        ? { differences: await loadDifferences(name, rows, { onProgress }) }
+        : { published: { folder: name, rows, size, texts: await loadTexts(submatrixFiles(name, rows, size).map((f) => f.url), { onProgress }) } };
+    held = { folder: name, at: new Map(indices.map((i, k) => [i, k])), data };
     return held;
 }
 
 async function findClosest() {
     const shapes = hullShapes.value;
     const name = folder.value;
+    search?.terminate();
+    search = null;
     nearNote.value = '';
     if (!hulls.near || !name || shapes.pieces.length < 2) return;
+    const stale = () => shapes !== hullShapes.value || !hulls.near; // something else is wanted by now
     try {
-        const { at, matrix } = await matrixAmong(name, shapes.pieces.flat());
-        if (shapes !== hullShapes.value) return; // something else is on screen by now
-        closest.value = { shapes, pairs: closestLinks(shapes.pieces, (i, j) => matrix[at.get(i)][at.get(j)]) };
-        nearNote.value = '';
-        drawHulls();
+        const indices = shapes.pieces.flat();
+        const { at, data } = await distancesAmong(name, indices);
+        if (stale()) return;
+        // The worker counts by row of the distances; links go back to points.
+        const point = [...at.keys()];
+        const worker = (search = new Worker(new URL('../../workers/closest.worker.js', import.meta.url), { type: 'module' }));
+        const working = `Working out closest pairs among ${indices.length.toLocaleString()} points`;
+        nearNote.value = `${working}…`;
+        worker.onmessage = ({ data: message }) => {
+            if (worker !== search || stale()) return;
+            if (message.type === 'progress') {
+                nearNote.value = `${working}… ${Math.floor(message.fraction * 100)}%`;
+                return;
+            }
+            worker.terminate();
+            search = null;
+            if (message.type === 'error') {
+                nearNote.value = message.message;
+                return;
+            }
+            closest.value = { shapes, pairs: message.pairs.map((p) => ({ ...p, from: point[p.from], to: point[p.to] })) };
+            nearNote.value = '';
+            drawHulls();
+        };
+        worker.onerror = () => (nearNote.value = 'The browser could not finish this. Open a smaller group.');
+        worker.postMessage({ pieces: shapes.pieces.map((p) => p.map((i) => at.get(i))), ...data });
     } catch (e) {
-        if (shapes === hullShapes.value) nearNote.value = e.message;
+        if (!stale()) nearNote.value = e.message;
     }
 }
 watch(() => [hulls.near, hullShapes.value, folder.value], findClosest);
