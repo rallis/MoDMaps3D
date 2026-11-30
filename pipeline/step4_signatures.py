@@ -36,11 +36,10 @@ def signature(sequence, k):
 
 
 def cgr_image(sequence, k, path):
-    """Chaos game representation: darker means the k-mer is more frequent."""
+    """Chaos game representation, as published: black where the k-mer occurs (1-bit PNG)."""
     from PIL import Image
 
-    counts = np.bincount(kmers(sequence, k), minlength=4 ** k)
-    index = np.flatnonzero(counts)
+    index = np.unique(kmers(sequence, k))
     x = np.zeros(len(index), dtype=np.int64)
     y = np.zeros(len(index), dtype=np.int64)
     # Corners: A bottom left, C top left, G top right, T bottom right.
@@ -50,9 +49,9 @@ def cgr_image(sequence, k, path):
         base = (index >> (2 * (k - 1 - position))) & 3
         x += corner_x[base] << position
         y += corner_y[base] << position
-    image = np.full((2 ** k, 2 ** k), 255, dtype=np.uint8)
-    image[y, x] = (255 - 255 * np.minimum(1.0, counts[index] / np.percentile(counts[index], 99))).astype(np.uint8)
-    Image.fromarray(image).save(path)
+    white = np.ones((2 ** k, 2 ** k), dtype=bool)
+    white[y, x] = False
+    Image.fromarray(white).save(path, optimize=True)
 
 
 def main():

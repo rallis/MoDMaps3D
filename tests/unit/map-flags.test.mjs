@@ -19,9 +19,6 @@ test('a map keeps its settings through writing, reading and taking a selection',
     assert.deepStrictEqual([part.wikipediaImagesEnabled, part.googleImagesEnabled], [false, true]);
 });
 
-// Marked for CGR images that are still to be made: nothing shows until the catalogue names a folder.
-const AWAITING_CGRS = new Set(['vertebrata-2026-7745', 'viruses-2026-8036']);
-
 test('every published map states its settings, and has folders for what it offers', async () => {
     const { CATALOG } = await import('../../src/core/catalog.js');
     for (const { slug, distances, images } of CATALOG) {
@@ -30,7 +27,7 @@ test('every published map states its settings, and has folders for what it offer
         assert.strictEqual(typeof data.distMatrixAvailable, 'boolean', `${slug}: distMatrixAvailable`);
         assert.strictEqual(typeof data.wikipediaImagesEnabled, 'boolean', `${slug}: wikipediaImagesEnabled`);
         assert.strictEqual(typeof data.googleImagesEnabled, 'boolean', `${slug}: googleImagesEnabled`);
-        assert.ok(!data.cgrsAvailable || images || AWAITING_CGRS.has(slug), `${slug}: no folder of CGR images`);
+        assert.ok(!data.cgrsAvailable || images, `${slug}: no folder of CGR images`);
         assert.ok(!data.distMatrixAvailable || distances, `${slug}: no folder of distances`);
     }
     const custom = JSON.parse(readFileSync(new URL('../../maps/custom/index.json', import.meta.url), 'utf8'));
@@ -50,4 +47,13 @@ test('a map computed from sequences offers neither', () => {
         all_sequences_info: [{ accession_number: 'x', header: 'x', sequence_length: 1, taxa_info: '' }],
     });
     assert.deepStrictEqual([map.cgrsAvailable, map.distMatrixAvailable], [false, false]);
+});
+
+test('the developer maps have folders for what they offer', async () => {
+    const { findMap } = await import('../../src/core/catalog.js');
+    for (const id of ['tmp/hominidae-hylobatidae-2016-17', 'tmp/virus-hiv1-2016-39', 'tmp/hiv-tempmap5-2016-4034']) {
+        const data = JSON.parse(readFileSync(new URL(`../../maps/${id}.json`, import.meta.url), 'utf8'));
+        assert.ok(!data.cgrsAvailable || findMap(id).images, `${id}: no folder of CGR images`);
+        assert.ok(!data.distMatrixAvailable || findMap(id).distances, `${id}: no folder of distances`);
+    }
 });
