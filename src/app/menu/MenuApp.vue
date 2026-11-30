@@ -55,7 +55,7 @@ onBeforeUnmount(() => {
     <section v-show="tab === 'explore'">
       <div class="hero">
         <h1>Molecular Distance Maps 3D</h1>
-        <p class="muted">Each point is a DNA sequence. Sequences with similar composition sit close together.</p>
+        <p class="muted">Each point is a DNA sequence. Sequences with similar k-mer composition sit close together.</p>
       </div>
       <HomeVideo :shown="tab === 'explore'" />
       <ExploreTab />
