@@ -283,13 +283,15 @@ const HULL_COLORS = ['#e8590c', '#7048e8', '#0ca678', '#d6336c', '#1c7ed6', '#f5
 // The side of the cubes that decide which points are one cluster; the map is 2 wide.
 const CELL = 0.08;
 const cellSize = (value) => Math.min(0.3, Math.max(0.03, number(value, CELL)));
-const hulls = reactive({ on: false, path: [], links: wanted('links'), split: wanted('split'), cell: cellSize(params.hullcell ?? prefs.cell), hover: -1 });
+const hulls = reactive({ on: false, path: [], links: wanted('links'), split: wanted('split'), cell: cellSize(params.hullcell ?? prefs.clusterCell), hover: -1 });
 const cardFolded = ref(prefs.cardFolded ?? window.innerWidth <= 700);
 
 // A switch the person set: applied now and kept.
 function setHulls(name, value) {
     hulls[name] = value;
-    keepPref(name === 'on' ? 'hulls' : name, value);
+    // The default is not kept as a choice, so that a new default reaches everyone who never moved the slider.
+    if (name === 'cell') keepPref('clusterCell', value === CELL ? undefined : value);
+    else keepPref(name === 'on' ? 'hulls' : name, value);
 }
 
 function foldCard(value) {
@@ -639,7 +641,7 @@ async function viewQuery({ forSharing = false } = {}) {
         flag('links', hulls.links);
         flag('split', hulls.split);
         // Said in a shared link too, so that the other person's own choice does not apply.
-        if (hulls.cell !== CELL || (forSharing && hulls.split) || (stored.cell ?? CELL) !== CELL) add('hullcell', hulls.cell);
+        if (hulls.cell !== CELL || (forSharing && hulls.split)) add('hullcell', hulls.cell);
     }
     return queryString(pairs);
 }
