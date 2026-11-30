@@ -29,8 +29,8 @@ export const CATALOG = [
     entry('protists-ptdna-2016-211', 'Protists_ptDNA.txt', 'Protists (ptDNA)', 'Kingdoms', 'protistspt', 'ptDNA'),
     entry('archaea-2016-259', 'Archaea_nDNA.txt', 'Archaea', 'Kingdoms', 'archaea', 'nDNA_archaea'),
     entry('bacteria-2016-121', 'Bacteria_nDNA.txt', 'Bacteria', 'Kingdoms', 'bacteria', 'nDNA_bacteria'),
-    // Made with pipeline/ from NCBI RefSeq on 2026-11-29; JSON only, no distances or CGR images.
-    entry('vertebrata-2026-7745', null, 'Vertebrata, refreshed 2026', 'Kingdoms'),
+    // Made with pipeline/ from NCBI RefSeq on 2026-11-29; JSON only, no distances.
+    entry('vertebrata-2026-7745', null, 'Vertebrata, refreshed 2026', 'Kingdoms', null, 'mtDNA'),
     entry('human-chimpanzee-2016-980', 'H.sapiens_P.troglodytes_nDNA+mtDNA.txt', 'Human and chimpanzee', 'Closely related species', 'index_animalia', 'index_animalia'),
     entry('brassica-2016-560', 'B.oleracea_B.napus_nDNA+cpDNA.txt', 'B. oleracea and B. napus', 'Closely related species', 'index_plants', 'index_plants'),
     entry('escherichia-2016-40', 'E.coli_E.fergusonii_nDNA+pDNA.txt', 'E. coli and E. fergusonii', 'Closely related species', 'index_bacteria', 'index_bacteria'),
@@ -40,7 +40,7 @@ export const CATALOG = [
     entry('viruses-subset-3-2016-984', 'Vir3_subsetOf_Vir2.txt', 'Viruses, subset 3', 'Viruses', 'vir3', 'vir'),
     entry('viruses-subset-4-2016-793', 'Vir4_subsetOf_Vir3.txt', 'Viruses, subset 4', 'Viruses', 'vir4', 'vir'),
     // As vertebrata-2026: from NCBI RefSeq, 2026-11-29.
-    entry('viruses-2026-8036', null, 'Viruses, refreshed 2026', 'Viruses'),
+    entry('viruses-2026-8036', null, 'Viruses, refreshed 2026', 'Viruses', null, 'vir'),
     entry('haplogroups-2016-7430', 'Haplogroups_All.txt', 'Human haplogroups', 'Human mitochondrial haplogroups', HUMAN),
     entry('haplogroups-african-2016-1954', 'Haplogroups_African.txt', 'African haplogroups', 'Human mitochondrial haplogroups', HUMAN),
     // Made with pipeline/ from NCBI on 2026-11-28; JSON only, no .txt.
@@ -122,21 +122,22 @@ const FORMER = {
 };
 
 // The developer maps (maps/<id>.json): listed on the homepage only with ?dev=true.
-const DEVELOPER = new Set([
-    'tmp/hominidae-hylobatidae-2016-17',
-    'tmp/virus-hiv1-2016-39',
-    'tmp/hiv-tempmap1-2016-295',
-    'tmp/hiv-tempmap3-2016-1114',
-    'tmp/hiv-tempmap4-2016-2295',
-    'tmp/hiv-tempmap5-2016-4034',
-    'tmp/hiv-tempmap6-2016-4034',
+const developer = (images, distances = null) => ({ images, distances });
+const DEVELOPER = new Map([
+    ['tmp/hominidae-hylobatidae-2016-17', developer('mtDNA', 'hominidae-hylobatidae')],
+    ['tmp/virus-hiv1-2016-39', developer('hiv1')],
+    ['tmp/hiv-tempmap1-2016-295', developer('hiv1')],
+    ['tmp/hiv-tempmap3-2016-1114', developer('hiv1')],
+    ['tmp/hiv-tempmap4-2016-2295', developer('hiv1')],
+    ['tmp/hiv-tempmap5-2016-4034', developer('hiv1')],
+    ['tmp/hiv-tempmap6-2016-4034', developer('hiv1')],
 ]);
 
 /** By id, former short name or original file name; null for other maps. */
 export function findMap(id) {
     const slug = Object.hasOwn(FORMER, id) ? FORMER[id] : id;
     return CATALOG.find((m) => m.slug === slug || m.file === slug)
-        ?? (DEVELOPER.has(slug) ? { slug, path: `${slug}.json` } : null);
+        ?? (DEVELOPER.has(slug) ? { slug, path: `${slug}.json`, ...DEVELOPER.get(slug) } : null);
 }
 
 export const distanceFolder = (id) => findMap(id)?.distances ?? null;
