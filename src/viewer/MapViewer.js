@@ -213,15 +213,14 @@ export class MapViewer {
     /**
      * Translucent shells around groups of points, with lines between them.
      * hulls: [{ color, parts }], each part a list of positions in -1..1 to wrap.
-     * links: [[a, b]] between hulls. strong: the hull to emphasise.
+     * links: [[a, b]] between parts, counted through all hulls in order. strong: the hull to emphasise.
      */
-    setHulls(hulls, links = [], strong = -1) {
+    setHulls(hulls, links = [], strong = -1, bridges = [], accent = '#3b5bdb') {
         this.clearHulls();
         this.hulls = new THREE.Group();
         const vector = ([x, y, z]) => new THREE.Vector3(x * SCALE, y * SCALE, z * SCALE);
         const middle = (points) => points.reduce((sum, p) => sum.add(p), new THREE.Vector3()).divideScalar(points.length);
-        // Links meet at the middle of each hull's largest part.
-        const centres = hulls.map(({ parts }) => middle(parts.reduce((a, b) => (b.length > a.length ? b : a)).map(vector)));
+        const centres = hulls.flatMap(({ parts }) => parts.map((part) => middle(part.map(vector))));
         hulls.flatMap(({ color, parts }, n) => parts.map((part) => ({ color, part, n }))).forEach(({ color, part, n }) => {
             const points = part.map(vector);
             const centre = middle(points);
@@ -252,6 +251,21 @@ export class MapViewer {
             this.hulls.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ends),
                 new THREE.LineBasicMaterial({ color: this.edges.color, depthTest: false })));
         }
+        // Thick, with a ball on each end, so that even a very short one shows.
+        const paint = new THREE.MeshBasicMaterial({ color: accent, depthTest: false, transparent: true });
+        for (const [a, b] of bridges.map((pair) => pair.map(vector))) {
+            const along = b.clone().sub(a);
+            const bar = new THREE.Mesh(new THREE.CylinderGeometry(this.radius / 3, this.radius / 3, along.length(), 8), paint);
+            bar.position.copy(a).addScaledVector(along, 0.5);
+            bar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), along.normalize());
+            const ends = [a, b].map((at) => {
+                const ball = new THREE.Mesh(new THREE.SphereGeometry(this.radius * 1.4, 12, 8), paint);
+                ball.position.copy(at);
+                return ball;
+            });
+            this.hulls.add(bar, ...ends);
+        }
+        this.bridgeCount = bridges.length;
         this.hullCount = hulls.length;
         this.group.add(this.hulls);
         this.dirty = true;

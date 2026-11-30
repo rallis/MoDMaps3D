@@ -59,6 +59,23 @@ export function startPath({ paths }, prefix = []) {
     }
 }
 
+/** Every point under `prefix`. */
+export const pointsUnder = ({ paths }, prefix) => paths.flatMap((path, i) => (under(path, prefix) ? [i] : []));
+
+/** What a cluster is made of at the level below `prefix`, largest first: "Mammalia 80%, Amphibia 20%". */
+export function composition({ paths }, prefix, indices, most = 3) {
+    const found = new Map();
+    for (const i of indices) {
+        const name = paths[i][prefix.length] ?? paths[i].at(-1) ?? 'unnamed';
+        found.set(name, (found.get(name) ?? 0) + 1);
+    }
+    const all = [...found].sort((a, b) => b[1] - a[1]);
+    // Of one group: the deepest name all of them share says more.
+    if (all.length === 1) return startPath({ paths: indices.map((i) => paths[i]) }, prefix).at(-1) ?? all[0][0];
+    const named = all.slice(0, most).map(([name, n]) => `${name} ${Math.max(1, Math.round((100 * n) / indices.length))}%`);
+    return named.join(', ') + (all.length > most ? ', …' : '');
+}
+
 /**
  * The sub-groups directly under `prefix`, largest first:
  * { groups: [{ name, indices }], others: number of points in smaller groups }
@@ -87,7 +104,7 @@ export function centroid(map, indices) {
  * and touching cubes belong together. Every point is in one cloud, so the
  * hulls leave nothing out.
  */
-export function clouds(positions, cell = 0.1) {
+export function clouds(positions, cell = 0.08) {
     const cubes = new Map();
     for (const p of positions) {
         const key = p.map((v) => Math.floor(v / cell)).join();
@@ -125,17 +142,47 @@ export function clouds(positions, cell = 0.1) {
 /** Minimum spanning tree (Prim) of points given by coordinates: [[a, b], ...]. */
 export function spanningTree(centres) {
     const distance = (a, b) => Math.hypot(...centres[a].map((v, d) => v - centres[b][d]));
-    const joined = new Set(centres.length ? [0] : []);
+    // For each point not yet joined, its nearest joined one; quick enough for thousands of clusters.
+    const nearest = centres.map((_, b) => ({ a: 0, b, length: b ? distance(0, b) : 0 }));
+    const waiting = new Set(nearest.slice(1));
     const links = [];
-    while (joined.size < centres.length) {
+    while (waiting.size) {
         let best = null;
-        for (const a of joined) {
-            for (let b = 0; b < centres.length; b++) {
-                if (!joined.has(b) && (!best || distance(a, b) < best.length)) best = { a, b, length: distance(a, b) };
-            }
-        }
+        for (const next of waiting) if (!best || next.length < best.length) best = next;
+        waiting.delete(best);
         links.push([best.a, best.b]);
-        joined.add(best.b);
+        for (const other of waiting) {
+            const length = distance(best.b, other.b);
+            if (length < other.length) Object.assign(other, { a: best.b, length });
+        }
+    }
+    return links;
+}
+
+/**
+ * Joins all the pieces by their closest pairs of points: the pair across two
+ * pieces with the smallest distance, and so on until every piece is linked.
+ * distance(i, j) between two points. Returns [{ from, to, length }].
+ */
+export function closestLinks(pieces, distance) {
+    const waiting = new Map(); // point not yet linked -> its piece and nearest linked point
+    pieces.forEach((indices, piece) => {
+        if (piece) for (const i of indices) waiting.set(i, { piece, from: -1, length: Infinity });
+    });
+    const links = [];
+    let joined = pieces[0] ?? [];
+    while (waiting.size) {
+        let best = null;
+        for (const [to, near] of waiting) {
+            for (const from of joined) {
+                const length = distance(from, to);
+                if (length < near.length) Object.assign(near, { from, length });
+            }
+            if (!best || near.length < best.length) best = { to, ...near };
+        }
+        links.push({ from: best.from, to: best.to, length: best.length });
+        joined = pieces[best.piece];
+        for (const i of joined) waiting.delete(i);
     }
     return links;
 }

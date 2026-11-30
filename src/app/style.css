@@ -103,11 +103,16 @@ pre { overflow: auto; max-height: 320px; background: var(--bg); padding: 10px; b
 .stage canvas { display: block; }
 .viewer-message { position: absolute; top: 40%; width: 100%; text-align: center; padding: 0 16px; }
 .float { background: var(--float); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); backdrop-filter: blur(12px); }
-.topbar { position: absolute; top: 12px; left: 12px; right: 12px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 440px) minmax(0, 1fr); gap: 12px; align-items: start; pointer-events: none; }
+.topbar { position: absolute; top: 12px; left: 12px; right: 12px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 440px) minmax(max-content, 1fr); gap: 12px; align-items: start; pointer-events: none; }
 .topbar > * > *, .topbar > .title { pointer-events: auto; }
 .title { display: flex; gap: 10px; align-items: center; justify-self: start; max-width: 100%; padding: 6px 14px 6px 8px; }
 .title h1 { font-size: 15px; margin: 0; }
+/* Laid over what is below, so nothing in the bar moves. */
+.full-title { position: absolute; top: 48px; left: 0; right: 0; z-index: 5; margin: 0; padding: 10px 14px; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; pointer-events: auto; }
 .title p { margin: 0; font-size: 11px; color: var(--muted); }
+/* One line each, so that the bar is always the same height. */
+.title, .title > div { min-width: 0; }
+.title h1, .title p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .back { font-size: 24px; line-height: 1; text-decoration: none; color: var(--muted); padding: 0 6px 3px; }
 .search { position: relative; }
 .search > input { width: 100%; padding: 10px 14px; }
@@ -125,6 +130,9 @@ pre { overflow: auto; max-height: 320px; background: var(--bg); padding: 10px; b
 .settings { position: absolute; top: 68px; right: 12px; width: 250px; padding: 8px 14px 12px; z-index: 2; }
 .settings.beside { right: 324px; } /* next to the point details, not over them */
 .settings header { display: flex; justify-content: space-between; align-items: center; }
+/* The whole heading, up to the ×, shrinks and restores the panel. */
+.fold-toggle, .hull-toggle { flex: 1; text-align: left; }
+.fold-toggle { border: 0; background: none; padding: 2px 0; font-weight: 600; }
 .settings { max-height: calc(100vh - 80px); overflow-y: auto; }
 .help { font-size: 12px; margin: 10px 0 0; }
 .left-column { position: absolute; top: 84px; bottom: 12px; left: 12px; width: 280px; max-width: calc(100vw - 24px); display: flex; flex-direction: column; align-items: flex-start; gap: 10px; pointer-events: none; z-index: 1; }
@@ -206,23 +214,45 @@ kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--line); 
 .hull-card li:hover { background: var(--line); border-radius: 6px; }
 .hull-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; background: none; border: 0; padding: 2px 0; }
 .hull-select { font-size: 11px; padding: 1px 6px; }
+/* A cluster's name is all that says what is in it, so none of it is cut off. */
+span.hull-name { white-space: normal; overflow-wrap: anywhere; cursor: default; }
 .note-small { font-size: 11px; margin: 4px 0 0; }
+.cell-size { padding-left: 23px; margin-bottom: 6px; }
+.hull-card .modes { display: flex; margin: 8px 0 4px; }
+.hull-card .modes button { flex: 1; }
+.cell-size input { display: block; width: 100%; }
 
 .save-home { position: absolute; right: 12px; bottom: 12px; z-index: 1; }
 .save-home.raised { bottom: 116px; }
 
 .row.narrow-only { display: none; }
 
+/* Not wide enough for three columns: the name and the buttons, with the search box below. */
+@media (max-width: 1200px) {
+  .viewer { --below-bar: 118px; }
+  .topbar { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
+  .title, .actions { grid-row: 1; }
+  .search { grid-column: 1 / -1; grid-row: 2; justify-self: center; width: min(440px, 100%); }
+  .settings, .settings.beside, .details { top: var(--below-bar); }
+  .settings { max-height: calc(100dvh - var(--below-bar) - 8px); }
+  .hint, .toast, .left-column { top: var(--below-bar); }
+}
+
 @media (max-width: 760px) {
   .row.narrow-only { display: flex; }
-  .topbar { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-  .search { grid-column: 1 / -1; grid-row: 2; }
+  /* The name shares a line with the buttons and takes at most two lines of its own,
+     so the bar is as tall for a long name as for a short one. */
+  .topbar { column-gap: 8px; }
+  .title { align-self: stretch; gap: 4px; padding: 0 10px 0 4px; }
+  .title h1 { font-size: 14px; line-height: 17px; white-space: normal; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .actions { height: 42px; }
+  .search { width: 100%; }
   .title p { display: none; }
   .actions .segmented { display: none; }
-  .settings, .settings.beside { top: 118px; right: 12px; z-index: 4; }
-  .hint { top: 118px; }
-  .left-column { top: 118px; bottom: 8px; left: 8px; }
-  .hull-card { max-height: 40vh; }
+  .share-button .label, .settings-button .label { display: none; }
+  .settings, .settings.beside { right: 12px; z-index: 4; }
+  .left-column { bottom: 8px; left: 8px; }
   .details { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 55vh; z-index: 3; }
   .legend-card { max-height: 40%; }
   .measure { bottom: 60px; white-space: normal; flex-wrap: wrap; width: calc(100vw - 24px); }
@@ -234,3 +264,15 @@ fieldset.lock:disabled { opacity: 0.55; }
 
 .map-card .about { font-size: 12.5px; margin-bottom: 4px; }
 .repo { display: inline-flex; align-items: center; gap: 7px; }
+
+/* Panels that a click on the heading opens and shuts: a tinted heading, edge to edge. */
+.settings header, .hull-card header { background: var(--line); }
+.settings header { margin: -8px -14px 8px; padding-right: 8px; }
+.hull-card header { margin: -10px -12px 6px; padding-right: 6px; }
+.fold-toggle, .hull-toggle { padding: 10px 14px; }
+.hull-toggle { padding: 10px 12px; }
+.settings header:has([aria-expanded="false"]) { margin-bottom: -12px; }
+.hull-card header:has([aria-expanded="false"]) { margin-bottom: -10px; }
+.legend-card { overflow: hidden; }
+.legend-toggle { background: var(--line); border-radius: 0; padding: 10px 14px; flex-shrink: 0; }
+.legend-card .legend { padding-top: 6px; }

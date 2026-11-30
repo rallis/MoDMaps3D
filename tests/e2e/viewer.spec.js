@@ -188,7 +188,7 @@ test('the address brings back the point, the group, the hulls and the settings',
     await selectBySearch(page, 'NC_002765');
     await page.locator('.term', { hasText: /^Strepsirrhini$/ }).click();
     await selectBySearch(page, 'NC_002765');
-    await page.getByLabel('Link nearest convex hulls').uncheck();
+    await page.getByLabel('Link nearest groups (centres)').uncheck();
     await expect(page).toHaveURL(/term=Taxonomy%3AStrepsirrhini/);
     await expect(page).toHaveURL(/point=\d+/);
     await expect(page).toHaveURL(/links=0/);
@@ -711,4 +711,38 @@ test('a map can switch off species photos and the image search link', async ({ p
     await expect(page.getByRole('link', { name: /NCBI/ })).toBeVisible();
     await expect(page.locator('#speciesPhoto')).toHaveCount(0);
     await expect(page.getByRole('link', { name: /Images/ })).toHaveCount(0);
+});
+
+test('a click on a panel heading minimizes it where it is, and another restores it', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await open(page, 'map=primates');
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    const panel = page.locator('.settings');
+    const before = await panel.boundingBox();
+    await page.getByRole('button', { name: 'Minimize this panel' }).click();
+    await expect(page.locator('#radius')).toBeHidden();
+    const small = await panel.boundingBox();
+    expect([small.x, small.y, small.width]).toEqual([before.x, before.y, before.width]);
+    await page.getByRole('button', { name: 'Expand this panel' }).click();
+    await expect(page.locator('#radius')).toBeVisible();
+});
+
+test('on a narrow screen a tap shows a name that is cut off, and another hides it', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await open(page, 'map=primates');
+    const heading = page.locator('.title h1');
+    const full = page.locator('.full-title');
+    await heading.click();
+    await expect(full).toHaveCount(0); // it fits, so there is nothing to show
+    await heading.evaluate((el) => (el.textContent = 'A very long map name that cannot fit in two short lines of the bar'));
+    const search = page.locator('.search');
+    const before = await search.boundingBox();
+    await heading.click();
+    await expect(full).toBeVisible();
+    expect(await search.boundingBox()).toEqual(before);
+    await heading.click();
+    await expect(full).toHaveCount(0);
+    await heading.click();
+    await page.mouse.click(180, 500);
+    await expect(full).toHaveCount(0);
 });

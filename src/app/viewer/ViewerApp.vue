@@ -2,15 +2,17 @@
 import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue';
 import { MapViewer } from '../../viewer/MapViewer.js';
 import { cgrImage, distanceFolder, findMap, isDifferences } from '../../core/catalog.js';
-import { differenceRows } from '../../io/differences.js';
+import { differenceRows, loadDifferences } from '../../io/differences.js';
+import { differenceMatrix } from '../../core/differences.js';
+import { assembleSubmatrix, submatrixFiles } from '../../core/distances.js';
 import { legendEntries } from '../../core/MoDMap.js';
-import { hasMatrix, loadDistance, loadMap, queryParams, recoverOrigin } from '../../io/mapStore.js';
+import { hasMatrix, loadDistance, loadMap, loadTexts, queryParams, recoverOrigin } from '../../io/mapStore.js';
 import { originOf, selectionId } from '../../core/subset.js';
 import { getMap } from '../../io/selectionStore.js';
 import { speciesPhoto } from '../../io/photo.js';
 import { pointsWithTerm, taxonomyRows } from '../../core/taxonomy.js';
 import { combine, pointInPolygon } from '../../core/selection.js';
-import { centroid, childGroups, clouds,hierarchy, spanningTree, startPath } from '../../core/hulls.js';
+import { centroid, childGroups, closestLinks, clouds, composition, hierarchy, pointsUnder, spanningTree, startPath } from '../../core/hulls.js';
 import { contrastColor } from '../../core/colors.js';
 import HullCard from './HullCard.vue';
 import BuildPanel from './BuildPanel.vue';
@@ -126,6 +128,10 @@ function dismissHint() {
 const open = reactive({ legend: prefs.legend ?? !phone, settings: wide && prefs.settings !== false, results: false });
 const pointHelp = ref(wide && prefs.pointHelp !== false);
 
+// Settings shrunk to its heading; opening it again always shows all of it.
+const settingsFolded = ref(false);
+watch(() => open.settings, () => (settingsFolded.value = false));
+
 function togglePanel(name, value = !open[name]) {
     open[name] = value;
     keepPref(name, value);
@@ -166,6 +172,12 @@ const title = computed(() => {
     if (mapid.startsWith('sel-')) return map.value?.caption.split('#')[0] ?? 'Your selection';
     return isLocal ? 'Your map' : mapid;
 });
+// A name cut off by the narrow top bar: a tap shows all of it, the next tap anywhere hides it.
+const fullTitle = ref(false);
+function toggleTitle(e) {
+    const heading = e.currentTarget;
+    fullTitle.value = !fullTitle.value && (heading.scrollHeight > heading.clientHeight + 1 || heading.scrollWidth > heading.clientWidth);
+}
 const subtitle = computed(() => {
     const [, material, count, distance, average] = map.value?.caption.split('#') ?? [];
     return [material, count, distance, average && average !== 'NA' ? `average length ${average}` : '']
@@ -270,13 +282,21 @@ function build(indices) {
 
 // Hulls: on by default on every map.
 const HULL_COLORS = ['#e8590c', '#7048e8', '#0ca678', '#d6336c', '#1c7ed6', '#f59f00', '#5c940d', '#495057'];
-const hulls = reactive({ on: false, path: [], links: wanted('links'), split: wanted('split'), hover: -1 });
+// The side of the cubes that decide which points are one cluster; the map is 2 wide.
+const CELL = 0.08;
+const cellSize = (value) => Math.min(0.3, Math.max(0.03, number(value, CELL)));
+// split: wrap clusters of nearby points rather than each group; mixed: clusters take no notice of the groups.
+const hulls = reactive({ on: false, path: [], links: wanted('links'),
+    split: params.split ? params.split !== '0' : prefs.split === true,
+    mixed: params.mixed ? params.mixed === '1' : prefs.mixed === true, cell: cellSize(params.hullcell ?? prefs.clusterCell), near: params.near ? params.near === '1' : prefs.near === true, hover: -1 });
 const cardFolded = ref(prefs.cardFolded ?? window.innerWidth <= 700);
 
 // A switch the person set: applied now and kept.
 function setHulls(name, value) {
     hulls[name] = value;
-    keepPref(name === 'on' ? 'hulls' : name, value);
+    // The default is not kept as a choice, so that a new default reaches everyone who never moved the slider.
+    if (name === 'cell') keepPref('clusterCell', value === CELL ? undefined : value);
+    else keepPref(name === 'on' ? 'hulls' : name, value);
 }
 
 function foldCard(value) {
@@ -291,25 +311,105 @@ const hullGroups = computed(() => {
     return { groups: groups.map((g, i) => ({ ...g, color: HULL_COLORS[i % HULL_COLORS.length] })), others };
 });
 
+// What is wrapped: shells for the scene, the points of each wrapped piece (in the shells' order),
+// and, for clusters that ignore the groups, the list of them.
+const hullShapes = computed(() => {
+    const shapes = { shells: [], pieces: [], clusters: null };
+    if (!hulls.on || !tree.value) return shapes;
+    const m = map.value;
+    const [x, y, z] = [0, 1, 2].map((axis) => settings.dims[axis]);
+    const place = (i) => {
+        const c = m.points[i].coords;
+        return [c[x - 1] || 0, c[y - 1] || 0, c[z - 1] || 0];
+    };
+    shapes.place = place;
+    const split = (indices) => {
+        const at = new Map();
+        const positions = indices.map((i) => {
+            const position = place(i);
+            at.set(position, i);
+            return position;
+        });
+        return clouds(positions, hulls.cell).map((part) => ({ positions: part, indices: part.map((p) => at.get(p)) }));
+    };
+    const add = (color, parts) => {
+        shapes.shells.push({ color, parts: parts.map((p) => p.positions) });
+        shapes.pieces.push(...parts.map((p) => p.indices));
+    };
+    if (hulls.split && hulls.mixed) {
+        const found = split(pointsUnder(tree.value, hulls.path)).sort((a, b) => b.indices.length - a.indices.length);
+        shapes.clusters = found.map((cluster, i) => {
+            const color = HULL_COLORS[i % HULL_COLORS.length];
+            add(color, [cluster]);
+            return { color, indices: cluster.indices, name: composition(tree.value, hulls.path, cluster.indices) };
+        });
+    } else {
+        for (const g of hullGroups.value.groups) {
+            add(g.color, hulls.split ? split(g.indices) : [{ positions: g.indices.map(place), indices: g.indices }]);
+        }
+    }
+    return shapes;
+});
+
 function drawHulls() {
     if (!viewer) return;
     if (!hulls.on) {
         viewer.clearHulls();
         return;
     }
-    const m = map.value;
-    const [x, y, z] = settings.dims;
-    const { groups } = hullGroups.value;
-    const shells = groups.map((g) => {
-        const positions = g.indices.map((i) => {
-            const c = m.points[i].coords;
-            return [c[x - 1] || 0, c[y - 1] || 0, c[z - 1] || 0];
-        });
-        return { color: g.color, parts: hulls.split ? clouds(positions) : [positions] };
-    });
-    const links = hulls.links ? spanningTree(groups.map((g) => centroid(m, g.indices))) : [];
-    viewer.setHulls(shells, links, hulls.hover);
+    const { shells, pieces } = hullShapes.value;
+    const links = hulls.links ? spanningTree(pieces.map((indices) => centroid(map.value, indices))) : [];
+    const { shapes, pairs } = closest.value;
+    const bridges = hulls.near && shapes === hullShapes.value ? pairs.map((p) => [shapes.place(p.from), shapes.place(p.to)]) : [];
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+    viewer.setHulls(shells, links, hulls.hover, bridges, accent);
 }
+
+// Links by closest pair read the distance matrix, only once asked for. Above these sizes it is too much for a page.
+const NEAR_LIMIT = 5000;
+const NEAR_LIMIT_DIFFERENCES = 2000; // each of these distances is worked out here
+const closest = shallowRef({ shapes: null, pairs: [] });
+const nearNote = ref('');
+let held = null; // the matrix last read: { folder, at: point -> row of it, matrix }
+
+async function matrixAmong(name, indices) {
+    if (held?.folder === name && indices.every((i) => held.at.has(i))) return held;
+    const limit = isDifferences(name) ? NEAR_LIMIT_DIFFERENCES : NEAR_LIMIT;
+    if (indices.length > limit) {
+        throw new Error(`Too many points (${indices.length.toLocaleString()}; the limit is ${limit.toLocaleString()}). Open a smaller group.`);
+    }
+    const { rows: all, size } = origin.value;
+    const rows = indices.map((i) => all[i]);
+    const onProgress = (done, total) => (nearNote.value = `Loading distances… ${done}/${total}`);
+    nearNote.value = 'Loading distances…';
+    let matrix;
+    if (isDifferences(name)) {
+        const { typical, sequences } = await loadDifferences(name, rows, { onProgress });
+        matrix = differenceMatrix(sequences, typical);
+    } else {
+        const texts = await loadTexts(submatrixFiles(name, rows, size).map((f) => f.url), { onProgress });
+        matrix = assembleSubmatrix(name, rows, size, texts);
+    }
+    held = { folder: name, at: new Map(indices.map((i, k) => [i, k])), matrix };
+    return held;
+}
+
+async function findClosest() {
+    const shapes = hullShapes.value;
+    const name = folder.value;
+    nearNote.value = '';
+    if (!hulls.near || !name || shapes.pieces.length < 2) return;
+    try {
+        const { at, matrix } = await matrixAmong(name, shapes.pieces.flat());
+        if (shapes !== hullShapes.value) return; // something else is on screen by now
+        closest.value = { shapes, pairs: closestLinks(shapes.pieces, (i, j) => matrix[at.get(i)][at.get(j)]) };
+        nearNote.value = '';
+        drawHulls();
+    } catch (e) {
+        if (shapes === hullShapes.value) nearNote.value = e.message;
+    }
+}
+watch(() => [hulls.near, hullShapes.value, folder.value], findClosest);
 
 watch(() => hulls.on, (on) => {
     if (on && !tree.value) {
@@ -318,7 +418,7 @@ watch(() => hulls.on, (on) => {
     }
     drawHulls();
 });
-watch(() => [hulls.path, hulls.links, hulls.split, hulls.hover], drawHulls);
+watch(() => [hulls.path, hulls.links, hulls.split, hulls.mixed, hulls.cell, hulls.near, hulls.hover], drawHulls);
 
 function goHulls(depth, name) {
     hulls.hover = -1;
@@ -387,7 +487,14 @@ function clearAll() {
 }
 
 // A click anywhere else closes the search results; the matches stay marked.
+// A button clicked or tapped does not keep the focus, whose outline the browser would show again later.
+// Keys leave it alone (their clicks count no presses).
+function dropFocus(e) {
+    if (e.detail) e.target.closest?.('button')?.blur();
+}
+
 function closeResults(e) {
+    if (!e.target.closest?.('.title h1, .full-title')) fullTitle.value = false;
     if (e.target.closest?.('.search')) return;
     open.results = false;
     if (document.activeElement === searchBox.value) searchBox.value.blur();
@@ -617,7 +724,15 @@ async function viewQuery({ forSharing = false } = {}) {
     if (hulls.on) {
         if (hulls.path.join('|') !== startPath(tree.value).join('|')) add('hullpath', hulls.path.join('|'));
         flag('links', hulls.links);
-        flag('split', hulls.split);
+        if (hulls.near) add('near', 1);
+        else if (stored.near === true) add('near', 0);
+        // Off unless said: a shared link says it either way.
+        if (hulls.split) add('split', 1);
+        else if (forSharing || stored.split === true) add('split', 0);
+        if (hulls.split && hulls.mixed) add('mixed', 1);
+        else if (hulls.split && (forSharing || stored.mixed === true)) add('mixed', 0);
+        // Said in a shared link too, so that the other person's own choice does not apply.
+        if (hulls.cell !== CELL || (forSharing && hulls.split)) add('hullcell', hulls.cell);
     }
     return queryString(pairs);
 }
@@ -643,7 +758,7 @@ function remember() {
 
 watch(() => [...settings.dims, settings.radius, settings.color, settings.hover, showPhotos.value, choice.value,
     open.legend, query.value, selection.value, chosenTerm.value, selected.value, pinned.value, measure.from, measure.to,
-    hulls.on, hulls.path, hulls.links, hulls.split, rebuildPairs.value], remember);
+    hulls.on, hulls.path, hulls.links, hulls.split, hulls.mixed, hulls.cell, hulls.near, rebuildPairs.value], remember);
 
 /** Applies the parts of a link that need the map to be loaded. */
 async function restore() {
@@ -855,7 +970,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="viewer">
+  <div class="viewer" @click="dropFocus">
     <div ref="stage" class="stage"></div>
 
     <p v-if="error" class="viewer-message viewer-error">{{ error }} <a href="index.html">All maps</a></p>
@@ -871,10 +986,12 @@ onBeforeUnmount(() => {
         <div class="float title">
           <a href="index.html" class="back" aria-label="All maps" title="All maps">‹</a>
           <div>
-            <h1>{{ title }}</h1>
-            <p>{{ subtitle }}</p>
+            <h1 :title="title" @click="toggleTitle">{{ title }}</h1>
+            <p :title="subtitle">{{ subtitle }}</p>
           </div>
         </div>
+
+        <p v-if="fullTitle" class="float full-title" @click="fullTitle = false">{{ title }}</p>
 
         <div class="search">
           <input id="tosearch" ref="searchBox" v-model="query" class="float" type="search" autocomplete="off"
@@ -905,47 +1022,61 @@ onBeforeUnmount(() => {
 
         <div class="actions">
           <ThemeToggle class="float" />
-          <button v-if="!isLocal || rebuildPairs" class="float" title="Copy a link to this view" @click="share">Share</button>
+          <button v-if="!isLocal || rebuildPairs" class="float with-icon share-button" aria-label="Share" title="Copy a link to this view" @click="share">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
+              <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
+            </svg>
+            <span class="label">Share</span>
+          </button>
           <button class="float" :class="{ active: selecting }" :aria-pressed="selecting" title="Draw on the map to select points (Ctrl + Alt + S)" @click="toggleSelecting">Select</button>
-          <button class="float with-icon" :class="{ active: settingsShown }" :aria-expanded="settingsShown" @click="toggleSettings">
+          <button class="float with-icon settings-button" :class="{ active: settingsShown }" :aria-expanded="settingsShown" aria-label="Settings" title="Settings" @click="toggleSettings">
             <!-- Drawn rather than typed: the text gear is much smaller than the letters. -->
             <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3" />
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
             </svg>
-            Settings
+            <span class="label">Settings</span>
           </button>
         </div>
       </header>
 
       <section v-show="settingsShown" class="float settings" :class="{ beside: !docked && details }" aria-label="View settings">
         <header>
-          <strong>Settings</strong>
+          <button class="fold-toggle" :aria-expanded="!settingsFolded" :aria-label="settingsFolded ? 'Expand this panel' : 'Minimize this panel'"
+            @click="settingsFolded = !settingsFolded">
+            Settings <span aria-hidden="true">{{ settingsFolded ? '▸' : '▾' }}</span>
+          </button>
           <button class="close" aria-label="Close settings" @click="togglePanel('settings', false)">×</button>
         </header>
-        <label v-for="(_, axis) in settings.dims" :key="axis" class="row between">
-          {{ ['X', 'Y', 'Z'][axis] }} axis
-          <select :id="`dim${axis + 1}`" v-model.number="settings.dims[axis]">
-            <option v-for="d in 5" :key="d" :value="d">Dimension {{ d }}</option>
-          </select>
-        </label>
-        <label class="row between">Point size
-          <input id="radius" v-model.number="settings.radius" type="range" min="0.005" max="0.1" step="0.005">
-        </label>
-        <label class="row between">Highlight colour <input v-model="settings.color" type="color"></label>
-        <label class="check"><input v-model="settings.hover" type="checkbox" @change="keepPref('hover', settings.hover)"> Select on mouseover</label>
-        <label class="check"><input v-model="hulls.on" type="checkbox" @change="keepPref('hulls', hulls.on)"> Convex hulls around sub-groups</label>
-        <label v-if="map?.wikipediaImagesEnabled !== false" class="check"><input v-model="showPhotos" type="checkbox"> Species photos (from Wikipedia)</label>
-        <div class="row between narrow-only">Theme <ThemeToggle /></div>
-        <button @click="viewer.resetCamera()">Reset camera</button>
-        <p class="muted help">Drag to rotate, scroll or pinch to zoom.<br><span class="keys-only">A D W S move, Q E zoom, arrows rotate.</span><span class="touch-only">Drag with two fingers to move.</span></p>
-        <button id="showShortcuts" class="link help keys-only" @click="shortcuts = true">All shortcuts: press <kbd>Shift</kbd> + <kbd>?</kbd></button>
+        <div v-show="!settingsFolded">
+          <label v-for="(_, axis) in settings.dims" :key="axis" class="row between">
+            {{ ['X', 'Y', 'Z'][axis] }} axis
+            <select :id="`dim${axis + 1}`" v-model.number="settings.dims[axis]">
+              <option v-for="d in 5" :key="d" :value="d">Dimension {{ d }}</option>
+            </select>
+          </label>
+          <label class="row between">Point size
+            <input id="radius" v-model.number="settings.radius" type="range" min="0.005" max="0.1" step="0.005">
+          </label>
+          <label class="row between">Highlight colour <input v-model="settings.color" type="color"></label>
+          <label class="check"><input v-model="settings.hover" type="checkbox" @change="keepPref('hover', settings.hover)"> Select on mouseover</label>
+          <label class="check"><input v-model="hulls.on" type="checkbox" @change="keepPref('hulls', hulls.on)"> Convex hulls around sub-groups</label>
+          <label v-if="map?.wikipediaImagesEnabled !== false" class="check"><input v-model="showPhotos" type="checkbox"> Species photos (from Wikipedia)</label>
+          <div class="row between narrow-only">Theme <ThemeToggle /></div>
+          <button @click="viewer.resetCamera()">Reset camera</button>
+          <p class="muted help">Drag to rotate, scroll or pinch to zoom.<br><span class="keys-only">A D W S move, Q E zoom, arrows rotate.</span><span class="touch-only">Drag with two fingers to move.</span></p>
+          <button id="showShortcuts" class="link help keys-only" @click="shortcuts = true">All shortcuts: press <kbd>Shift</kbd> + <kbd>?</kbd></button>
+        </div>
       </section>
 
       <div class="left-column">
       <HullCard v-if="hulls.on && tree" v-show="!selecting" :kind="tree.kind" :path="hulls.path" :groups="hullGroups.groups"
-        :others="hullGroups.others" :links="hulls.links" :split="hulls.split" :folded="cardFolded" @go="goHulls"
-        @fold="foldCard" @links="setHulls('links', $event)" @split="setHulls('split', $event)"
+        :others="hullGroups.others" :links="hulls.links" :split="hulls.split" :mixed="hulls.mixed"
+        :clusters="hullShapes.clusters" :cell="hulls.cell"
+        :matrix="!!folder" :near="hulls.near" :near-note="nearNote" @near="setHulls('near', $event)"
+        :default-cell="CELL" :folded="cardFolded" @cell="setHulls('cell', $event)" @go="goHulls"
+        @fold="foldCard" @links="setHulls('links', $event)" @split="setHulls('split', $event)" @mixed="setHulls('mixed', $event)"
         @hover="hulls.hover = $event" @select="setSelection($event.indices)" @close="setHulls('on', false)" />
 
       <section class="float legend-card">
