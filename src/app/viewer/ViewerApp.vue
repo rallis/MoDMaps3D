@@ -126,6 +126,10 @@ function dismissHint() {
 const open = reactive({ legend: prefs.legend ?? !phone, settings: wide && prefs.settings !== false, results: false });
 const pointHelp = ref(wide && prefs.pointHelp !== false);
 
+// Settings shrunk to its heading; opening it again always shows all of it.
+const settingsFolded = ref(false);
+watch(() => open.settings, () => (settingsFolded.value = false));
+
 function togglePanel(name, value = !open[name]) {
     open[name] = value;
     keepPref(name, value);
@@ -907,39 +911,44 @@ onBeforeUnmount(() => {
           <ThemeToggle class="float" />
           <button v-if="!isLocal || rebuildPairs" class="float" title="Copy a link to this view" @click="share">Share</button>
           <button class="float" :class="{ active: selecting }" :aria-pressed="selecting" title="Draw on the map to select points (Ctrl + Alt + S)" @click="toggleSelecting">Select</button>
-          <button class="float with-icon" :class="{ active: settingsShown }" :aria-expanded="settingsShown" @click="toggleSettings">
+          <button class="float with-icon settings-button" :class="{ active: settingsShown }" :aria-expanded="settingsShown" aria-label="Settings" title="Settings" @click="toggleSettings">
             <!-- Drawn rather than typed: the text gear is much smaller than the letters. -->
             <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3" />
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
             </svg>
-            Settings
+            <span class="label">Settings</span>
           </button>
         </div>
       </header>
 
       <section v-show="settingsShown" class="float settings" :class="{ beside: !docked && details }" aria-label="View settings">
         <header>
-          <strong>Settings</strong>
+          <button class="fold-toggle" :aria-expanded="!settingsFolded" :aria-label="settingsFolded ? 'Expand this panel' : 'Minimize this panel'"
+            @click="settingsFolded = !settingsFolded">
+            Settings <span aria-hidden="true">{{ settingsFolded ? '▸' : '▾' }}</span>
+          </button>
           <button class="close" aria-label="Close settings" @click="togglePanel('settings', false)">×</button>
         </header>
-        <label v-for="(_, axis) in settings.dims" :key="axis" class="row between">
-          {{ ['X', 'Y', 'Z'][axis] }} axis
-          <select :id="`dim${axis + 1}`" v-model.number="settings.dims[axis]">
-            <option v-for="d in 5" :key="d" :value="d">Dimension {{ d }}</option>
-          </select>
-        </label>
-        <label class="row between">Point size
-          <input id="radius" v-model.number="settings.radius" type="range" min="0.005" max="0.1" step="0.005">
-        </label>
-        <label class="row between">Highlight colour <input v-model="settings.color" type="color"></label>
-        <label class="check"><input v-model="settings.hover" type="checkbox" @change="keepPref('hover', settings.hover)"> Select on mouseover</label>
-        <label class="check"><input v-model="hulls.on" type="checkbox" @change="keepPref('hulls', hulls.on)"> Convex hulls around sub-groups</label>
-        <label v-if="map?.wikipediaImagesEnabled !== false" class="check"><input v-model="showPhotos" type="checkbox"> Species photos (from Wikipedia)</label>
-        <div class="row between narrow-only">Theme <ThemeToggle /></div>
-        <button @click="viewer.resetCamera()">Reset camera</button>
-        <p class="muted help">Drag to rotate, scroll or pinch to zoom.<br><span class="keys-only">A D W S move, Q E zoom, arrows rotate.</span><span class="touch-only">Drag with two fingers to move.</span></p>
-        <button id="showShortcuts" class="link help keys-only" @click="shortcuts = true">All shortcuts: press <kbd>Shift</kbd> + <kbd>?</kbd></button>
+        <div v-show="!settingsFolded">
+          <label v-for="(_, axis) in settings.dims" :key="axis" class="row between">
+            {{ ['X', 'Y', 'Z'][axis] }} axis
+            <select :id="`dim${axis + 1}`" v-model.number="settings.dims[axis]">
+              <option v-for="d in 5" :key="d" :value="d">Dimension {{ d }}</option>
+            </select>
+          </label>
+          <label class="row between">Point size
+            <input id="radius" v-model.number="settings.radius" type="range" min="0.005" max="0.1" step="0.005">
+          </label>
+          <label class="row between">Highlight colour <input v-model="settings.color" type="color"></label>
+          <label class="check"><input v-model="settings.hover" type="checkbox" @change="keepPref('hover', settings.hover)"> Select on mouseover</label>
+          <label class="check"><input v-model="hulls.on" type="checkbox" @change="keepPref('hulls', hulls.on)"> Convex hulls around sub-groups</label>
+          <label v-if="map?.wikipediaImagesEnabled !== false" class="check"><input v-model="showPhotos" type="checkbox"> Species photos (from Wikipedia)</label>
+          <div class="row between narrow-only">Theme <ThemeToggle /></div>
+          <button @click="viewer.resetCamera()">Reset camera</button>
+          <p class="muted help">Drag to rotate, scroll or pinch to zoom.<br><span class="keys-only">A D W S move, Q E zoom, arrows rotate.</span><span class="touch-only">Drag with two fingers to move.</span></p>
+          <button id="showShortcuts" class="link help keys-only" @click="shortcuts = true">All shortcuts: press <kbd>Shift</kbd> + <kbd>?</kbd></button>
+        </div>
       </section>
 
       <div class="left-column">

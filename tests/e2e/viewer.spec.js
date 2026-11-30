@@ -712,3 +712,17 @@ test('a map can switch off species photos and the image search link', async ({ p
     await expect(page.locator('#speciesPhoto')).toHaveCount(0);
     await expect(page.getByRole('link', { name: /Images/ })).toHaveCount(0);
 });
+
+test('a click on a panel heading minimizes it where it is, and another restores it', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await open(page, 'map=primates');
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    const panel = page.locator('.settings');
+    const before = await panel.boundingBox();
+    await page.getByRole('button', { name: 'Minimize this panel' }).click();
+    await expect(page.locator('#radius')).toBeHidden();
+    const small = await panel.boundingBox();
+    expect([small.x, small.y, small.width]).toEqual([before.x, before.y, before.width]);
+    await page.getByRole('button', { name: 'Expand this panel' }).click();
+    await expect(page.locator('#radius')).toBeVisible();
+});
