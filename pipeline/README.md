@@ -71,11 +71,12 @@ correlated with the exact result at 0.9999, 0.9992, 0.9989, 0.998 and 0.969 per 
 
 ## Consistent haplogroup labels
 
-Submitted labels are missing for most records and were made in many ways. Haplogrep 2.4.0 (PhyloTree 17)
+Submitted labels are missing for most records and were made in many ways. Haplogrep 3.3.2 (tree `phylotree-fu-rcrs@1.3`,
+PhyloTree 17 forensic update)
 classifies every sequence the same way:
 
 ```
-.venv/bin/python get_haplogrep.py                    # once; needs Java 8+
+.venv/bin/python get_haplogrep.py                    # once; needs Java 17+
 .venv/bin/python classify_haplogroups.py human-all   # writes work/human-all/haplogroups.tsv
 .venv/bin/python relabel_map.py human-all ../maps/json/haplogroups-2026-21209.json ../maps/json/haplogroups-haplogrep-2026-21209.json
 .venv/bin/python step3_select.py human-all --labels haplogrep --group macro --keep-unlabelled --one-species
@@ -102,6 +103,30 @@ average 73.1% of the published branches from the k-mer distance (73.0% after the
 counts of differing mutations. A branch counts only if it separates exactly the same sequences. Resampling k-mers
 overstates the support: of 281 branches found in 95% or more of resamplings, 73 are not in the published tree
 (mutations: 3 of 83). The reference is the 2016 tree, and the sequences' haplogroups come from Haplogrep.
+
+### Choice of haplogroup tree (decided 2026-11-30)
+
+Haplogrep 3 can classify with either tree. **PhyloTree 17, forensic update 1.3** is used.
+
+| | PhyloTree 17, forensic update 1.3 (used) | Mitotree 2026.05.06 |
+|---|---|---|
+| Haplogroups | About 6,400 (figure for update 1.2; none found for 1.3) | 53,588 |
+| Basis | The 2016 tree, plus maintained updates | A new tree from FamilyTreeDNA's project |
+| Released | June 2026 | Tree dated May 2026 |
+| Works with Haplogrep 3 | Yes, built in | Yes, as an add-on |
+| Standing | Long-established reference | Described in a preprint; no peer-reviewed version found |
+| Licence | MIT | CC BY-NC-ND 4.0: non-commercial, no derivatives |
+
+Why: Mitotree is far more detailed, but it is open whether "no derivatives" allows publishing maps labelled
+with it, and the map colours use only the broad group, which the extra depth barely affects.
+
+To change: ask Mitotree's authors about the licence, set `TREE` in `get_haplogrep.py`, rerun
+`classify_haplogroups.py` and `relabel_map.py`, and name the tree on the cards (`src/core/catalog.js`).
+Point positions do not change.
+
+Sources: [Mitotree preprint](https://www.biorxiv.org/content/10.64898/2026.05.28.728540v1.full),
+[Mitotree for Haplogrep](https://github.com/genebygene/mitotree),
+[forensic update tree](https://github.com/genepi/phylotree-fu-rcrs).
 
 ## Maps of many species, grouped by taxonomy
 

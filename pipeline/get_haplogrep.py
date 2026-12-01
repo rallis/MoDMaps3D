@@ -1,49 +1,47 @@
 #!/usr/bin/env python3
-"""Download Haplogrep 2.4.0 (MIT licence, includes PhyloTree 17) into work/tools/.
+"""Download Haplogrep 3 (MIT licence) into work/tools/, checked against the
+checksum of the release.
 
-It runs on Java 8 or newer. The package comes from the Bioconda channel and is
-checked against the checksum the channel publishes.
+It needs Java 17 or newer: HAPLOGREP_JAVA, a runtime unpacked under
+work/tools/jdk*/, or `java` on the PATH. The haplogroup tree is fetched by
+Haplogrep itself on first use.
 """
 import hashlib
-import json
+import io
+import os
 import ssl
 import tarfile
 import urllib.request
 
 from common import WORK
 
-NAME = "noarch/haplogrep-2.4.0-hdfd78af_0.tar.bz2"
-TARGET = WORK / "tools" / "haplogrep-2.4.0"
-JAR = TARGET / "bin" / "haplogrep.jar"
+VERSION = "3.3.2"
+TREE = "phylotree-fu-rcrs@1.3"  # PhyloTree 17, forensic update
+SHA256 = "957165143ddd7d6ad9f34cc3af56b784fc236081e031c99bea4a574d6ad70959"
+URL = f"https://github.com/genepi/haplogrep3/releases/download/v{VERSION}/haplogrep3-{VERSION}-linux.tar.gz"
+TARGET = WORK / "tools" / f"haplogrep-{VERSION}" / "app"
+JAR = TARGET / "haplogrep3.jar"  # plain Java, despite the archive's name
 
 
-def fetch(url, context):
-    with urllib.request.urlopen(url, timeout=600, context=context) as response:
-        return response.read()
+def java():
+    if os.environ.get("HAPLOGREP_JAVA"):
+        return os.environ["HAPLOGREP_JAVA"]
+    local = sorted((WORK / "tools").glob("jdk*/app/*/Contents/Home/bin/java"))
+    return str(local[-1]) if local else "java"
 
 
 def main():
     if JAR.exists():
         print(f"already there: {JAR}")
         return
-    context = ssl.create_default_context()
-    if not context.get_ca_certs():
-        context.load_verify_locations("/etc/ssl/cert.pem")
-    listing = json.loads(fetch("https://api.anaconda.org/package/bioconda/haplogrep", context))
-    expected = next(f["md5"] for f in listing["files"] if f["basename"] == NAME)
-    data = fetch("https://conda.anaconda.org/bioconda/" + NAME, context)
-    if hashlib.md5(data).hexdigest() != expected:
-        raise SystemExit("checksum does not match the published one")
+    context = ssl.create_default_context(cafile="/etc/ssl/cert.pem") if os.path.exists("/etc/ssl/cert.pem") else None
+    with urllib.request.urlopen(URL, context=context) as response:
+        archive = response.read()
+    if hashlib.sha256(archive).hexdigest() != SHA256:
+        raise SystemExit("the download does not match its checksum")
     TARGET.mkdir(parents=True, exist_ok=True)
-    archive = TARGET / "package.tar.bz2"
-    archive.write_bytes(data)
-    with tarfile.open(archive) as tar:
-        # Only the program itself.
-        member = tar.getmember("bin/haplogrep.jar")
-        if not member.isfile():
-            raise SystemExit("unexpected package contents")
-        tar.extract(member, TARGET)
-    archive.unlink()
+    with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+        tar.extractall(TARGET, filter="data")
     print(f"-> {JAR}")
 
 

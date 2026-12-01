@@ -12,7 +12,7 @@ import re
 import subprocess
 
 from common import base_accession, parser, read_json, run_dir
-from get_haplogrep import JAR
+from get_haplogrep import JAR, TREE, java
 from step2_fetch import cached, wanted
 from step4_signatures import reverse_complement
 
@@ -44,9 +44,11 @@ def agreement(submitted, called):
 
 
 def classify(records, work):
-    (work / "in.fasta").write_text("".join(f">{r['accession']}\n{r['sequence']}\n" for r in records))
-    done = subprocess.run(["java", "-Xmx4g", "-jar", str(JAR), "classify", "--in", "in.fasta", "--format", "fasta",
-                           "--phylotree", "17", "--out", "out.txt"], cwd=work, capture_output=True, text=True)
+    # Haplogrep 3 stops at the codes for three possible bases; they count as unknown.
+    three = str.maketrans("BDHVbdhv", "NNNNnnnn")
+    (work / "in.fasta").write_text("".join(f">{r['accession']}\n{r['sequence'].translate(three)}\n" for r in records))
+    done = subprocess.run([java(), "-Xmx4g", "-jar", str(JAR), "classify", "--in", "in.fasta",
+                           "--tree", TREE, "--out", "out.txt"], cwd=work, capture_output=True, text=True)
     if done.returncode:
         raise SystemExit(f"Haplogrep failed:\n{(done.stdout + done.stderr)[-2000:]}")
     with open(work / "out.txt") as f:
