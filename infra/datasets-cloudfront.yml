@@ -48,7 +48,7 @@ Resources:
                         Items: [GET, HEAD]
                     AccessControlAllowHeaders:
                         Items: ["*"]
-                    AccessControlMaxAge: 86400
+                    AccessControlMaxAgeSec: 86400
                     AccessControlAllowCredentials: false
                     OriginOverride: true
                 CustomHeadersConfig:
@@ -80,10 +80,9 @@ Resources:
                     CachePolicyId: !FindInMap [Managed, Ids, CachingOptimized]
                     ResponseHeadersPolicyId: !Ref Headers
                     Compress: true
-                # a missing file is a plain 404 (S3 answers 403 when the key is missing and ListBucket is not granted)
+                # S3 answers 403 for a missing key (no ListBucket grant); do not keep that answer long
                 CustomErrorResponses:
                     - ErrorCode: 403
-                      ResponseCode: 404
                       ErrorCachingMinTTL: 60
             Tags:
                 - Key: "app"
