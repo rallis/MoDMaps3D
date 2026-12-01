@@ -547,6 +547,11 @@ test('search matches can be built into a map', async ({ page }) => {
 });
 
 test('a map without a distance matrix says so', async ({ page }) => {
+    // Every published map has distances now, so switch them off in the map's own flags.
+    await page.route('**/maps/json/vertebrata-2026-7745.json', async (route) => {
+        const body = await (await route.fetch()).text();
+        await route.fulfill({ body: body.replace(/("distMatrixAvailable": ?)true/, '$1false') });
+    });
     await open(page, 'map=vertebrata-2026');
     await page.locator('#tosearch').fill('Crocodylia');
     await page.getByRole('button', { name: 'Build a map from these' }).click();
