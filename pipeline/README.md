@@ -66,8 +66,9 @@ The existing maps then offer measuring and "build a map from these". The files s
 
 `--one-species` matters: a few records are deposited as the other DNA strand, or are nothing like the rest,
 and since every axis is scaled to its farthest point they squash the whole map.
-Then steps 4 to 7, with `--landmarks 5000` in step 5. On 21,209 sequences that approximation
-correlated with the exact result at 0.9999, 0.9992, 0.9989, 0.998 and 0.969 per axis.
+Then steps 4 to 7, comparing every pair (since 2026-11-30). The matrix of 73,107 sequences is 21 GB on
+disk (about 15 minutes), and step 6 reads it in blocks (about 75 minutes on a 16 GB machine).
+`--landmarks 5000` in step 5 is a much faster approximation; it is not used for published maps.
 
 ## Consistent haplogroup labels
 
