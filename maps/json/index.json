@@ -127,7 +127,7 @@
   "material": "mtDNA, complete genome",
   "points": 7745,
   "groups": 11,
-  "about": "Reference mitochondrial genomes in NCBI today. No distance measuring on this map.",
+  "about": "Reference mitochondrial genomes in NCBI today.",
   "year": 2026
  },
  {
@@ -218,7 +218,7 @@
   "material": "genomic sequence",
   "points": 8036,
   "groups": 5,
-  "about": "The same five groups as “Viruses”, under today’s names, from NCBI reference genomes. No distance measuring on this map.",
+  "about": "The same five groups as “Viruses”, under today’s names, from NCBI reference genomes.",
   "year": 2026
  },
  {

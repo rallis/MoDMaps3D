@@ -12,6 +12,11 @@ const entry = (slug, file, title, category, distances = null, images = null) =>
 const HUMAN = 'human-mtdna-2026';
 const DIFFERENCES = new Set([HUMAN]);
 
+// Distance blocks too large for the repository are in a private bucket behind CloudFront (infra/),
+// under <folder>/. The folder name is the map's id.
+const DATASETS = 'https://d1lznono2rjagj.cloudfront.net/';
+const HOSTED = new Set(['vertebrata-2026-7745', 'viruses-2026-8036']);
+
 /** Whether dists/<folder> holds k-mer differences rather than a matrix. */
 export const isDifferences = (folder) => DIFFERENCES.has(folder);
 
@@ -29,8 +34,8 @@ export const CATALOG = [
     entry('protists-ptdna-2016-211', 'Protists_ptDNA.txt', 'Protists (ptDNA)', 'Kingdoms', 'protistspt', 'ptDNA'),
     entry('archaea-2016-259', 'Archaea_nDNA.txt', 'Archaea', 'Kingdoms', 'archaea', 'nDNA_archaea'),
     entry('bacteria-2016-121', 'Bacteria_nDNA.txt', 'Bacteria', 'Kingdoms', 'bacteria', 'nDNA_bacteria'),
-    // Made with pipeline/ from NCBI RefSeq on 2026-11-29; JSON only, no distances.
-    entry('vertebrata-2026-7745', null, 'Vertebrata, updated 2026', 'Kingdoms', null, 'mtDNA'),
+    // Made with pipeline/ from NCBI RefSeq on 2026-11-29; JSON only. Distances are on CloudFront (HOSTED).
+    entry('vertebrata-2026-7745', null, 'Vertebrata, updated 2026', 'Kingdoms', 'vertebrata-2026-7745', 'mtDNA'),
     entry('human-chimpanzee-2016-980', 'H.sapiens_P.troglodytes_nDNA+mtDNA.txt', 'Human and chimpanzee', 'Closely related species', 'index_animalia', 'index_animalia'),
     entry('brassica-2016-560', 'B.oleracea_B.napus_nDNA+cpDNA.txt', 'B. oleracea and B. napus', 'Closely related species', 'index_plants', 'index_plants'),
     entry('escherichia-2016-40', 'E.coli_E.fergusonii_nDNA+pDNA.txt', 'E. coli and E. fergusonii', 'Closely related species', 'index_bacteria', 'index_bacteria'),
@@ -39,8 +44,8 @@ export const CATALOG = [
     entry('viruses-subset-2-2016-1462', 'Vir2_subsetOf_Vir1.txt', 'Viruses, subset 2', 'Viruses', 'vir2', 'vir'),
     entry('viruses-subset-3-2016-984', 'Vir3_subsetOf_Vir2.txt', 'Viruses, subset 3', 'Viruses', 'vir3', 'vir'),
     entry('viruses-subset-4-2016-793', 'Vir4_subsetOf_Vir3.txt', 'Viruses, subset 4', 'Viruses', 'vir4', 'vir'),
-    // As vertebrata-2026: from NCBI RefSeq, 2026-11-29.
-    entry('viruses-2026-8036', null, 'Viruses, updated 2026', 'Viruses', null, 'vir'),
+    // As vertebrata-2026: from NCBI RefSeq, 2026-11-29; distances on CloudFront.
+    entry('viruses-2026-8036', null, 'Viruses, updated 2026', 'Viruses', 'viruses-2026-8036', 'vir'),
     entry('haplogroups-2016-7430', 'Haplogroups_All.txt', 'Human haplogroups', 'Human mitochondrial haplogroups', HUMAN),
     entry('haplogroups-african-2016-1954', 'Haplogroups_African.txt', 'African haplogroups', 'Human mitochondrial haplogroups', HUMAN),
     // Made with pipeline/ from NCBI on 2026-11-28; JSON only, no .txt. The homepage
@@ -63,8 +68,8 @@ export const CATALOG = [
 // Told apart on the homepage, where maps would otherwise look alike.
 
 export const ABOUT = {
-    'viruses-2026-8036': 'The same five groups as “Viruses”, under today’s names, from NCBI reference genomes. No distance measuring on this map.',
-    'vertebrata-2026-7745': 'Reference mitochondrial genomes in NCBI today. No distance measuring on this map.',
+    'viruses-2026-8036': 'The same five groups as “Viruses”, under today’s names, from NCBI reference genomes.',
+    'vertebrata-2026-7745': 'Reference mitochondrial genomes in NCBI today.',
     'haplogroups-2016-7430': 'The original set.',
     'haplogroups-african-2016-1954': 'The original set of African (L) haplogroups only.',
     'haplogroups-2026-21209': 'Only sequences whose NCBI record states a haplogroup, coloured by it.',
@@ -141,7 +146,7 @@ export function distanceLocation(folder, a, b, size) {
     const colEnd = colStart + BLOCK - 1;
     const columns = size < colEnd ? size - colStart + 1 : BLOCK;
     return {
-        url: `dists/${folder}/dSubMat_${rowStart}_${rowStart + BLOCK - 1}_${colStart}_${colEnd}.txt`,
+        url: `${HOSTED.has(folder) ? DATASETS : `dists/`}${folder}/dSubMat_${rowStart}_${rowStart + BLOCK - 1}_${colStart}_${colEnd}.txt`,
         line: columns * (low - rowStart) + (high - colStart),
     };
 }

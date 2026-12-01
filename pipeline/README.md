@@ -174,3 +174,13 @@ k-mer differences instead (24 MB for 73,107 sequences):
 The folder is named in `src/core/catalog.js` (`HUMAN`). A map finds its points in it by
 accession, so one folder serves every map whose sequences are all in it. Step 8 refuses
 sets too varied to gain anything, such as mixed species: those keep a matrix.
+
+## Distances kept outside the repository (Vertebrata and Viruses 2026)
+
+Their full matrices (7,745 and 8,036 sequences, about 300 MB of 100 x 100 blocks each) are too large for GitHub Pages. They sit in the private S3 bucket `modmaps3d-datasets` (us-east-1) behind CloudFront (`infra/`), under `<map id>/dSubMat_*.txt`, and the viewer reads one block at a time (`HOSTED` in `src/core/catalog.js`). To publish another map this way:
+
+1. `python write_blocks.py <run> <folder>` (needs the full matrix, step 5 without `--landmarks`).
+2. `AWS_PROFILE=<profile> aws s3 sync <folder> s3://modmaps3d-datasets/<map id> --content-type text/plain`.
+3. Add the map id to `HOSTED`, give its catalog entry that id as its distances folder, and set `distMatrixAvailable` true.
+
+If the files change, give the map a new id: they are cached for a year.
