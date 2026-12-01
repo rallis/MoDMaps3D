@@ -49,6 +49,17 @@ const experiments = computed(() => [
     ...matching(experimental.value, (m) => `${m.title} ${m.material} experimental`)
         .map((m) => ({ ...m, key: `${m.folder}/${m.slug}`, href: `load.html?mapid=${m.folder}/${m.slug}.json` })),
 ]);
+
+// Experimental maps in rows of those to be compared: a map and its filtered one
+// share a row, and maps saved or made by users come last.
+const rows = computed(() => {
+    const out = new Map();
+    for (const map of experiments.value) {
+        const row = map.folder ?? (map.slug.startsWith('haplogroups') ? map.slug.replace(/-max2unknown|-2026-\d+$/g, '') : 'others');
+        out.set(row, [...(out.get(row) ?? []), map]);
+    }
+    return [...out].map(([key, maps]) => ({ key, maps }));
+});
 </script>
 
 <template>
@@ -70,15 +81,17 @@ const experiments = computed(() => [
   </section>
   <section v-if="experiments.length" id="experimental">
     <h3 class="category">Experimental maps</h3>
-    <div class="cards">
-      <a v-for="map in experiments" :key="map.key" class="card map-card" :href="map.href">
+    <div v-for="row in rows" :key="row.key" class="cards">
+      <a v-for="map in row.maps" :key="map.key" class="card map-card" :href="map.href">
         <strong>{{ map.title }}</strong>
         <span v-if="map.about" class="about">{{ map.about }}</span>
         <span class="muted">{{ map.material }}</span>
-        <span v-if="map.local" class="muted">On this computer only</span>
         <span class="foot">
           <span class="count">{{ map.points.toLocaleString() }} points</span>
-          <span v-if="map.year" class="year" :class="{ new: isNew(map) }">{{ map.year }}</span>
+          <span class="badges">
+            <span v-if="map.local" class="year local" title="Saved on this computer; not on the published site">Local only</span>
+            <span v-if="map.year" class="year" :class="{ new: isNew(map) }">{{ map.year }}</span>
+          </span>
         </span>
       </a>
     </div>

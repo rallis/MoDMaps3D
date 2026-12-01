@@ -364,8 +364,9 @@ function drawHulls() {
     viewer.setHulls(shells, links, hulls.hover, bridges, accent);
 }
 
-// Links by closest pair read the distances, only once asked for. There is no
-// size limit: a large view takes long, so it is worked out in a worker.
+// Links by closest pair read the distances, only once asked for. A large view
+// takes long, so it is worked out in a worker, and past this size not at all.
+const NEAR_LIMIT = 10000;
 const closest = shallowRef({ shapes: null, pairs: [] });
 const nearNote = ref('');
 let held = null; // the distances last read: { folder, at: point -> row of them, data }
@@ -394,6 +395,10 @@ async function findClosest() {
     const stale = () => shapes !== hullShapes.value || !hulls.near; // something else is wanted by now
     try {
         const indices = shapes.pieces.flat();
+        if (indices.length > NEAR_LIMIT) {
+            nearNote.value = `Too many points (${indices.length.toLocaleString()}; the limit is ${NEAR_LIMIT.toLocaleString()}). Open a smaller group.`;
+            return;
+        }
         const { at, data } = await distancesAmong(name, indices);
         if (stale()) return;
         // The worker counts by row of the distances; links go back to points.

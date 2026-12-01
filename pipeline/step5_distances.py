@@ -5,8 +5,8 @@ Sequences of one species share almost every k-mer, so each one is stored as its
 difference from the majority. That gives the same numbers far faster:
     union = (|A| + |B| + |A xor B|) / 2,   distance = |A xor B| / union
 
-Full N x N matrix by default. With --landmarks L only L x N is computed, for
-maps too large for the full one (step 6 then approximates).
+Full N x N matrix by default, 4 bytes per pair on disk. With --landmarks L only
+L x N is computed (step 6 then approximates).
 """
 import time
 
@@ -15,9 +15,6 @@ import scipy.sparse as sparse
 
 from common import parser, run_dir
 from step4_signatures import load
-
-# The full matrix needs 4 bytes per pair, in memory during step 6.
-FULL_LIMIT = 40000
 
 
 class Distances:
@@ -60,8 +57,6 @@ def main():
     data, indptr, k, _ = load(directory)
     engine = Distances(data, indptr, k)
     n = engine.n
-    if not args.landmarks and n > FULL_LIMIT:
-        raise SystemExit(f"{n:,} sequences is too many for a full matrix: use --landmarks 5000")
     which = choose_landmarks(n, args.landmarks) if args.landmarks else np.arange(n)
     print(f"{len(which):,} x {n:,} distances, {len(which) * n * 4 / 1e9:.1f} GB")
     out = np.lib.format.open_memmap(directory / "distances.npy", mode="w+", dtype=np.float32, shape=(len(which), n))

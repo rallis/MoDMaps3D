@@ -92,6 +92,8 @@ pre { overflow: auto; max-height: 320px; background: var(--bg); padding: 10px; b
 /* When the map was made: blue for the originals, green for 2026. White text reads on both, in either theme. */
 .map-card .year { padding: 0 8px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #1d4ed8; color: #fff; }
 .map-card .year.new { background: #15803d; }
+.map-card .year.local { background: #b91c1c; }
+.map-card .badges { display: flex; gap: 4px; white-space: nowrap; }
 .map-card strong { font-size: 15px; }
 /* The same bottom line on every card, whatever is above it: points at the left, year at the right. */
 .map-card .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; padding-top: 8px; }

@@ -14,6 +14,9 @@ import scipy.sparse.linalg
 from common import parser, run_dir
 
 DIMENSIONS = 5
+# Above this many points the matrix stays on disk and is read in blocks.
+IN_MEMORY = 30000
+BLOCK = 2000
 
 
 def centred(squared):
@@ -41,13 +44,39 @@ def largest(squared):
     return values[order], vectors[:, order]
 
 
+def largest_on_disk(distances):
+    """largest(distances ** 2) for a matrix that does not fit in memory."""
+    n = len(distances)
+    rounds = [0]
+
+    def product(v):
+        v = np.ravel(v)
+        v = (v - v.mean()).astype(np.float32)
+        w = np.empty(n, dtype=np.float64)
+        for start in range(0, n, BLOCK):
+            block = np.array(distances[start:start + BLOCK], dtype=np.float32)
+            block *= block
+            w[start:start + len(block)] = block @ v
+        rounds[0] += 1
+        print(f"  pass {rounds[0]} over the matrix", flush=True)
+        return -0.5 * (w - w.mean())
+
+    operator = scipy.sparse.linalg.LinearOperator((n, n), matvec=product, dtype=np.float64)
+    values, vectors = scipy.sparse.linalg.eigsh(operator, k=DIMENSIONS, which="LA", tol=1e-8)
+    order = np.argsort(values)[::-1]
+    return values[order], vectors[:, order]
+
+
 def scale(points):
     low, high = points.min(axis=0), points.max(axis=0)
     return (2 * points - low - high) / np.where(high > low, high - low, 1)
 
 
 def full_mds(distances):
-    values, vectors = largest(np.square(distances))
+    if len(distances) > IN_MEMORY:
+        values, vectors = largest_on_disk(distances)
+    else:
+        values, vectors = largest(np.square(np.asarray(distances)))
     if values[-1] <= 0:
         raise ValueError("fewer than 5 positive eigenvalues")
     return scale(vectors * np.sqrt(values)), values
@@ -73,7 +102,7 @@ def main():
     distances = np.load(directory / "distances.npy", mmap_mode="r")
     landmarks = np.load(directory / "landmarks.npy")
     started = time.time()
-    points, values = landmark_mds(distances, landmarks) if len(landmarks) else full_mds(np.asarray(distances))
+    points, values = landmark_mds(distances, landmarks) if len(landmarks) else full_mds(distances)
     np.save(directory / "points.npy", points)
     print("eigenvalues:", " ".join(f"{v:.4g}" for v in values))
     print(f"{len(points):,} points in {time.time() - started:.0f} s -> {directory / 'points.npy'}")
