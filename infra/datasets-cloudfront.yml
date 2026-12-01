@@ -1,0 +1,119 @@
+AWSTemplateFormatVersion: 2010-09-09
+Description: "MoDMaps3D datasets: CloudFront distribution in front of the private bucket, with the CORS headers the site needs."
+
+# The bucket (datasets-s3.yml) is private. The distribution reads it through an Origin Access Control and
+# the bucket policy below lets only this distribution read.
+# CORS is answered by CloudFront (a response headers policy), so a cached file always carries the headers.
+# CORS names scheme, host and port, never a path: https://rallis.github.io is as specific as it gets, and
+# only the owner of that GitHub account can serve pages from it. It limits what other web pages' scripts can
+# read in a browser; it does not lock anyone out (the files are public data), and curl is not affected.
+
+Parameters:
+    BucketName:
+        Type: String
+        Default: "modmaps3d-datasets"
+    AllowedOrigins:
+        Type: CommaDelimitedList
+        Default: "https://rallis.github.io,http://127.0.0.1:8027,http://localhost:8027"
+    PriceClass:
+        Type: String
+        Default: "PriceClass_100"
+        AllowedValues: ["PriceClass_100", "PriceClass_200", "PriceClass_All"]
+
+Mappings:
+    # Managed CloudFront cache policy (the id is a global constant)
+    Managed:
+        Ids:
+            CachingOptimized: "658327ea-f89d-4fab-a63d-7e88639e58f6"
+
+Resources:
+    OriginAccess:
+        Type: AWS::CloudFront::OriginAccessControl
+        Properties:
+            OriginAccessControlConfig:
+                Name: !Sub "${BucketName}-oac"
+                OriginAccessControlOriginType: s3
+                SigningBehavior: always
+                SigningProtocol: sigv4
+
+    Headers:
+        Type: AWS::CloudFront::ResponseHeadersPolicy
+        Properties:
+            ResponseHeadersPolicyConfig:
+                Name: !Sub "${BucketName}-cors"
+                CorsConfig:
+                    AccessControlAllowOrigins:
+                        Items: !Ref AllowedOrigins
+                    AccessControlAllowMethods:
+                        Items: [GET, HEAD]
+                    AccessControlAllowHeaders:
+                        Items: ["*"]
+                    AccessControlMaxAge: 86400
+                    AccessControlAllowCredentials: false
+                    OriginOverride: true
+                CustomHeadersConfig:
+                    Items:
+                        - Header: Cache-Control
+                          Value: "public, max-age=31536000, immutable"
+                          Override: false
+
+    Distribution:
+        Type: AWS::CloudFront::Distribution
+        Properties:
+            DistributionConfig:
+                Enabled: true
+                Comment: "MoDMaps3D datasets"
+                HttpVersion: http2and3
+                IPV6Enabled: true
+                PriceClass: !Ref PriceClass
+                Origins:
+                    - Id: datasets
+                      DomainName: !Sub "${BucketName}.s3.${AWS::Region}.amazonaws.com"
+                      OriginAccessControlId: !GetAtt OriginAccess.Id
+                      S3OriginConfig:
+                          OriginAccessIdentity: ""
+                DefaultCacheBehavior:
+                    TargetOriginId: datasets
+                    ViewerProtocolPolicy: redirect-to-https
+                    AllowedMethods: [GET, HEAD, OPTIONS]
+                    CachedMethods: [GET, HEAD]
+                    CachePolicyId: !FindInMap [Managed, Ids, CachingOptimized]
+                    ResponseHeadersPolicyId: !Ref Headers
+                    Compress: true
+                # a missing file is a plain 404 (S3 answers 403 when the key is missing and ListBucket is not granted)
+                CustomErrorResponses:
+                    - ErrorCode: 403
+                      ResponseCode: 404
+                      ErrorCachingMinTTL: 60
+            Tags:
+                - Key: "app"
+                  Value: "modmaps3d"
+                - Key: "module"
+                  Value: "datasets"
+                - Key: "stage"
+                  Value: "prod"
+
+    BucketPolicy:
+        Type: AWS::S3::BucketPolicy
+        Properties:
+            Bucket: !Ref BucketName
+            PolicyDocument:
+                Version: "2012-10-17"
+                Statement:
+                    - Sid: ReadOnlyThroughThisDistribution
+                      Effect: Allow
+                      Principal:
+                          Service: cloudfront.amazonaws.com
+                      Action: "s3:GetObject"
+                      Resource: !Sub "arn:aws:s3:::${BucketName}/*"
+                      Condition:
+                          StringEquals:
+                              "AWS:SourceArn": !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
+
+Outputs:
+    DistributionId:
+        Description: "Used to invalidate the cache"
+        Value: !Ref Distribution
+    DistributionDomain:
+        Description: "The *.cloudfront.net name the site reads from"
+        Value: !GetAtt Distribution.DomainName
