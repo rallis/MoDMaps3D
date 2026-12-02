@@ -161,7 +161,6 @@ pre { overflow: auto; max-height: 320px; background: var(--bg); padding: 10px; b
 .links { display: flex; gap: 12px; margin: 6px 0; white-space: nowrap; }
 .links span { overflow: hidden; text-overflow: ellipsis; }
 .details dl { margin: 0 0 10px; }
-.details dl.fields { height: 252px; overflow-y: auto; } /* room for a long lineage */
 .details .photo figcaption { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .details dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-top: 10px; }
 .details dd { margin: 0; overflow-wrap: anywhere; }
