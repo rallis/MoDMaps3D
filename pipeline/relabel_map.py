@@ -18,6 +18,18 @@ from step3_select import grouped
 HAPLOGROUP = re.compile(r'\s*/haplogroup="([^"]*)"')
 
 
+def with_haplogrep(details, name, quality):
+    """The /key="value" text of a point with Haplogrep's call and its quality in front of the
+    submitted haplogroup, which keeps its own field. The call is shown even where it is not
+    confident enough to colour the point."""
+    submitted = HAPLOGROUP.search(details)
+    fields = [f'/haplogrep_haplogroup="{name}"', f'/haplogrep_quality="{quality:.2f}"'] if name else []
+    if submitted:
+        fields.append(f'/submitted_haplogroup="{submitted.group(1)}"')
+    rest = HAPLOGROUP.sub("", details).strip()
+    return " ".join(fields + ([rest] if rest else []))
+
+
 def relabelled(source, calls, minimum):
     """The map `source` (parsed JSON) regrouped by `calls`: accession -> (haplogroup, quality)."""
     index, accession, details = (source["labels"].index(n) for n in ("Index", "Acc", "Taxa"))
@@ -25,13 +37,8 @@ def relabelled(source, calls, minimum):
     for coords, labels in source["points"]:
         name, quality = calls.get(base_accession(labels[accession]), ("", 0.0))
         confident = bool(name) and quality >= minimum
-        submitted = HAPLOGROUP.search(labels[details])
-        fields = [f'/haplogroup="{name}"'] if confident else []
-        if submitted:
-            fields.append(f'/submitted_haplogroup="{submitted.group(1)}"')
-        rest = HAPLOGROUP.sub("", labels[details]).strip()
         labels = list(labels)
-        labels[details] = " ".join(fields + ([rest] if rest else []))
+        labels[details] = with_haplogrep(labels[details], name, quality)
         record = {"point": [coords, labels], "qualifiers": {"haplogroup": name} if confident else {}}
         (records if confident else unsure).append(record)
 
