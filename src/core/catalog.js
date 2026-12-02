@@ -26,7 +26,7 @@ export const isDifferences = (folder) => DIFFERENCES.has(folder);
 const FROM = 'Of the 63,272 in “all haplogroups, one colour”';
 const lines = (...items) => items.join('\n');
 const SERIES = [
-    ['all-one-colour', 63272, 'Human 2026 series: all haplogroups, one colour', lines('All haplogroups in one colour', 'From the 73,107 of “all records”: at most 2 unknown letters (not A, C, G, T)', 'At least 16,400 letters', 'Haplogrep 3.3.2 quality 0.8 or more', 'Coloured by the Haplogrep haplogroup, not the submitted one')],
+    ['all-one-colour', 63272, 'Human 2026 series: all haplogroups, one colour', lines('Every full-length human mtDNA in NCBI (73,107)', 'At most 2 unknown letters (not A, C, G, T)', 'At least 16,400 letters', 'Haplogrep 3.3.2 quality 0.8 or more', 'All haplogroups in one colour, coloured by the Haplogrep haplogroup, not the submitted one')],
     ['all-three-colours', 63272, 'Human 2026 series: all haplogroups, three colours', lines('The same points and places as “all haplogroups, one colour”', 'Three colours: L; H U B T J K I R A W V X N P F S Y O; M C D Q E Z G')],
     ['african', 7895, 'Human 2026 series: African, L0 to L6', lines('Only the African haplogroups L0 to L6', FROM)],
     ['l2-l3-l4-l6', 4901, 'Human 2026 series: L2, L3, L4 and L6', lines('Only L2, L3, L4 and L6', FROM)],
@@ -93,8 +93,8 @@ export const ABOUT = {
     'vertebrata-2026-7745': 'Reference mitochondrial genomes in NCBI today.',
     'haplogroups-2016-7430': 'The original set.',
     'haplogroups-african-2016-1954': 'The original set of African (L) haplogroups only.',
-    'haplogroups-all-haplogrep-2026-73107': lines('Every full-length human sequence in NCBI', 'Coloured by the Haplogrep 3.3.2 haplogroup (PhyloTree 17, forensic update 1.3), not the submitted one', 'Grey: Haplogrep quality below 0.8'),
-    'haplogroups-all-max2unknown-haplogrep-2026-66515': lines('From the 73,107 of “all records”', 'At most 2 unknown letters (not A, C, G, T)', 'At least 16,400 letters', 'Coloured by the Haplogrep 3.3.2 haplogroup, not the submitted one', 'Grey: Haplogrep quality below 0.8'),
+    'haplogroups-all-haplogrep-2026-73107': lines('Every full-length human mtDNA in NCBI (73,107)', 'Coloured by the Haplogrep 3.3.2 haplogroup (PhyloTree 17, forensic update 1.3), not the submitted one', 'Grey: Haplogrep quality below 0.8'),
+    'haplogroups-all-max2unknown-haplogrep-2026-66515': lines('Every full-length human mtDNA in NCBI (73,107)', 'At most 2 unknown letters (not A, C, G, T)', 'At least 16,400 letters', 'Coloured by the Haplogrep 3.3.2 haplogroup, not the submitted one', 'Grey: Haplogrep quality below 0.8'),
 };
 
 // The originals are the 2016 work; the maps without an old file name were made in 2026.

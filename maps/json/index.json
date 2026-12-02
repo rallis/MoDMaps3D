@@ -251,7 +251,7 @@
   "material": "mtDNA, complete genome",
   "points": 73107,
   "groups": 4,
-  "about": "Every full-length human sequence in NCBI\nColoured by the Haplogrep 3.3.2 haplogroup (PhyloTree 17, forensic update 1.3), not the submitted one\nGrey: Haplogrep quality below 0.8",
+  "about": "Every full-length human mtDNA in NCBI (73,107)\nColoured by the Haplogrep 3.3.2 haplogroup (PhyloTree 17, forensic update 1.3), not the submitted one\nGrey: Haplogrep quality below 0.8",
   "year": 2026
  },
  {
@@ -262,7 +262,7 @@
   "material": "mtDNA, complete genome",
   "points": 66515,
   "groups": 4,
-  "about": "From the 73,107 of “all records”\nAt most 2 unknown letters (not A, C, G, T)\nAt least 16,400 letters\nColoured by the Haplogrep 3.3.2 haplogroup, not the submitted one\nGrey: Haplogrep quality below 0.8",
+  "about": "Every full-length human mtDNA in NCBI (73,107)\nAt most 2 unknown letters (not A, C, G, T)\nAt least 16,400 letters\nColoured by the Haplogrep 3.3.2 haplogroup, not the submitted one\nGrey: Haplogrep quality below 0.8",
   "year": 2026
  },
  {
@@ -273,7 +273,7 @@
   "material": "mtDNA, complete genome",
   "points": 63272,
   "groups": 1,
-  "about": "All haplogroups in one colour\nFrom the 73,107 of “all records”: at most 2 unknown letters (not A, C, G, T)\nAt least 16,400 letters\nHaplogrep 3.3.2 quality 0.8 or more\nColoured by the Haplogrep haplogroup, not the submitted one",
+  "about": "Every full-length human mtDNA in NCBI (73,107)\nAt most 2 unknown letters (not A, C, G, T)\nAt least 16,400 letters\nHaplogrep 3.3.2 quality 0.8 or more\nAll haplogroups in one colour, coloured by the Haplogrep haplogroup, not the submitted one",
   "year": 2026
  },
  {
