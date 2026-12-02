@@ -264,6 +264,8 @@ fieldset.lock { border: 0; margin: 0; padding: 0; min-width: 0; }
 fieldset.lock:disabled { opacity: 0.55; }
 
 .map-card .about { font-size: 12.5px; margin-bottom: 4px; }
+.map-card ul.about { margin: 0 0 4px; padding-left: 16px; }
+.map-card ul.about li { margin: 1px 0; }
 .repo { display: inline-flex; align-items: center; gap: 7px; }
 
 /* Panels that a click on the heading opens and shuts: a tinted heading, edge to edge. */
