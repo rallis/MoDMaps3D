@@ -225,7 +225,7 @@ def export(name):
         "groups": [{"size": len(g[2]), "color": g[1]} for g in groups],
         "legend": [{"label": g[0], "color": g[1]} for g in groups],
         "labels": ["Index", "Acc", "Name", "Length", "Taxa"],
-        "cgrsAvailable": False, "distMatrixAvailable": True, "wikipediaImagesEnabled": True, "googleImagesEnabled": True,
+        "cgrsAvailable": False, "distMatrixAvailable": True, "wikipediaImagesEnabled": False, "googleImagesEnabled": True,
         "caption": f"{title}#mtDNA, complete genome#{count:,} sequences#{method}#{average:,}",
     }
     lines = []
