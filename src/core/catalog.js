@@ -23,7 +23,7 @@ export const isDifferences = (folder) => DIFFERENCES.has(folder);
 // The 2016 haplogroup series, redone in 2026 (pipeline/haplogroup_series.py): [name, points, title, what].
 // Each is its own run, with its own distances and positions, not a part cut out of a larger map.
 // A card's text is one line per criterion, separated by newlines; the homepage shows them as bullets.
-const FROM = 'From “all haplogroups, one colour” (63,272)';
+const FROM = 'From map “all haplogroups, one colour”';
 const lines = (...items) => items.join('\n');
 const SERIES = [
     ['all-one-colour', 63272, 'Human 2026 series: all haplogroups, one colour', lines('Every full-length human mtDNA (73,107)', 'At most 2 unknown letters (not A, C, G, T)', 'At least 16,400 letters', 'Haplogroup worked out by Haplogrep 3.3.2 (not the submitted one), quality 0.8 or more', 'All haplogroups in one colour')],
