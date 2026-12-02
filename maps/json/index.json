@@ -288,17 +288,6 @@
   "year": 2026
  },
  {
-  "slug": "haplogroups-max2unknown-2026-20782",
-  "title": "Human 2026: stated haplogroup, ≤2 unknown letters",
-  "category": "Human mitochondrial haplogroups",
-  "subject": "Human haplogroups, up to two unknown bases (Nov 2026)",
-  "material": "mtDNA, complete genome",
-  "points": 20782,
-  "groups": 3,
-  "about": "Leaves out sequences with more than two unknown letters (not A, C, G or T), so gaps in the data matter less.",
-  "year": 2026
- },
- {
   "slug": "haplogroups-max2unknown-haplogrep-2026-20782",
   "title": "Human 2026: stated haplogroup, ≤2 unknown letters, Haplogrep colours",
   "category": "Human mitochondrial haplogroups",
@@ -306,7 +295,7 @@
   "material": "mtDNA, complete genome",
   "points": 20782,
   "groups": 4,
-  "about": "Same points as “stated haplogroup, ≤2 unknown letters”, coloured by the haplogroup Haplogrep 3.3.2 works out (PhyloTree 17, forensic update 1.3), not what each submitter wrote; grey where its quality score is below 0.8 (on a 0 to 1 scale).",
+  "about": "Sequences whose NCBI record states a haplogroup, with at most two unknown letters, coloured by the haplogroup Haplogrep 3.3.2 works out (PhyloTree 17, forensic update 1.3), not what each submitter wrote; grey where its quality score is below 0.8 (on a 0 to 1 scale).",
   "year": 2026
  },
  {
