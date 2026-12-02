@@ -1,0 +1,33 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MoDMaps3D - Three Dimensional Molecular Distance Maps</title>
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-R0H3YXMEBS"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    // Search text, selections and camera positions live in the address: send only which map it is,
+    // and what says where a visitor came from.
+    function gaAddress(address) {
+      var url = new URL(address);
+      if (url.origin !== location.origin) return address;
+      var keep = url.search.slice(1).split('&').filter(function (p) { return /^(map|mapid|utm_[a-z]+|gclid)=/.test(p); });
+      return url.origin + url.pathname + (keep.length ? '?' + keep.join('&') : '');
+    }
+    gtag('config', 'G-R0H3YXMEBS', {
+      page_location: gaAddress(location.href),
+      page_referrer: document.referrer ? gaAddress(document.referrer) : ''
+    });
+  </script>
+  <script type="module" crossorigin src="./assets/load-DiVnnut4.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/style-TpYa4H2R.js">
+  <link rel="stylesheet" crossorigin href="./assets/style-CCOA1w_h.css">
+</head>
+<body>
+  <div id="app"></div>
+</body>
+</html>

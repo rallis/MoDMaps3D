@@ -1,0 +1,46 @@
+{
+  "maps": [
+    {
+      "category": "Kingdoms",
+      "files": [
+        "Animalia_mtDNA_Vertebrata.txt",
+        "Animalia_mtDNA_Ins_Mam_Amph.txt",
+        "Animalia_mtDNA_ClassMammalia.txt",
+        "Animalia_mtDNA_ClassAmphibia.txt",
+        "Animalia_mtDNA_ClassInsecta.txt",
+        "Animalia_mtDNA_OrderPrimates.txt",
+        "Fungi_mtDNA.txt",
+        "Plants_mtDNA.txt",
+        "Protists_mtDNA.txt",
+        "Protists_ptDNA.txt",
+        "Archaea_nDNA.txt",
+        "Bacteria_nDNA.txt"
+      ]
+    },
+    {
+      "category": "Closely Related Species - Composite Genomic Signatures",
+      "files": [
+        "H.sapiens_P.troglodytes_nDNA+mtDNA.txt",
+        "B.oleracea_B.napus_nDNA+cpDNA.txt",
+        "E.coli_E.fergusonii_nDNA+pDNA.txt"
+      ]
+    },
+    {
+      "category": "Viruses",
+      "files": [
+        "Viruses_HIV1.txt",
+        "Vir1_NCBI.txt",
+        "Vir2_subsetOf_Vir1.txt",
+        "Vir3_subsetOf_Vir2.txt",
+        "Vir4_subsetOf_Vir3.txt"
+      ]
+    },
+    {
+      "category": "Human Mitochondrial Haplogroups",
+      "files": [
+        "Haplogroups_All.txt",
+        "Haplogroups_African.txt"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+AWSTemplateFormatVersion: 2010-09-09
+Description: "MoDMaps3D datasets bucket: private, read only through CloudFront (datasets-cloudfront.yml)."
+
+# One stage only: prod. The bucket is never public; the distribution reads it through an Origin Access Control.
+# Retained if the stack is deleted, so the uploaded files are not lost.
+
+Parameters:
+    BucketName:
+        Type: String
+        Default: "modmaps3d-datasets"
+
+Resources:
+    DatasetsBucket:
+        Type: AWS::S3::Bucket
+        DeletionPolicy: Retain
+        UpdateReplacePolicy: Retain
+        Properties:
+            BucketName: !Ref BucketName
+            PublicAccessBlockConfiguration:
+                BlockPublicAcls: true
+                BlockPublicPolicy: true
+                IgnorePublicAcls: true
+                RestrictPublicBuckets: true
+            BucketEncryption:
+                ServerSideEncryptionConfiguration:
+                    - ServerSideEncryptionByDefault:
+                          SSEAlgorithm: AES256
+            Tags:
+                - Key: "app"
+                  Value: "modmaps3d"
+                - Key: "module"
+                  Value: "datasets"
+                - Key: "stage"
+                  Value: "prod"
+
+Outputs:
+    BucketName:
+        Value: !Ref DatasetsBucket
+    BucketArn:
+        Value: !GetAtt DatasetsBucket.Arn
