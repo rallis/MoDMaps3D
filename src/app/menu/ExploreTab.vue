@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import { loadJson, queryParams } from '../../io/mapStore.js';
+import { loadJson } from '../../io/mapStore.js';
 
 const maps = ref([]);
 // Maps made by users of the site: published ones in maps/custom/, and those
@@ -29,8 +29,6 @@ onMounted(async () => {
     }
 });
 
-// ?dev=true also lists the maps made in 2026.
-const dev = queryParams().dev === 'true';
 const isNew = (m) => m.year >= 2026;
 const matching = (list, text) => {
     const needle = filter.value.trim().toLowerCase();
@@ -38,13 +36,13 @@ const matching = (list, text) => {
 };
 const words = (m) => `${m.title} ${m.subject} ${m.material} ${m.category} ${m.about ?? ''} ${m.year}`;
 
-// 2026 maps (shown with ?dev=true) join their category after the older maps; the
+// 2026 maps join their category after the older maps; the
 // human haplogroup ones go in rows of their own, a map and its filtered one together.
 const rowOf = (m) => (m.slug.startsWith('haplogroups-series') ? 'series' : m.slug.replace(/-max2unknown|-2026-\d+$/g, ''));
 const isHaplo2026 = (m) => isNew(m) && m.slug.startsWith('haplogroups');
 
 const categories = computed(() => {
-    const shown = matching(maps.value.filter((m) => dev || !isNew(m)), words);
+    const shown = matching(maps.value, words);
     return [...new Set(shown.map((m) => m.category))].map((name) => {
         const inCategory = shown.filter((m) => m.category === name);
         const rows = [{ key: 'main', maps: inCategory.filter((m) => !isHaplo2026(m)) }];
