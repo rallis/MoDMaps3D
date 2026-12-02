@@ -2,7 +2,7 @@
 """A copy of a human map with Haplogrep's haplogroups: the same points in the same
 places, coloured and grouped by classify_haplogroups.py's calls.
 
-    .venv/bin/python relabel_map.py human-all ../maps/json/haplogroups-all-max2unknown-2026-66515.json ../maps/json/haplogroups-all-max2unknown-haplogrep-2026-66515.json
+    .venv/bin/python relabel_map.py human-all <plain map>.json <new Haplogrep map>.json
 
 The run named first is the one holding haplogroups.tsv. The submitted label is kept
 with each point. Calls under --min-quality are shown as not confident.

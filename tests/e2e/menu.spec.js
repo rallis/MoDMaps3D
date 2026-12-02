@@ -165,7 +165,7 @@ test('the 2026 maps are listed only with ?dev=true, and their links still work',
     await expect(page.getByRole('link', { name: /^Primates/ })).toBeVisible();
     await expect(page.locator('.map-card .year.new')).toHaveCount(0);
     await page.goto('/index.html?dev=true');
-    await expect(page.locator('#experimental .map-card .year.new')).toHaveCount(27);
+    await expect(page.locator('#experimental .map-card .year.new')).toHaveCount(22);
     await page.locator('#experimental').getByRole('link', { name: /^Vertebrata, updated 2026/ }).click();
     await page.waitForFunction(() => window.modmaps);
 });

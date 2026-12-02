@@ -79,7 +79,7 @@ classifies every sequence the same way:
 ```
 .venv/bin/python get_haplogrep.py                    # once; needs Java 17+
 .venv/bin/python classify_haplogroups.py human-all   # writes work/human-all/haplogroups.tsv
-.venv/bin/python relabel_map.py human-all ../maps/json/haplogroups-all-max2unknown-2026-66515.json ../maps/json/haplogroups-all-max2unknown-haplogrep-2026-66515.json
+.venv/bin/python relabel_map.py human-all <plain map>.json <new Haplogrep map>.json
 .venv/bin/python step3_select.py human-all --labels haplogrep --group macro --keep-unlabelled --one-species
 ```
 
