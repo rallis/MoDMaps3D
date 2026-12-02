@@ -29,7 +29,7 @@ onMounted(async () => {
     }
 });
 
-// ?dev=true also lists the experimental maps, among them those made in 2026.
+// ?dev=true also lists the maps made in 2026.
 const dev = queryParams().dev === 'true';
 const isNew = (m) => m.year >= 2026;
 const matching = (list, text) => {
@@ -38,26 +38,31 @@ const matching = (list, text) => {
 };
 const words = (m) => `${m.title} ${m.subject} ${m.material} ${m.category} ${m.about ?? ''} ${m.year}`;
 
+// 2026 maps (shown with ?dev=true) join their category after the older maps; the
+// human haplogroup ones go in rows of their own, a map and its filtered one together.
+const rowOf = (m) => (m.slug.startsWith('haplogroups-series') ? 'series' : m.slug.replace(/-max2unknown|-2026-\d+$/g, ''));
+const isHaplo2026 = (m) => isNew(m) && m.slug.startsWith('haplogroups');
+
 const categories = computed(() => {
-    const shown = matching(maps.value.filter((m) => !isNew(m)), words);
-    return [...new Set(shown.map((m) => m.category))].map((name) => ({ name, maps: shown.filter((m) => m.category === name) }));
+    const shown = matching(maps.value.filter((m) => dev || !isNew(m)), words);
+    return [...new Set(shown.map((m) => m.category))].map((name) => {
+        const inCategory = shown.filter((m) => m.category === name);
+        const rows = [{ key: 'main', maps: inCategory.filter((m) => !isHaplo2026(m)) }];
+        for (const m of inCategory.filter(isHaplo2026)) {
+            const key = rowOf(m);
+            const row = rows.find((r) => r.key === key);
+            if (row) row.maps.push(m); else rows.push({ key, maps: [m] });
+        }
+        return { name, rows };
+    });
 });
 
-const experiments = computed(() => [
-    ...matching(dev ? maps.value.filter(isNew) : [], (m) => `${words(m)} experimental`)
-        .map((m) => ({ ...m, key: m.slug, href: `load.html?map=${m.slug}` })),
-    ...matching(experimental.value, (m) => `${m.title} ${m.material} experimental`)
-        .map((m) => ({ ...m, key: `${m.folder}/${m.slug}`, href: `load.html?mapid=${m.folder}/${m.slug}.json` })),
-]);
+const experiments = computed(() => matching(experimental.value, (m) => `${m.title} ${m.material} experimental`)
+    .map((m) => ({ ...m, key: `${m.folder}/${m.slug}`, href: `load.html?mapid=${m.folder}/${m.slug}.json` })));
 
-// Experimental maps in rows of those to be compared: a map and its filtered one
-// share a row, and maps saved or made by users come last.
 const rows = computed(() => {
     const out = new Map();
-    for (const map of experiments.value) {
-        const row = map.folder ?? (map.slug.startsWith('haplogroups-series') ? 'series' : map.slug.startsWith('haplogroups') ? map.slug.replace(/-max2unknown|-2026-\d+$/g, '') : 'others');
-        out.set(row, [...(out.get(row) ?? []), map]);
-    }
+    for (const map of experiments.value) out.set(map.folder, [...(out.get(map.folder) ?? []), map]);
     return [...out].map(([key, maps]) => ({ key, maps }));
 });
 </script>
@@ -67,8 +72,8 @@ const rows = computed(() => {
   <p v-if="error" class="problem">{{ error }}</p>
   <section v-for="category in categories" :key="category.name">
     <h3 class="category">{{ category.name }}</h3>
-    <div class="cards">
-      <a v-for="map in category.maps" :key="map.slug" class="card map-card" :href="`load.html?map=${map.slug}`">
+    <div v-for="row in category.rows" :key="row.key" class="cards">
+      <a v-for="map in row.maps" :key="map.slug" class="card map-card" :href="`load.html?map=${map.slug}`">
         <strong>{{ map.title }}</strong>
         <ul v-if="map.about && map.about.includes('\n')" class="about"><li v-for="line in map.about.split('\n')" :key="line">{{ line }}</li></ul>
         <span v-else-if="map.about" class="about">{{ map.about }}</span>
