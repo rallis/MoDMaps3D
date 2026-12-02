@@ -160,12 +160,9 @@ test('each tab has an address that survives a reload and the back button', async
     await expect(page.locator('#seq0')).toBeVisible();
 });
 
-test('the 2026 maps are listed only with ?dev=true, and their links still work', async ({ page }) => {
+test('the 2026 maps are listed in their sections, and their links work', async ({ page }) => {
     await page.goto('/index.html');
-    await expect(page.getByRole('link', { name: /^Primates/ })).toBeVisible();
-    await expect(page.locator('.map-card .year.new')).toHaveCount(0);
-    await page.goto('/index.html?dev=true');
-    await expect(page.locator('#experimental .map-card .year.new')).toHaveCount(21);
-    await page.locator('#experimental').getByRole('link', { name: /^Vertebrata, updated 2026/ }).click();
+    await expect(page.locator('.map-card .year.new')).toHaveCount(21);
+    await page.getByRole('link', { name: /^Vertebrata, updated 2026/ }).click();
     await page.waitForFunction(() => window.modmaps);
 });
