@@ -27,7 +27,7 @@ const FROM = 'Of the 63,272 in “all haplogroups, one colour”';
 const lines = (...items) => items.join('\n');
 const SERIES = [
     ['all-one-colour', 63272, 'Human 2026 series: all haplogroups, one colour', lines('Every full-length human mtDNA (73,107)', 'At most 2 unknown letters (not A, C, G, T)', 'At least 16,400 letters', 'Haplogroup worked out by Haplogrep 3.3.2 (not the submitted one), quality 0.8 or more', 'All haplogroups in one colour')],
-    ['all-three-colours', 63272, 'Human 2026 series: all haplogroups, three colours', lines('The same map as “all haplogroups, one colour”', 'Green: L', 'Blue: H U B T J K I R A W V X N P F S Y O', 'Red: M C D Q E Z G')],
+    ['all-three-colours', 63272, 'Human 2026 series: all haplogroups, three colours', lines('From the same map as “all haplogroups, one colour”', 'Green: L', 'Blue: H U B T J K I R A W V X N P F S Y O', 'Red: M C D Q E Z G')],
     ['african', 7895, 'Human 2026 series: African, L0 to L6', lines('Only the African haplogroups L0 to L6', FROM)],
     ['l2-l3-l4-l6', 4901, 'Human 2026 series: L2, L3, L4 and L6', lines('Only L2, L3, L4 and L6', FROM)],
     ['l3-l4-l6', 3061, 'Human 2026 series: L3, L4 and L6', lines('Only L3, L4 and L6', FROM)],
