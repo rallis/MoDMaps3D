@@ -23,26 +23,26 @@ export const isDifferences = (folder) => DIFFERENCES.has(folder);
 // The 2016 haplogroup series, redone in 2026 (pipeline/haplogroup_series.py): [name, points, title, what].
 // Each is its own run, with its own distances and positions, not a part cut out of a larger map.
 // A card's text is one line per criterion, separated by newlines; the homepage shows them as bullets.
-const FROM = 'Of the 63,272 in “all haplogroups, one colour”';
+const FROM = 'From “all haplogroups, one colour” (63,272)';
 const lines = (...items) => items.join('\n');
 const SERIES = [
     ['all-one-colour', 63272, 'Human 2026 series: all haplogroups, one colour', lines('Every full-length human mtDNA (73,107)', 'At most 2 unknown letters (not A, C, G, T)', 'At least 16,400 letters', 'Haplogroup worked out by Haplogrep 3.3.2 (not the submitted one), quality 0.8 or more', 'All haplogroups in one colour')],
     ['all-three-colours', 63272, 'Human 2026 series: all haplogroups, three colours', lines('From the same map as “all haplogroups, one colour”', 'Green: L', 'Blue: H U B T J K I R A W V X N P F S Y O', 'Red: M C D Q E Z G')],
-    ['african', 7895, 'Human 2026 series: African, L0 to L6', lines('Only the African haplogroups L0 to L6', FROM)],
-    ['l2-l3-l4-l6', 4901, 'Human 2026 series: L2, L3, L4 and L6', lines('Only L2, L3, L4 and L6', FROM)],
-    ['l3-l4-l6', 3061, 'Human 2026 series: L3, L4 and L6', lines('Only L3, L4 and L6', FROM)],
-    ['l4-l6', 223, 'Human 2026 series: L4 and L6', lines('Only L4 and L6', FROM)],
-    ['asian', 14525, 'Human 2026 series: Asian branch, M C D Q E Z G', lines('Only the Asian branch: M, C, D, Q, E, Z and G', FROM)],
-    ['m-d-e-g', 11049, 'Human 2026 series: M, D, E and G', lines('Only M, D, E and G', FROM)],
-    ['m-e-g', 7857, 'Human 2026 series: M, E and G', lines('Only M, E and G', FROM)],
-    ['eurasian-1', 40852, 'Human 2026 series: Eurasian 1, all Eurasian letters', lines('Only the Eurasian letters H U B T J K I R A W V X N P F S Y O', FROM)],
-    ['eurasian-2', 35443, 'Human 2026 series: Eurasian 2, without T and J', lines('The Eurasian letters without T and J', FROM)],
-    ['eurasian-3', 32471, 'Human 2026 series: Eurasian 3, also without K and I', lines('The Eurasian letters without T, J, K and I', FROM)],
-    ['eurasian-4', 27091, 'Human 2026 series: Eurasian 4, also without U', lines('The Eurasian letters without T, J, K, I and U', FROM)],
-    ['eurasian-5', 18799, 'Human 2026 series: Eurasian 5, also without B, A and W', lines('The Eurasian letters without T, J, K, I, U, B, A and W', FROM)],
-    ['eurasian-6', 17135, 'Human 2026 series: Eurasian 6, also without X and N', lines('The Eurasian letters without T, J, K, I, U, B, A, W, X and N', FROM)],
-    ['eurasian-7', 15725, 'Human 2026 series: Eurasian 7, also without R', lines('Only H V P F S Y O: the Eurasian letters without T, J, K, I, U, B, A, W, X, N and R', FROM)],
-    ['h-subgroups', 11641, 'Human 2026 series: H sub-groups', lines('Only haplogroup H, in its sub-groups H1 to H9, HV and H itself', FROM)],
+    ['african', 7895, 'Human 2026 series: African, L0 to L6', lines(FROM, 'Only the African haplogroups L0 to L6')],
+    ['l2-l3-l4-l6', 4901, 'Human 2026 series: L2, L3, L4 and L6', lines(FROM, 'Only L2, L3, L4 and L6')],
+    ['l3-l4-l6', 3061, 'Human 2026 series: L3, L4 and L6', lines(FROM, 'Only L3, L4 and L6')],
+    ['l4-l6', 223, 'Human 2026 series: L4 and L6', lines(FROM, 'Only L4 and L6')],
+    ['asian', 14525, 'Human 2026 series: Asian branch, M C D Q E Z G', lines(FROM, 'Only the Asian branch: M, C, D, Q, E, Z and G')],
+    ['m-d-e-g', 11049, 'Human 2026 series: M, D, E and G', lines(FROM, 'Only M, D, E and G')],
+    ['m-e-g', 7857, 'Human 2026 series: M, E and G', lines(FROM, 'Only M, E and G')],
+    ['eurasian-1', 40852, 'Human 2026 series: Eurasian 1, all Eurasian letters', lines(FROM, 'Only the Eurasian letters H U B T J K I R A W V X N P F S Y O')],
+    ['eurasian-2', 35443, 'Human 2026 series: Eurasian 2, without T and J', lines(FROM, 'The Eurasian letters without T and J')],
+    ['eurasian-3', 32471, 'Human 2026 series: Eurasian 3, also without K and I', lines(FROM, 'The Eurasian letters without T, J, K and I')],
+    ['eurasian-4', 27091, 'Human 2026 series: Eurasian 4, also without U', lines(FROM, 'The Eurasian letters without T, J, K, I and U')],
+    ['eurasian-5', 18799, 'Human 2026 series: Eurasian 5, also without B, A and W', lines(FROM, 'The Eurasian letters without T, J, K, I, U, B, A and W')],
+    ['eurasian-6', 17135, 'Human 2026 series: Eurasian 6, also without X and N', lines(FROM, 'The Eurasian letters without T, J, K, I, U, B, A, W, X and N')],
+    ['eurasian-7', 15725, 'Human 2026 series: Eurasian 7, also without R', lines(FROM, 'Only H V P F S Y O: the Eurasian letters without T, J, K, I, U, B, A, W, X, N and R')],
+    ['h-subgroups', 11641, 'Human 2026 series: H sub-groups', lines(FROM, 'Only haplogroup H, in its sub-groups H1 to H9, HV and H itself')],
 ];
 const seriesId = ([name, points]) => `haplogroups-series-${name}-2026-${points}`;
 
