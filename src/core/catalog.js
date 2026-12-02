@@ -26,7 +26,7 @@ export const isDifferences = (folder) => DIFFERENCES.has(folder);
 const FROM = 'Of the 63,272 in “all haplogroups, one colour”';
 const lines = (...items) => items.join('\n');
 const SERIES = [
-    ['all-one-colour', 63272, 'Human 2026 series: all haplogroups, one colour', lines('All haplogroups in one colour: the 2016 “Human haplogroups” map redone', 'From the 73,107 of “all records”: at most 2 unknown letters (not A, C, G, T)', 'At least 16,400 letters', 'Haplogrep 3.3.2 quality 0.8 or more', 'Coloured by the Haplogrep haplogroup, not the submitted one')],
+    ['all-one-colour', 63272, 'Human 2026 series: all haplogroups, one colour', lines('All haplogroups in one colour', 'From the 73,107 of “all records”: at most 2 unknown letters (not A, C, G, T)', 'At least 16,400 letters', 'Haplogrep 3.3.2 quality 0.8 or more', 'Coloured by the Haplogrep haplogroup, not the submitted one')],
     ['all-three-colours', 63272, 'Human 2026 series: all haplogroups, three colours', lines('The same points and places as “all haplogroups, one colour”', 'Three colours: L; H U B T J K I R A W V X N P F S Y O; M C D Q E Z G')],
     ['african', 7895, 'Human 2026 series: African, L0 to L6', lines('Only the African haplogroups L0 to L6', FROM)],
     ['l2-l3-l4-l6', 4901, 'Human 2026 series: L2, L3, L4 and L6', lines('Only L2, L3, L4 and L6', FROM)],
