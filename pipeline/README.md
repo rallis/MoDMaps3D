@@ -184,3 +184,13 @@ Their full matrices (7,745 and 8,036 sequences, about 300 MB of 100 x 100 blocks
 3. Add the map id to `HOSTED`, give its catalog entry that id as its distances folder, and set `distMatrixAvailable` true.
 
 If the files change, give the map a new id: they are cached for a year.
+
+## The 2026 haplogroup series (17 maps)
+
+`haplogroup_series.py` redoes the 2016 series (all haplogroups, African, Asian, Eurasian 1 to 7, H sub-groups ...). Base set: the sequences of `human-all-clean2` (up to two unknown letters, 16,400 letters or more) that Haplogrep 3.3.2 gives a haplogroup with quality 0.8 or more: 63,272. Every map is its own run (own full distance matrix and MDS, k = 9), because positions inside a subset are not those of the larger map. Not redone: the 2016 maps with k = 6, k = 8 and the chimpanzee outgroup (decided 2026-12-01).
+
+    .venv/bin/python haplogroup_series.py prepare              # k-mer signatures all runs share (2 min)
+    .venv/bin/python haplogroup_series.py build <name> ...     # `list` shows names and sizes; the 63,272-point one is last
+    .venv/bin/python haplogroup_series.py export <name> ...    # rewrite a map file from its run
+
+Measured on this Mac (16 GB): the maps up to 11,000 points take under a minute each, Eurasian 1 (40,852) a few minutes, and the 63,272-point map 48 minutes for the MDS and about 15 for the distances. Points show Haplogrep's haplogroup and quality (also where under 0.8) and the submitted haplogroup (`with_haplogrep` in `relabel_map.py`). The four human maps coloured by Haplogrep were relabelled the same way; coordinates unchanged.

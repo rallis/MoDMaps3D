@@ -330,5 +330,192 @@
   "groups": 4,
   "about": "Same points as “stated haplogroup, ≤2 unknown letters”, coloured by the haplogroup Haplogrep 3.3.2 works out (PhyloTree 17, forensic update 1.3), not what each submitter wrote; grey where its quality score is below 0.8 (on a 0 to 1 scale).",
   "year": 2026
+ },
+ {
+  "slug": "haplogroups-series-all-one-colour-2026-63272",
+  "title": "Human 2026 series: all haplogroups, one colour",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human 2026 series: all haplogroups, one colour",
+  "material": "mtDNA, complete genome",
+  "points": 63272,
+  "groups": 1,
+  "about": "All haplogroups in one colour, the 2016 “Human haplogroups” map redone. Sequences with up to two unknown letters (and 16,400 letters or more) that Haplogrep 3.3.2 gives a haplogroup with quality 0.8 or more; coloured by that haplogroup, not the submitted one. Every pair is compared (k = 9, as in 2016).",
+  "year": 2026
+ },
+ {
+  "slug": "haplogroups-series-all-three-colours-2026-63272",
+  "title": "Human 2026 series: all haplogroups, three colours",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human 2026 series: all haplogroups, three colours",
+  "material": "mtDNA, complete genome",
+  "points": 63272,
+  "groups": 3,
+  "about": "The same points and places as “all haplogroups, one colour”, in three colours: L; H U B T J K I R A W V X N P F S Y O; M C D Q E Z G. Sequences with up to two unknown letters (and 16,400 letters or more) that Haplogrep 3.3.2 gives a haplogroup with quality 0.8 or more; coloured by that haplogroup, not the submitted one. Every pair is compared (k = 9, as in 2016).",
+  "year": 2026
+ },
+ {
+  "slug": "haplogroups-series-african-2026-7895",
+  "title": "Human 2026 series: African, L0 to L6",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human 2026 series: African, L0 to L6",
+  "material": "mtDNA, complete genome",
+  "points": 7895,
+  "groups": 7,
+  "about": "Only the African haplogroups L0 to L6. Sequences with up to two unknown letters (and 16,400 letters or more) that Haplogrep 3.3.2 gives a haplogroup with quality 0.8 or more; coloured by that haplogroup, not the submitted one. Every pair is compared (k = 9, as in 2016).",
+  "year": 2026
+ },
+ {
+  "slug": "haplogroups-series-l2-l3-l4-l6-2026-4901",
+  "title": "Human 2026 series: L2, L3, L4 and L6",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human 2026 series: L2, L3, L4 and L6",
+  "material": "mtDNA, complete genome",
+  "points": 4901,
+  "groups": 4,
+  "about": "Only L2, L3, L4 and L6. Sequences with up to two unknown letters (and 16,400 letters or more) that Haplogrep 3.3.2 gives a haplogroup with quality 0.8 or more; coloured by that haplogroup, not the submitted one. Every pair is compared (k = 9, as in 2016).",
+  "year": 2026
+ },
+ {
+  "slug": "haplogroups-series-l3-l4-l6-2026-3061",
+  "title": "Human 2026 series: L3, L4 and L6",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human 2026 series: L3, L4 and L6",
+  "material": "mtDNA, complete genome",
+  "points": 3061,
+  "groups": 3,
+  "about": "Only L3, L4 and L6. Sequences with up to two unknown letters (and 16,400 letters or more) that Haplogrep 3.3.2 gives a haplogroup with quality 0.8 or more; coloured by that haplogroup, not the submitted one. Every pair is compared (k = 9, as in 2016).",
+  "year": 2026
+ },
+ {
+  "slug": "haplogroups-series-l4-l6-2026-223",
+  "title": "Human 2026 series: L4 and L6",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human 2026 series: L4 and L6",
+  "material": "mtDNA, complete genome",
+  "points": 223,
+  "groups": 2,
+  "about": "Only L4 and L6. Sequences with up to two unknown letters (and 16,400 letters or more) that Haplogrep 3.3.2 gives a haplogroup with quality 0.8 or more; coloured by that haplogroup, not the submitted one. Every pair is compared (k = 9, as in 2016).",
+  "year": 2026
+ },
+ {
+  "slug": "haplogroups-series-asian-2026-14525",
+  "title": "Human 2026 series: Asian branch, M C D Q E Z G",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human 2026 series: Asian branch, M C D Q E Z G",
+  "material": "mtDNA, complete genome",
+  "points": 14525,
+  "groups": 7,
+  "about": "Only the Asian branch: M, C, D, Q, E, Z and G. Sequences with up to two unknown letters (and 16,400 letters or more) that Haplogrep 3.3.2 gives a haplogroup with quality 0.8 or more; coloured by that haplogroup, not the submitted one. Every pair is compared (k = 9, as in 2016).",
+  "year": 2026
+ },
+ {
+  "slug": "haplogroups-series-m-d-e-g-2026-11049",
+  "title": "Human 2026 series: M, D, E and G",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human 2026 series: M, D, E and G",
+  "material": "mtDNA, complete genome",
+  "points": 11049,
+  "groups": 4,
+  "about": "Only M, D, E and G. Sequences with up to two unknown letters (and 16,400 letters or more) that Haplogrep 3.3.2 gives a haplogroup with quality 0.8 or more; coloured by that haplogroup, not the submitted one. Every pair is compared (k = 9, as in 2016).",
+  "year": 2026
+ },
+ {
+  "slug": "haplogroups-series-m-e-g-2026-7857",
+  "title": "Human 2026 series: M, E and G",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human 2026 series: M, E and G",
+  "material": "mtDNA, complete genome",
+  "points": 7857,
+  "groups": 3,
+  "about": "Only M, E and G. Sequences with up to two unknown letters (and 16,400 letters or more) that Haplogrep 3.3.2 gives a haplogroup with quality 0.8 or more; coloured by that haplogroup, not the submitted one. Every pair is compared (k = 9, as in 2016).",
+  "year": 2026
+ },
+ {
+  "slug": "haplogroups-series-eurasian-1-2026-40852",
+  "title": "Human 2026 series: Eurasian 1, all Eurasian letters",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human 2026 series: Eurasian 1, all Eurasian letters",
+  "material": "mtDNA, complete genome",
+  "points": 40852,
+  "groups": 18,
+  "about": "Only the Eurasian letters H U B T J K I R A W V X N P F S Y O. Sequences with up to two unknown letters (and 16,400 letters or more) that Haplogrep 3.3.2 gives a haplogroup with quality 0.8 or more; coloured by that haplogroup, not the submitted one. Every pair is compared (k = 9, as in 2016).",
+  "year": 2026
+ },
+ {
+  "slug": "haplogroups-series-eurasian-2-2026-35443",
+  "title": "Human 2026 series: Eurasian 2, without T and J",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human 2026 series: Eurasian 2, without T and J",
+  "material": "mtDNA, complete genome",
+  "points": 35443,
+  "groups": 16,
+  "about": "The Eurasian letters without T and J. Sequences with up to two unknown letters (and 16,400 letters or more) that Haplogrep 3.3.2 gives a haplogroup with quality 0.8 or more; coloured by that haplogroup, not the submitted one. Every pair is compared (k = 9, as in 2016).",
+  "year": 2026
+ },
+ {
+  "slug": "haplogroups-series-eurasian-3-2026-32471",
+  "title": "Human 2026 series: Eurasian 3, also without K and I",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human 2026 series: Eurasian 3, also without K and I",
+  "material": "mtDNA, complete genome",
+  "points": 32471,
+  "groups": 14,
+  "about": "The Eurasian letters without T, J, K and I. Sequences with up to two unknown letters (and 16,400 letters or more) that Haplogrep 3.3.2 gives a haplogroup with quality 0.8 or more; coloured by that haplogroup, not the submitted one. Every pair is compared (k = 9, as in 2016).",
+  "year": 2026
+ },
+ {
+  "slug": "haplogroups-series-eurasian-4-2026-27091",
+  "title": "Human 2026 series: Eurasian 4, also without U",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human 2026 series: Eurasian 4, also without U",
+  "material": "mtDNA, complete genome",
+  "points": 27091,
+  "groups": 13,
+  "about": "The Eurasian letters without T, J, K, I and U. Sequences with up to two unknown letters (and 16,400 letters or more) that Haplogrep 3.3.2 gives a haplogroup with quality 0.8 or more; coloured by that haplogroup, not the submitted one. Every pair is compared (k = 9, as in 2016).",
+  "year": 2026
+ },
+ {
+  "slug": "haplogroups-series-eurasian-5-2026-18799",
+  "title": "Human 2026 series: Eurasian 5, also without B, A and W",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human 2026 series: Eurasian 5, also without B, A and W",
+  "material": "mtDNA, complete genome",
+  "points": 18799,
+  "groups": 10,
+  "about": "The Eurasian letters without T, J, K, I, U, B, A and W. Sequences with up to two unknown letters (and 16,400 letters or more) that Haplogrep 3.3.2 gives a haplogroup with quality 0.8 or more; coloured by that haplogroup, not the submitted one. Every pair is compared (k = 9, as in 2016).",
+  "year": 2026
+ },
+ {
+  "slug": "haplogroups-series-eurasian-6-2026-17135",
+  "title": "Human 2026 series: Eurasian 6, also without X and N",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human 2026 series: Eurasian 6, also without X and N",
+  "material": "mtDNA, complete genome",
+  "points": 17135,
+  "groups": 8,
+  "about": "The Eurasian letters without T, J, K, I, U, B, A, W, X and N. Sequences with up to two unknown letters (and 16,400 letters or more) that Haplogrep 3.3.2 gives a haplogroup with quality 0.8 or more; coloured by that haplogroup, not the submitted one. Every pair is compared (k = 9, as in 2016).",
+  "year": 2026
+ },
+ {
+  "slug": "haplogroups-series-eurasian-7-2026-15725",
+  "title": "Human 2026 series: Eurasian 7, also without R",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human 2026 series: Eurasian 7, also without R",
+  "material": "mtDNA, complete genome",
+  "points": 15725,
+  "groups": 7,
+  "about": "Only H V P F S Y O: the Eurasian letters without T, J, K, I, U, B, A, W, X, N and R. Sequences with up to two unknown letters (and 16,400 letters or more) that Haplogrep 3.3.2 gives a haplogroup with quality 0.8 or more; coloured by that haplogroup, not the submitted one. Every pair is compared (k = 9, as in 2016).",
+  "year": 2026
+ },
+ {
+  "slug": "haplogroups-series-h-subgroups-2026-11641",
+  "title": "Human 2026 series: H sub-groups",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human 2026 series: H sub-groups",
+  "material": "mtDNA, complete genome",
+  "points": 11641,
+  "groups": 12,
+  "about": "Only haplogroup H, in its sub-groups H1 to H9, HV and H itself. Sequences with up to two unknown letters (and 16,400 letters or more) that Haplogrep 3.3.2 gives a haplogroup with quality 0.8 or more; coloured by that haplogroup, not the submitted one. Every pair is compared (k = 9, as in 2016).",
+  "year": 2026
  }
 ]

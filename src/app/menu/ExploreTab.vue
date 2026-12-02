@@ -55,7 +55,7 @@ const experiments = computed(() => [
 const rows = computed(() => {
     const out = new Map();
     for (const map of experiments.value) {
-        const row = map.folder ?? (map.slug.startsWith('haplogroups') ? map.slug.replace(/-max2unknown|-2026-\d+$/g, '') : 'others');
+        const row = map.folder ?? (map.slug.startsWith('haplogroups-series') ? 'series' : map.slug.startsWith('haplogroups') ? map.slug.replace(/-max2unknown|-2026-\d+$/g, '') : 'others');
         out.set(row, [...(out.get(row) ?? []), map]);
     }
     return [...out].map(([key, maps]) => ({ key, maps }));

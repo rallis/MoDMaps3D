@@ -20,6 +20,30 @@ const HOSTED = new Set(['vertebrata-2026-7745', 'viruses-2026-8036']);
 /** Whether dists/<folder> holds k-mer differences rather than a matrix. */
 export const isDifferences = (folder) => DIFFERENCES.has(folder);
 
+// The 2016 haplogroup series, redone in 2026 (pipeline/haplogroup_series.py): [name, points, title, what].
+// Each is its own run, with its own distances and positions, not a part cut out of a larger map.
+const SERIES_BASIS = ' Sequences with up to two unknown letters (and 16,400 letters or more) that Haplogrep 3.3.2 gives a haplogroup with quality 0.8 or more; coloured by that haplogroup, not the submitted one. Every pair is compared (k = 9, as in 2016).';
+const SERIES = [
+    ['all-one-colour', 63272, 'Human 2026 series: all haplogroups, one colour', 'All haplogroups in one colour, the 2016 “Human haplogroups” map redone.'],
+    ['all-three-colours', 63272, 'Human 2026 series: all haplogroups, three colours', 'The same points and places as “all haplogroups, one colour”, in three colours: L; H U B T J K I R A W V X N P F S Y O; M C D Q E Z G.'],
+    ['african', 7895, 'Human 2026 series: African, L0 to L6', 'Only the African haplogroups L0 to L6.'],
+    ['l2-l3-l4-l6', 4901, 'Human 2026 series: L2, L3, L4 and L6', 'Only L2, L3, L4 and L6.'],
+    ['l3-l4-l6', 3061, 'Human 2026 series: L3, L4 and L6', 'Only L3, L4 and L6.'],
+    ['l4-l6', 223, 'Human 2026 series: L4 and L6', 'Only L4 and L6.'],
+    ['asian', 14525, 'Human 2026 series: Asian branch, M C D Q E Z G', 'Only the Asian branch: M, C, D, Q, E, Z and G.'],
+    ['m-d-e-g', 11049, 'Human 2026 series: M, D, E and G', 'Only M, D, E and G.'],
+    ['m-e-g', 7857, 'Human 2026 series: M, E and G', 'Only M, E and G.'],
+    ['eurasian-1', 40852, 'Human 2026 series: Eurasian 1, all Eurasian letters', 'Only the Eurasian letters H U B T J K I R A W V X N P F S Y O.'],
+    ['eurasian-2', 35443, 'Human 2026 series: Eurasian 2, without T and J', 'The Eurasian letters without T and J.'],
+    ['eurasian-3', 32471, 'Human 2026 series: Eurasian 3, also without K and I', 'The Eurasian letters without T, J, K and I.'],
+    ['eurasian-4', 27091, 'Human 2026 series: Eurasian 4, also without U', 'The Eurasian letters without T, J, K, I and U.'],
+    ['eurasian-5', 18799, 'Human 2026 series: Eurasian 5, also without B, A and W', 'The Eurasian letters without T, J, K, I, U, B, A and W.'],
+    ['eurasian-6', 17135, 'Human 2026 series: Eurasian 6, also without X and N', 'The Eurasian letters without T, J, K, I, U, B, A, W, X and N.'],
+    ['eurasian-7', 15725, 'Human 2026 series: Eurasian 7, also without R', 'Only H V P F S Y O: the Eurasian letters without T, J, K, I, U, B, A, W, X, N and R.'],
+    ['h-subgroups', 11641, 'Human 2026 series: H sub-groups', 'Only haplogroup H, in its sub-groups H1 to H9, HV and H itself.'],
+];
+const seriesId = ([name, points]) => `haplogroups-series-${name}-2026-${points}`;
+
 // The homepage lists maps in this order: add new ones at the end of their section.
 export const CATALOG = [
     entry('vertebrata-2016-4322', 'Animalia_mtDNA_Vertebrata.txt', 'Vertebrata', 'Kingdoms', 'vertebrata', 'mtDNA'),
@@ -63,11 +87,14 @@ export const CATALOG = [
     // The same points coloured by Haplogrep's haplogroups.
     entry('haplogroups-haplogrep-2026-21209', null, 'Human 2026: stated haplogroup, Haplogrep colours', 'Human mitochondrial haplogroups', HUMAN),
     entry('haplogroups-max2unknown-haplogrep-2026-20782', null, 'Human 2026: stated haplogroup, ≤2 unknown letters, Haplogrep colours', 'Human mitochondrial haplogroups', HUMAN),
+    // The 2016 series, as listed in SERIES.
+    ...SERIES.map((item) => entry(seriesId(item), null, item[2], 'Human mitochondrial haplogroups', HUMAN)),
 ];
 
 // Told apart on the homepage, where maps would otherwise look alike.
 
 export const ABOUT = {
+    ...Object.fromEntries(SERIES.map((item) => [seriesId(item), item[3] + SERIES_BASIS])),
     'viruses-2026-8036': 'The same five groups as “Viruses”, under today’s names, from NCBI reference genomes.',
     'vertebrata-2026-7745': 'Reference mitochondrial genomes in NCBI today.',
     'haplogroups-2016-7430': 'The original set.',

@@ -3,6 +3,8 @@
 const NAMES = {
     haplogroup: 'Haplogroup',
     submitted_haplogroup: 'Submitted haplogroup',
+    haplogrep_haplogroup: 'Haplogrep haplogroup',
+    haplogrep_quality: 'Haplogrep quality',
     isolate: 'Isolate',
     pop_variant: 'Population',
     country: 'Country',
