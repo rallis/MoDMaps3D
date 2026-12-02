@@ -273,7 +273,7 @@
   "material": "mtDNA, complete genome",
   "points": 63272,
   "groups": 1,
-  "about": "Every full-length human mtDNA in NCBI (73,107)\nAt most 2 unknown letters (not A, C, G, T)\nAt least 16,400 letters\nHaplogrep 3.3.2 quality 0.8 or more\nAll haplogroups in one colour, coloured by the Haplogrep haplogroup, not the submitted one",
+  "about": "Every full-length human mtDNA in NCBI (73,107)\nAt most 2 unknown letters (not A, C, G, T)\nAt least 16,400 letters\nHaplogroup worked out by Haplogrep 3.3.2 (not the submitted one), quality 0.8 or more\nAll haplogroups in one colour",
   "year": 2026
  },
  {
