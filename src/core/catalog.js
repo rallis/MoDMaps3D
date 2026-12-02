@@ -22,7 +22,7 @@ export const isDifferences = (folder) => DIFFERENCES.has(folder);
 
 // The 2016 haplogroup series, redone in 2026 (pipeline/haplogroup_series.py): [name, points, title, what].
 // Each is its own run, with its own distances and positions, not a part cut out of a larger map.
-const SERIES_BASIS = ' Sequences with up to two unknown letters (and 16,400 letters or more) that Haplogrep 3.3.2 gives a haplogroup with quality 0.8 or more; coloured by that haplogroup, not the submitted one. Every pair is compared (k = 9, as in 2016).';
+const SERIES_BASIS = ' Sequences with up to two unknown letters (and 16,400 letters or more) that Haplogrep 3.3.2 gives a haplogroup with quality 0.8 or more; coloured by that haplogroup, not the submitted one.';
 const SERIES = [
     ['all-one-colour', 63272, 'Human 2026 series: all haplogroups, one colour', 'All haplogroups in one colour, the 2016 “Human haplogroups” map redone.'],
     ['all-three-colours', 63272, 'Human 2026 series: all haplogroups, three colours', 'The same points and places as “all haplogroups, one colour”, in three colours: L; H U B T J K I R A W V X N P F S Y O; M C D Q E Z G.'],
