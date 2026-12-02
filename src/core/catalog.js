@@ -93,7 +93,7 @@ export const ABOUT = {
     'vertebrata-2026-7745': 'Reference mitochondrial genomes in NCBI today.',
     'haplogroups-2016-7430': 'The original set.',
     'haplogroups-african-2016-1954': 'The original set of African (L) haplogroups only.',
-    'haplogroups-all-haplogrep-2026-73107': lines('Every full-length human mtDNA (73,107)', 'Coloured by the Haplogrep 3.3.2 haplogroup (PhyloTree 17, forensic update 1.3), not the submitted one', 'Grey: Haplogrep quality below 0.8'),
+    'haplogroups-all-haplogrep-2026-73107': lines('Every full-length human mtDNA (73,107)', 'Coloured by the Haplogrep 3.3.2 haplogroup, not the submitted one', 'Grey: Haplogrep quality below 0.8'),
     'haplogroups-all-max2unknown-haplogrep-2026-66515': lines('Every full-length human mtDNA (73,107)', 'At most 2 unknown letters (not A, C, G, T)', 'At least 16,400 letters', 'Coloured by the Haplogrep 3.3.2 haplogroup, not the submitted one', 'Grey: Haplogrep quality below 0.8'),
 };
 

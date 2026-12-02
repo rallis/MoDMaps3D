@@ -166,3 +166,10 @@ test('the 2026 maps are listed in their sections, and their links work', async (
     await page.getByRole('link', { name: /^Vertebrata, updated 2026/ }).click();
     await page.waitForFunction(() => window.modmaps);
 });
+
+test('"Haplogrep 3.3.2" on a card has a tooltip naming PhyloTree 17', async ({ page }) => {
+    await page.goto('/index.html');
+    const tips = page.locator('.map-card abbr.tip');
+    await expect(tips.first()).toHaveAttribute('title', /PhyloTree 17, forensic update 1\.3/);
+    expect(await tips.count()).toBeGreaterThanOrEqual(3);
+});

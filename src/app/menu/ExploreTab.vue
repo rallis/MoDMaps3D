@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { loadJson } from '../../io/mapStore.js';
+import AboutLine from './AboutLine.vue';
 
 const maps = ref([]);
 // Maps made by users of the site: published ones in maps/custom/, and those
@@ -73,8 +74,8 @@ const rows = computed(() => {
     <div v-for="row in category.rows" :key="row.key" class="cards">
       <a v-for="map in row.maps" :key="map.slug" class="card map-card" :href="`load.html?map=${map.slug}`">
         <strong>{{ map.title }}</strong>
-        <ul v-if="map.about && map.about.includes('\n')" class="about"><li v-for="line in map.about.split('\n')" :key="line">{{ line }}</li></ul>
-        <span v-else-if="map.about" class="about">{{ map.about }}</span>
+        <ul v-if="map.about && map.about.includes('\n')" class="about"><li v-for="line in map.about.split('\n')" :key="line"><AboutLine :text="line" /></li></ul>
+        <span v-else-if="map.about" class="about"><AboutLine :text="map.about" /></span>
         <span class="muted">{{ map.material }}</span>
         <span class="foot">
           <span class="count">{{ map.points.toLocaleString() }} points</span>
@@ -88,8 +89,8 @@ const rows = computed(() => {
     <div v-for="row in rows" :key="row.key" class="cards">
       <a v-for="map in row.maps" :key="map.key" class="card map-card" :href="map.href">
         <strong>{{ map.title }}</strong>
-        <ul v-if="map.about && map.about.includes('\n')" class="about"><li v-for="line in map.about.split('\n')" :key="line">{{ line }}</li></ul>
-        <span v-else-if="map.about" class="about">{{ map.about }}</span>
+        <ul v-if="map.about && map.about.includes('\n')" class="about"><li v-for="line in map.about.split('\n')" :key="line"><AboutLine :text="line" /></li></ul>
+        <span v-else-if="map.about" class="about"><AboutLine :text="map.about" /></span>
         <span class="muted">{{ map.material }}</span>
         <span class="foot">
           <span class="count">{{ map.points.toLocaleString() }} points</span>
