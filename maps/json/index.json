@@ -244,28 +244,6 @@
   "year": 2016
  },
  {
-  "slug": "haplogroups-all-2026-73107",
-  "title": "Human 2026: all records",
-  "category": "Human mitochondrial haplogroups",
-  "subject": "All human mtDNA 2026",
-  "material": "mtDNA, complete genome",
-  "points": 73107,
-  "groups": 4,
-  "about": "Every full-length sequence in NCBI; grey where the record states no haplogroup.",
-  "year": 2026
- },
- {
-  "slug": "haplogroups-all-max2unknown-2026-66515",
-  "title": "Human 2026: all records, ≤2 unknown letters",
-  "category": "Human mitochondrial haplogroups",
-  "subject": "All human mtDNA, up to two unknown bases (Nov 2026)",
-  "material": "mtDNA, complete genome",
-  "points": 66515,
-  "groups": 4,
-  "about": "Leaves out sequences with more than two unknown letters (not A, C, G or T) or shorter than 16,400, so gaps in the data matter less.",
-  "year": 2026
- },
- {
   "slug": "haplogroups-all-haplogrep-2026-73107",
   "title": "Human 2026: all records, Haplogrep colours",
   "category": "Human mitochondrial haplogroups",
@@ -273,7 +251,7 @@
   "material": "mtDNA, complete genome",
   "points": 73107,
   "groups": 4,
-  "about": "Same points as “all records”, coloured by the haplogroup Haplogrep 3.3.2 works out (PhyloTree 17, forensic update 1.3), not what each submitter wrote; grey where its quality score is below 0.8 (on a 0 to 1 scale).",
+  "about": "Every full-length human sequence in NCBI, coloured by the haplogroup Haplogrep 3.3.2 works out (PhyloTree 17, forensic update 1.3), not what each submitter wrote; grey where its quality score is below 0.8 (on a 0 to 1 scale).",
   "year": 2026
  },
  {
@@ -284,7 +262,7 @@
   "material": "mtDNA, complete genome",
   "points": 66515,
   "groups": 4,
-  "about": "Same points as “all records, ≤2 unknown letters”, coloured by the haplogroup Haplogrep 3.3.2 works out (PhyloTree 17, forensic update 1.3), not what each submitter wrote; grey where its quality score is below 0.8 (on a 0 to 1 scale).",
+  "about": "Every full-length human sequence in NCBI with at most two unknown letters (and 16,400 letters or more), coloured by the haplogroup Haplogrep 3.3.2 works out (PhyloTree 17, forensic update 1.3), not what each submitter wrote; grey where its quality score is below 0.8 (on a 0 to 1 scale).",
   "year": 2026
  },
  {

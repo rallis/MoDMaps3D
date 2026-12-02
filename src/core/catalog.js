@@ -76,8 +76,6 @@ export const CATALOG = [
     // shows these in pairs: every sequence, then those with at most two unknown bases.
     // Every full-length record, grey where no haplogroup is given. Every pair is
     // compared (step 5 without --landmarks).
-    entry('haplogroups-all-2026-73107', null, 'Human 2026: all records', 'Human mitochondrial haplogroups', HUMAN),
-    entry('haplogroups-all-max2unknown-2026-66515', null, 'Human 2026: all records, ≤2 unknown letters', 'Human mitochondrial haplogroups', HUMAN),
     // The same points coloured by Haplogrep's haplogroups (pipeline/relabel_map.py).
     entry('haplogroups-all-haplogrep-2026-73107', null, 'Human 2026: all records, Haplogrep colours', 'Human mitochondrial haplogroups', HUMAN),
     entry('haplogroups-all-max2unknown-haplogrep-2026-66515', null, 'Human 2026: all records, ≤2 unknown letters, Haplogrep colours', 'Human mitochondrial haplogroups', HUMAN),
@@ -96,11 +94,9 @@ export const ABOUT = {
     'vertebrata-2026-7745': 'Reference mitochondrial genomes in NCBI today.',
     'haplogroups-2016-7430': 'The original set.',
     'haplogroups-african-2016-1954': 'The original set of African (L) haplogroups only.',
-    'haplogroups-all-2026-73107': 'Every full-length sequence in NCBI; grey where the record states no haplogroup.',
-    'haplogroups-all-max2unknown-2026-66515': 'Leaves out sequences with more than two unknown letters (not A, C, G or T) or shorter than 16,400, so gaps in the data matter less.',
     'haplogroups-max2unknown-haplogrep-2026-20782': 'Sequences whose NCBI record states a haplogroup, with at most two unknown letters, coloured by the haplogroup Haplogrep 3.3.2 works out (PhyloTree 17, forensic update 1.3), not what each submitter wrote; grey where its quality score is below 0.8 (on a 0 to 1 scale).',
-    'haplogroups-all-haplogrep-2026-73107': 'Same points as “all records”, coloured by the haplogroup Haplogrep 3.3.2 works out (PhyloTree 17, forensic update 1.3), not what each submitter wrote; grey where its quality score is below 0.8 (on a 0 to 1 scale).',
-    'haplogroups-all-max2unknown-haplogrep-2026-66515': 'Same points as “all records, ≤2 unknown letters”, coloured by the haplogroup Haplogrep 3.3.2 works out (PhyloTree 17, forensic update 1.3), not what each submitter wrote; grey where its quality score is below 0.8 (on a 0 to 1 scale).',
+    'haplogroups-all-haplogrep-2026-73107': 'Every full-length human sequence in NCBI, coloured by the haplogroup Haplogrep 3.3.2 works out (PhyloTree 17, forensic update 1.3), not what each submitter wrote; grey where its quality score is below 0.8 (on a 0 to 1 scale).',
+    'haplogroups-all-max2unknown-haplogrep-2026-66515': 'Every full-length human sequence in NCBI with at most two unknown letters (and 16,400 letters or more), coloured by the haplogroup Haplogrep 3.3.2 works out (PhyloTree 17, forensic update 1.3), not what each submitter wrote; grey where its quality score is below 0.8 (on a 0 to 1 scale).',
 };
 
 // The originals are the 2016 work; the maps without an old file name were made in 2026.
@@ -134,8 +130,6 @@ const FORMER = {
     'viruses-2026': 'viruses-2026-8036',
     'haplogroups': 'haplogroups-2016-7430',
     'haplogroups-african': 'haplogroups-african-2016-1954',
-    'haplogroups-all-2026': 'haplogroups-all-2026-73107',
-    'haplogroups-all-2026-haplogrep': 'haplogroups-all-haplogrep-2026-73107',
 };
 
 /** By id, former short name or original file name; null for other maps. */
