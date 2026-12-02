@@ -279,7 +279,7 @@ test('a link to a built map rebuilds it in another browser', async ({ page, cont
     }
 });
 
-for (const [name, points] of [['haplogroups-max2unknown-haplogrep-2026-20782', 20782],
+for (const [name, points] of [
     ['haplogroups-all-haplogrep-2026-73107', 73107], ['haplogroups-all-max2unknown-haplogrep-2026-66515', 66515],
     ['vertebrata-2026', 7745], ['viruses-2026', 8036]]) {
     test(`${name} draws all its points`, async ({ page }) => {

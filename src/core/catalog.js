@@ -79,9 +79,6 @@ export const CATALOG = [
     // The same points coloured by Haplogrep's haplogroups (pipeline/relabel_map.py).
     entry('haplogroups-all-haplogrep-2026-73107', null, 'Human 2026: all records, Haplogrep colours', 'Human mitochondrial haplogroups', HUMAN),
     entry('haplogroups-all-max2unknown-haplogrep-2026-66515', null, 'Human 2026: all records, ≤2 unknown letters, Haplogrep colours', 'Human mitochondrial haplogroups', HUMAN),
-    // Only records that state a haplogroup.
-    // The same points coloured by Haplogrep's haplogroups.
-    entry('haplogroups-max2unknown-haplogrep-2026-20782', null, 'Human 2026: stated haplogroup, ≤2 unknown letters, Haplogrep colours', 'Human mitochondrial haplogroups', HUMAN),
     // The 2016 series, as listed in SERIES.
     ...SERIES.map((item) => entry(seriesId(item), null, item[2], 'Human mitochondrial haplogroups', HUMAN)),
 ];
@@ -94,7 +91,6 @@ export const ABOUT = {
     'vertebrata-2026-7745': 'Reference mitochondrial genomes in NCBI today.',
     'haplogroups-2016-7430': 'The original set.',
     'haplogroups-african-2016-1954': 'The original set of African (L) haplogroups only.',
-    'haplogroups-max2unknown-haplogrep-2026-20782': 'Sequences whose NCBI record states a haplogroup, with at most two unknown letters, coloured by the haplogroup Haplogrep 3.3.2 works out (PhyloTree 17, forensic update 1.3), not what each submitter wrote; grey where its quality score is below 0.8 (on a 0 to 1 scale).',
     'haplogroups-all-haplogrep-2026-73107': 'Every full-length human sequence in NCBI, coloured by the haplogroup Haplogrep 3.3.2 works out (PhyloTree 17, forensic update 1.3), not what each submitter wrote; grey where its quality score is below 0.8 (on a 0 to 1 scale).',
     'haplogroups-all-max2unknown-haplogrep-2026-66515': 'Every full-length human sequence in NCBI with at most two unknown letters (and 16,400 letters or more), coloured by the haplogroup Haplogrep 3.3.2 works out (PhyloTree 17, forensic update 1.3), not what each submitter wrote; grey where its quality score is below 0.8 (on a 0 to 1 scale).',
 };
