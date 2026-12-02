@@ -70,7 +70,8 @@ const rows = computed(() => {
     <div class="cards">
       <a v-for="map in category.maps" :key="map.slug" class="card map-card" :href="`load.html?map=${map.slug}`">
         <strong>{{ map.title }}</strong>
-        <span v-if="map.about" class="about">{{ map.about }}</span>
+        <ul v-if="map.about && map.about.includes('\n')" class="about"><li v-for="line in map.about.split('\n')" :key="line">{{ line }}</li></ul>
+        <span v-else-if="map.about" class="about">{{ map.about }}</span>
         <span class="muted">{{ map.material }}</span>
         <span class="foot">
           <span class="count">{{ map.points.toLocaleString() }} points</span>
@@ -84,7 +85,8 @@ const rows = computed(() => {
     <div v-for="row in rows" :key="row.key" class="cards">
       <a v-for="map in row.maps" :key="map.key" class="card map-card" :href="map.href">
         <strong>{{ map.title }}</strong>
-        <span v-if="map.about" class="about">{{ map.about }}</span>
+        <ul v-if="map.about && map.about.includes('\n')" class="about"><li v-for="line in map.about.split('\n')" :key="line">{{ line }}</li></ul>
+        <span v-else-if="map.about" class="about">{{ map.about }}</span>
         <span class="muted">{{ map.material }}</span>
         <span class="foot">
           <span class="count">{{ map.points.toLocaleString() }} points</span>
