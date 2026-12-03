@@ -34,8 +34,14 @@ from dist_blocks import load_matrix
 def classical(d, dimensions):
     """Coordinates from classical MDS: the largest `dimensions` directions, positive ones only."""
     n = len(d)
-    centring = np.eye(n) - 1.0 / n
-    values, vectors = np.linalg.eigh(-0.5 * centring @ (d ** 2) @ centring)
+    squared = d ** 2
+    means = squared.mean(axis=0)
+    centred = -0.5 * (squared - means[None, :] - means[:, None] + means.mean())
+    if n > 5000:  # only the largest directions are needed: much faster than all of them
+        from scipy.sparse.linalg import eigsh
+        values, vectors = eigsh(centred, k=dimensions, which='LA')
+    else:
+        values, vectors = np.linalg.eigh(centred)
     top = np.argsort(values)[::-1][:dimensions]
     return vectors[:, top] * np.sqrt(np.maximum(values[top], 0))
 

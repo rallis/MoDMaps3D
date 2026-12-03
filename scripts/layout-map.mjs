@@ -10,15 +10,16 @@ const [sourceId, tsnePath, newId, title] = process.argv.slice(2);
 if (!title) throw new Error('usage: node scripts/layout-map.mjs <source id> <tsne.json> <new id> "<title>"');
 
 const map = parseMapJson(readFileSync(`maps/json/${sourceId}.json`, 'utf8'));
-const { coords } = JSON.parse(readFileSync(tsnePath, 'utf8'));
+const { coords, order } = JSON.parse(readFileSync(tsnePath, 'utf8'));
 if (coords.length !== map.points.length) throw new Error('the coordinates and the map differ in size');
 
 const scale = Math.max(...coords.flat().map(Math.abs));
 const round = (value) => Number((value / scale).toPrecision(6));
 // Points are stored in group order; the first label (Index) is the point's row in the distance matrix.
 const indexColumn = map.labelNames.indexOf('Index');
-if (indexColumn < 0) throw new Error('the map has no Index label');
-map.points.forEach((point) => { point.coords = coords[Number(point.labels[indexColumn]) - 1].map(round); });
+if (indexColumn < 0 && order !== 'points') throw new Error('the map has no Index label');
+// "order": "points" means the rows are already in the order of the map's points.
+map.points.forEach((point, i) => { point.coords = coords[order === 'points' ? i : Number(point.labels[indexColumn]) - 1].map(round); });
 const [, ...rest] = map.caption.split('#');
 map.caption = [title, ...rest].join('#');
 

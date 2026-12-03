@@ -180,10 +180,12 @@ test('the other layouts of four 2016 maps are listed only with ?dev=true, in lin
     await expect(page.getByRole('link', { name: /layout/ })).toHaveCount(0);
     await expect(page.locator('.scores')).toHaveCount(0);
     await page.goto('/index.html?dev=true');
-    await expect(page.locator('.map-card .year.new')).toHaveCount(45);
-    for (const method of ['t-SNE', 'SMACOF', 'UMAP', 'PaCMAP', 'Sammon', 'Hyperbolic']) {
+    await expect(page.locator('.map-card .year.new')).toHaveCount(46);
+    for (const method of ['t-SNE', 'SMACOF', 'UMAP', 'Sammon', 'Hyperbolic']) {
         await expect(page.locator('#experimental .map-card', { hasText: `${method} layout` })).toHaveCount(4);
     }
+    // PaCMAP has the four, and one human map on its own line below.
+    await expect(page.locator('#experimental .map-card', { hasText: 'PaCMAP layout' })).toHaveCount(5);
     await expect(page.locator('#experimental .cards.four')).toHaveCount(6);
     await expect(page.locator('#experimental .scores tbody tr')).toHaveCount(7);
     await page.getByRole('link', { name: /^Primates 2016, Hyperbolic layout/ }).click();

@@ -75,6 +75,13 @@ const EXPERIMENTAL = LAYOUTS.flatMap(([method, label, placed, caveat]) => TWINS.
     };
 }));
 
+// One human map as well, for PaCMAP only (pipeline/pacmap_human.py): the 63,272-point map is too large for it,
+// as its matrix of every pair would not fit in memory.
+EXPERIMENTAL.splice(EXPERIMENTAL.findLastIndex(({ item }) => item.dev === 'pacmap') + 1, 0, {
+    item: experimental(entry('haplogroups-series-african-pacmap-2026-7895', null, 'Human 2026 series: African, L0 to L6, PaCMAP layout', 'Human mitochondrial haplogroups', HUMAN), 'pacmap-human'),
+    about: lines('The same 7,895 points as “Human 2026 series: African, L0 to L6”', 'Placed by PaCMAP from the 100 largest MDS directions of the full distance matrix (every pair), not MDS', 'Aims to keep near neighbours and the overall layout; distances on screen are not meaningful'),
+});
+
 export const CATALOG = [
     entry('vertebrata-2016-4322', 'Animalia_mtDNA_Vertebrata.txt', 'Vertebrata', 'Kingdoms', 'vertebrata', 'mtDNA'),
     entry('insects-mammals-amphibians-2016-2171', 'Animalia_mtDNA_Ins_Mam_Amph.txt', 'Insects, mammals and amphibians', 'Kingdoms', 'ins_mam_amphi', 'mtDNA'),

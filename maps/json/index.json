@@ -645,6 +645,18 @@
   "year": 2026
  },
  {
+  "slug": "haplogroups-series-african-pacmap-2026-7895",
+  "title": "Human 2026 series: African, L0 to L6, PaCMAP layout",
+  "category": "Human mitochondrial haplogroups",
+  "subject": "Human 2026 series: African, L0 to L6, PaCMAP layout",
+  "material": "mtDNA, complete genome",
+  "points": 7895,
+  "groups": 7,
+  "about": "The same 7,895 points as “Human 2026 series: African, L0 to L6”\nPlaced by PaCMAP from the 100 largest MDS directions of the full distance matrix (every pair), not MDS\nAims to keep near neighbours and the overall layout; distances on screen are not meaningful",
+  "dev": "pacmap-human",
+  "year": 2026
+ },
+ {
   "slug": "vertebrata-sammon-2026-4322",
   "title": "Vertebrata 2016, Sammon layout",
   "category": "Kingdoms",
