@@ -5,6 +5,9 @@
 
 const entry = (slug, file, title, category, distances = null, images = null) =>
     ({ slug, file, title, category, distances, images });
+// Listed at the end of "Experimental maps" only with ?dev=true (the link works for anyone).
+// `row` names the method; the maps of one method share a line.
+const experimental = (item, row) => ({ ...item, dev: row });
 
 // Distances of human mtDNA, kept as k-mer differences (pipeline/step8_differences.py)
 // because a matrix of that many sequences would take gigabytes. One folder serves
@@ -47,6 +50,38 @@ const SERIES = [
 const seriesId = ([name, points]) => `haplogroups-series-${name}-2026-${points}`;
 
 // The homepage lists maps in this order: add new ones at the end of their section.
+// Other ways of placing the points of four 2016 maps (pipeline/tsne_map.py, smacof_map.py, layouts.py,
+// scripts/layout-map.mjs). Dev only: one line of four per method.
+const TWINS = [
+    ['vertebrata', 4322, 'Vertebrata', 'vertebrata'],
+    ['insects-mammals-amphibians', 2171, 'Insects, mammals and amphibians', 'ins_mam_amphi'],
+    ['mammals', 872, 'Mammalia', 'mammals'],
+    ['primates', 148, 'Primates', 'primates'],
+];
+const LAYOUTS = [
+    ['tsne', 't-SNE', 'Placed by t-SNE of the distance matrix, not MDS', 'Distances, sizes and gaps on screen are not meaningful; only near neighbours are'],
+    ['smacof', 'SMACOF', 'Placed by SMACOF MDS: classical MDS, then moved to match the distances better in 3D', 'Distances on screen follow the matrix more closely than in the default view, but still only roughly'],
+    ['umap', 'UMAP', 'Placed by UMAP (15 neighbours) of the distance matrix, not MDS', 'Keeps neighbourhoods and some of the overall layout; distances and gaps on screen are not meaningful'],
+    ['pacmap', 'PaCMAP', 'Placed by PaCMAP, from the 100 largest MDS directions of the matrix (3D is not well tested in PaCMAP)', 'Aims to keep near neighbours and the overall layout; distances on screen are not meaningful'],
+    ['sammon', 'Sammon', 'Placed by Sammon mapping: like SMACOF, but small distances count more', 'Close neighbours are kept better; large distances are squeezed'],
+    ['hyperbolic', 'Hyperbolic', 'Placed in 3D hyperbolic space fitted to the distances, shown as a radial view', 'Distance from the centre is the true hyperbolic distance; distances between other points are not preserved in this view'],
+];
+const EXPERIMENTAL = LAYOUTS.flatMap(([method, label, placed, caveat]) => TWINS.map(([name, points, title, folder]) => {
+    const slug = `${name}-${method}-2026-${points}`;
+    const note = slug === 'primates-tsne-2026-148' ? ' (perplexity 15; a few far-out points)' : '';
+    return {
+        item: experimental(entry(slug, null, `${title} 2016, ${label} layout`, 'Kingdoms', folder, 'mtDNA'), method),
+        about: lines(`The same ${points.toLocaleString('en')} points and distances as “${title}” (2016)`, placed + note, caveat),
+    };
+}));
+
+// One human map as well, for PaCMAP only (pipeline/pacmap_human.py): the 63,272-point map is too large for it,
+// as its matrix of every pair would not fit in memory.
+EXPERIMENTAL.splice(EXPERIMENTAL.findLastIndex(({ item }) => item.dev === 'pacmap') + 1, 0, {
+    item: experimental(entry('haplogroups-series-african-pacmap-2026-7895', null, 'Human 2026 series: African, L0 to L6, PaCMAP layout', 'Human mitochondrial haplogroups', HUMAN), 'pacmap-human'),
+    about: lines('The same 7,895 points as “Human 2026 series: African, L0 to L6”', 'Placed by PaCMAP from the 100 largest MDS directions of the full distance matrix (every pair), not MDS', 'Aims to keep near neighbours and the overall layout; distances on screen are not meaningful'),
+});
+
 export const CATALOG = [
     entry('vertebrata-2016-4322', 'Animalia_mtDNA_Vertebrata.txt', 'Vertebrata', 'Kingdoms', 'vertebrata', 'mtDNA'),
     entry('insects-mammals-amphibians-2016-2171', 'Animalia_mtDNA_Ins_Mam_Amph.txt', 'Insects, mammals and amphibians', 'Kingdoms', 'ins_mam_amphi', 'mtDNA'),
@@ -83,11 +118,13 @@ export const CATALOG = [
     entry('haplogroups-all-max2unknown-haplogrep-2026-66515', null, 'Human 2026: all records, ≤2 unknown letters, Haplogrep colours', 'Human mitochondrial haplogroups', HUMAN),
     // The 2016 series, as listed in SERIES.
     ...SERIES.map((item) => entry(seriesId(item), null, item[2], 'Human mitochondrial haplogroups', HUMAN)),
+    ...EXPERIMENTAL.map(({ item }) => item),
 ];
 
 // Told apart on the homepage, where maps would otherwise look alike.
 
 export const ABOUT = {
+    ...Object.fromEntries(EXPERIMENTAL.map(({ item, about }) => [item.slug, about])),
     ...Object.fromEntries(SERIES.map((item) => [seriesId(item), item[3]])),
     'viruses-2026-8036': 'The same five groups as “Viruses”, under today’s names, from NCBI reference genomes.',
     'vertebrata-2026-7745': 'Reference mitochondrial genomes in NCBI today.',

@@ -194,3 +194,21 @@ If the files change, give the map a new id: they are cached for a year.
     .venv/bin/python haplogroup_series.py export <name> ...    # rewrite a map file from its run
 
 Measured on this Mac (16 GB): the maps up to 11,000 points take under a minute each, Eurasian 1 (40,852) a few minutes, and the 63,272-point map 48 minutes for the MDS and about 15 for the distances. Points show Haplogrep's haplogroup and quality (also where under 0.8) and the submitted haplogroup (`with_haplogrep` in `relabel_map.py`). The four human maps coloured by Haplogrep were relabelled the same way; coordinates unchanged.
+
+## Layout experiments (dev maps)
+
+Copies of four 2016 maps (Vertebrata, Insects/mammals/amphibians, Mammalia, Primates) placed by other methods
+than MDS, listed only with `?dev=true` under "Experimental maps". They need `pip install scikit-learn umap-learn pacmap`
+(not in `requirements.txt`) and read the published matrices in `dists/<folder>`.
+
+```
+.venv/bin/python tsne_map.py    ../dists/vertebrata 4322 out.json [perplexity] [seed]
+.venv/bin/python smacof_map.py  ../dists/vertebrata 4322 out.json
+.venv/bin/python layouts.py umap|pacmap|sammon|hyperbolic ../dists/vertebrata 4322 out.json
+node ../scripts/layout-map.mjs vertebrata-2016-4322 out.json vertebrata-<method>-2026-4322 "Subphylum Vertebrata, <label>"
+.venv/bin/python score_layouts.py <folder of raw files named vert-<method>.json, ...> ../src/core/layoutScores.js
+```
+
+Then add the method to `LAYOUTS` in `src/core/catalog.js` and run `node scripts/convert-maps.mjs`. Stress and rank
+correlation are in the homepage table (dev only). The hyperbolic layout is shown as a radial view because the
+Poincare ball squeezes every point onto its surface at the best curvature.

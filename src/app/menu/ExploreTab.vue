@@ -1,7 +1,8 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import { loadJson } from '../../io/mapStore.js';
+import { loadJson, queryParams } from '../../io/mapStore.js';
 import AboutLine from './AboutLine.vue';
+import { LAYOUT_SCORES } from '../../core/layoutScores.js';
 
 const maps = ref([]);
 // Maps made by users of the site: published ones in maps/custom/, and those
@@ -30,6 +31,8 @@ onMounted(async () => {
     }
 });
 
+// ?dev=true also lists the maps marked dev in the catalog.
+const dev = queryParams().dev === 'true';
 const isNew = (m) => m.year >= 2026;
 const matching = (list, text) => {
     const needle = filter.value.trim().toLowerCase();
@@ -43,7 +46,7 @@ const rowOf = (m) => (m.slug.startsWith('haplogroups-series') ? 'series' : m.slu
 const isHaplo2026 = (m) => isNew(m) && m.slug.startsWith('haplogroups');
 
 const categories = computed(() => {
-    const shown = matching(maps.value, words);
+    const shown = matching(maps.value.filter((m) => !m.dev), words);
     return [...new Set(shown.map((m) => m.category))].map((name) => {
         const inCategory = shown.filter((m) => m.category === name);
         const rows = [{ key: 'main', maps: inCategory.filter((m) => !isHaplo2026(m)) }];
@@ -56,12 +59,26 @@ const categories = computed(() => {
     });
 });
 
-const experiments = computed(() => matching(experimental.value, (m) => `${m.title} ${m.material} experimental`)
-    .map((m) => ({ ...m, key: `${m.folder}/${m.slug}`, href: `load.html?mapid=${m.folder}/${m.slug}.json` })));
+// Maps made by users first, then (with ?dev=true) the catalog's dev maps, last on the page.
+const experiments = computed(() => [
+    ...matching(experimental.value, (m) => `${m.title} ${m.material} experimental`)
+        .map((m) => ({ ...m, key: `${m.folder}/${m.slug}`, href: `load.html?mapid=${m.folder}/${m.slug}.json` })),
+    ...matching(dev ? maps.value.filter((m) => m.dev) : [], (m) => `${words(m)} experimental`)
+        .map((m) => ({ ...m, key: m.slug, href: `load.html?map=${m.slug}` })),
+]);
+
+// For each map and number, the best layout (lowest stress, highest rank correlation) is shown in bold.
+const best = (tag, field) => {
+    const values = LAYOUT_SCORES.methods.map(({ key }) => LAYOUT_SCORES.scores[key][tag][field]);
+    return field === 'stress' ? Math.min(...values) : Math.max(...values);
+};
 
 const rows = computed(() => {
     const out = new Map();
-    for (const map of experiments.value) out.set(map.folder, [...(out.get(map.folder) ?? []), map]);
+    for (const map of experiments.value) {
+        const key = map.folder ?? map.dev;
+        out.set(key, [...(out.get(key) ?? []), map]);
+    }
     return [...out].map(([key, maps]) => ({ key, maps }));
 });
 </script>
@@ -86,7 +103,7 @@ const rows = computed(() => {
   </section>
   <section v-if="experiments.length" id="experimental">
     <h3 class="category">Experimental maps</h3>
-    <div v-for="row in rows" :key="row.key" class="cards">
+    <div v-for="row in rows" :key="row.key" class="cards" :class="{ four: row.maps.length === 4 }">
       <a v-for="map in row.maps" :key="map.key" class="card map-card" :href="map.href">
         <strong>{{ map.title }}</strong>
         <ul v-if="map.about && map.about.includes('\n')" class="about"><li v-for="line in map.about.split('\n')" :key="line"><AboutLine :text="line" /></li></ul>
@@ -100,6 +117,32 @@ const rows = computed(() => {
           </span>
         </span>
       </a>
+    </div>
+    <div v-if="dev && !filter.trim()" class="scores">
+      <h4>How well each layout follows the distance matrix</h4>
+      <p class="muted">Over 400,000 random pairs of points. Stress: 0 is perfect, lower is better. Rank correlation: 1 is perfect, higher is better. The best of each column is in bold. The hyperbolic layout is scored with true hyperbolic distances, not the distances in its radial view.</p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th rowspan="2">Layout</th>
+              <th v-for="m in LAYOUT_SCORES.maps" :key="m.tag" colspan="2">{{ m.title }} ({{ m.points.toLocaleString() }})</th>
+            </tr>
+            <tr>
+              <template v-for="m in LAYOUT_SCORES.maps" :key="m.tag"><th>Stress</th><th>Rank corr.</th></template>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="method in LAYOUT_SCORES.methods" :key="method.key">
+              <th scope="row">{{ method.label }}</th>
+              <template v-for="m in LAYOUT_SCORES.maps" :key="m.tag">
+                <td class="num" :class="{ top: LAYOUT_SCORES.scores[method.key][m.tag].stress === best(m.tag, 'stress') }">{{ LAYOUT_SCORES.scores[method.key][m.tag].stress.toFixed(2) }}</td>
+                <td class="num" :class="{ top: LAYOUT_SCORES.scores[method.key][m.tag].rank === best(m.tag, 'rank') }">{{ LAYOUT_SCORES.scores[method.key][m.tag].rank.toFixed(2) }}</td>
+              </template>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
   <p v-if="maps.length && !categories.length && !experiments.length" class="muted">No map matches.</p>
