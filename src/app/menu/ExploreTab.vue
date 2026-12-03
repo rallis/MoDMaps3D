@@ -81,6 +81,11 @@ const rows = computed(() => {
     }
     return [...out].map(([key, maps]) => ({ key, maps }));
 });
+
+// Rows shown after the score table: the human map laid out by PaCMAP.
+const AFTER_TABLE = ['pacmap-human'];
+const rowsBeforeTable = computed(() => rows.value.filter((r) => !AFTER_TABLE.includes(r.key)));
+const rowsAfterTable = computed(() => rows.value.filter((r) => AFTER_TABLE.includes(r.key)));
 </script>
 
 <template>
@@ -103,47 +108,50 @@ const rows = computed(() => {
   </section>
   <section v-if="experiments.length" id="experimental">
     <h3 class="category">Experimental maps</h3>
-    <div v-for="row in rows" :key="row.key" class="cards" :class="{ four: row.maps.length === 4 }">
-      <a v-for="map in row.maps" :key="map.key" class="card map-card" :href="map.href">
-        <strong>{{ map.title }}</strong>
-        <ul v-if="map.about && map.about.includes('\n')" class="about"><li v-for="line in map.about.split('\n')" :key="line"><AboutLine :text="line" /></li></ul>
-        <span v-else-if="map.about" class="about"><AboutLine :text="map.about" /></span>
-        <span class="muted">{{ map.material }}</span>
-        <span class="foot">
-          <span class="count">{{ map.points.toLocaleString() }} points</span>
-          <span class="badges">
-            <span v-if="map.local" class="year local" title="Saved on this computer; not on the published site">Local only</span>
-            <span v-if="map.year" class="year" :class="{ new: isNew(map) }">{{ map.year }}</span>
-          </span>
-        </span>
-      </a>
-    </div>
-    <div v-if="dev && !filter.trim()" class="scores">
-      <h4>How well each layout follows the distance matrix</h4>
-      <p class="muted">Over 400,000 random pairs of points. Stress: 0 is perfect, lower is better. Rank correlation: 1 is perfect, higher is better. The best of each column is in bold. The hyperbolic layout is scored with true hyperbolic distances, not the distances in its radial view.</p>
-      <div class="scroll">
-        <table>
-          <thead>
-            <tr>
-              <th rowspan="2">Layout</th>
-              <th v-for="m in LAYOUT_SCORES.maps" :key="m.tag" colspan="2">{{ m.title }} ({{ m.points.toLocaleString() }})</th>
-            </tr>
-            <tr>
-              <template v-for="m in LAYOUT_SCORES.maps" :key="m.tag"><th>Stress</th><th>Rank corr.</th></template>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="method in LAYOUT_SCORES.methods" :key="method.key">
-              <th scope="row">{{ method.label }}</th>
-              <template v-for="m in LAYOUT_SCORES.maps" :key="m.tag">
-                <td class="num" :class="{ top: LAYOUT_SCORES.scores[method.key][m.tag].stress === best(m.tag, 'stress') }">{{ LAYOUT_SCORES.scores[method.key][m.tag].stress.toFixed(2) }}</td>
-                <td class="num" :class="{ top: LAYOUT_SCORES.scores[method.key][m.tag].rank === best(m.tag, 'rank') }">{{ LAYOUT_SCORES.scores[method.key][m.tag].rank.toFixed(2) }}</td>
-              </template>
-            </tr>
-          </tbody>
-        </table>
+    <!-- The score table is about the four 2016 maps, so the rows after it (the human map) come last. -->
+    <template v-for="(group, i) in [rowsBeforeTable, rowsAfterTable]" :key="i">
+      <div v-if="i === 1 && dev && !filter.trim()" class="scores">
+        <h4>How well each layout follows the distance matrix</h4>
+        <p class="muted">Over 400,000 random pairs of points. Stress: 0 is perfect, lower is better. Rank correlation: 1 is perfect, higher is better. The best of each column is in bold. The hyperbolic layout is scored with true hyperbolic distances, not the distances in its radial view.</p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th rowspan="2">Layout</th>
+                <th v-for="m in LAYOUT_SCORES.maps" :key="m.tag" colspan="2">{{ m.title }} ({{ m.points.toLocaleString() }})</th>
+              </tr>
+              <tr>
+                <template v-for="m in LAYOUT_SCORES.maps" :key="m.tag"><th>Stress</th><th>Rank corr.</th></template>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="method in LAYOUT_SCORES.methods" :key="method.key">
+                <th scope="row">{{ method.label }}</th>
+                <template v-for="m in LAYOUT_SCORES.maps" :key="m.tag">
+                  <td class="num" :class="{ top: LAYOUT_SCORES.scores[method.key][m.tag].stress === best(m.tag, 'stress') }">{{ LAYOUT_SCORES.scores[method.key][m.tag].stress.toFixed(2) }}</td>
+                  <td class="num" :class="{ top: LAYOUT_SCORES.scores[method.key][m.tag].rank === best(m.tag, 'rank') }">{{ LAYOUT_SCORES.scores[method.key][m.tag].rank.toFixed(2) }}</td>
+                </template>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+      <div v-for="row in group" :key="row.key" class="cards" :class="{ four: row.maps.length === 4 }">
+        <a v-for="map in row.maps" :key="map.key" class="card map-card" :href="map.href">
+          <strong>{{ map.title }}</strong>
+          <ul v-if="map.about && map.about.includes('\n')" class="about"><li v-for="line in map.about.split('\n')" :key="line"><AboutLine :text="line" /></li></ul>
+          <span v-else-if="map.about" class="about"><AboutLine :text="map.about" /></span>
+          <span class="muted">{{ map.material }}</span>
+          <span class="foot">
+            <span class="count">{{ map.points.toLocaleString() }} points</span>
+            <span class="badges">
+              <span v-if="map.local" class="year local" title="Saved on this computer; not on the published site">Local only</span>
+              <span v-if="map.year" class="year" :class="{ new: isNew(map) }">{{ map.year }}</span>
+            </span>
+          </span>
+        </a>
+      </div>
+    </template>
   </section>
   <p v-if="maps.length && !categories.length && !experiments.length" class="muted">No map matches.</p>
 </template>
