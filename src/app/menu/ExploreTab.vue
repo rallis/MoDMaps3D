@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { loadJson, queryParams } from '../../io/mapStore.js';
 import AboutLine from './AboutLine.vue';
+import { LAYOUT_SCORES } from '../../core/layoutScores.js';
 
 const maps = ref([]);
 // Maps made by users of the site: published ones in maps/custom/, and those
@@ -66,6 +67,12 @@ const experiments = computed(() => [
         .map((m) => ({ ...m, key: m.slug, href: `load.html?map=${m.slug}` })),
 ]);
 
+// For each map and number, the best layout (lowest stress, highest rank correlation) is shown in bold.
+const best = (tag, field) => {
+    const values = LAYOUT_SCORES.methods.map(({ key }) => LAYOUT_SCORES.scores[key][tag][field]);
+    return field === 'stress' ? Math.min(...values) : Math.max(...values);
+};
+
 const rows = computed(() => {
     const out = new Map();
     for (const map of experiments.value) {
@@ -110,6 +117,32 @@ const rows = computed(() => {
           </span>
         </span>
       </a>
+    </div>
+    <div v-if="dev && !filter.trim()" class="scores">
+      <h4>How well each layout follows the distance matrix</h4>
+      <p class="muted">Over 400,000 random pairs of points. Stress: 0 is perfect, lower is better. Rank correlation: 1 is perfect, higher is better. The best of each column is in bold. The hyperbolic layout is scored with true hyperbolic distances, not the distances in its radial view.</p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th rowspan="2">Layout</th>
+              <th v-for="m in LAYOUT_SCORES.maps" :key="m.tag" colspan="2">{{ m.title }} ({{ m.points.toLocaleString() }})</th>
+            </tr>
+            <tr>
+              <template v-for="m in LAYOUT_SCORES.maps" :key="m.tag"><th>Stress</th><th>Rank corr.</th></template>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="method in LAYOUT_SCORES.methods" :key="method.key">
+              <th scope="row">{{ method.label }}</th>
+              <template v-for="m in LAYOUT_SCORES.maps" :key="m.tag">
+                <td class="num" :class="{ top: LAYOUT_SCORES.scores[method.key][m.tag].stress === best(m.tag, 'stress') }">{{ LAYOUT_SCORES.scores[method.key][m.tag].stress.toFixed(2) }}</td>
+                <td class="num" :class="{ top: LAYOUT_SCORES.scores[method.key][m.tag].rank === best(m.tag, 'rank') }">{{ LAYOUT_SCORES.scores[method.key][m.tag].rank.toFixed(2) }}</td>
+              </template>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
   <p v-if="maps.length && !categories.length && !experiments.length" class="muted">No map matches.</p>

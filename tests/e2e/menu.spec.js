@@ -174,15 +174,18 @@ test('"Haplogrep 3.3.2" on a card has a tooltip naming PhyloTree 17', async ({ p
     expect(await tips.count()).toBeGreaterThanOrEqual(3);
 });
 
-test('the t-SNE and SMACOF copies of 2016 maps are listed only with ?dev=true, and its link works', async ({ page }) => {
+test('the other layouts of four 2016 maps are listed only with ?dev=true, in lines of four, with a score table', async ({ page }) => {
     await page.goto('/index.html');
     await expect(page.locator('.map-card .year.new')).toHaveCount(21);
-    await expect(page.getByRole('link', { name: /t-SNE layout/ })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /layout/ })).toHaveCount(0);
+    await expect(page.locator('.scores')).toHaveCount(0);
     await page.goto('/index.html?dev=true');
-    await expect(page.locator('.map-card .year.new')).toHaveCount(29);
-    await expect(page.locator('#experimental .map-card', { hasText: 't-SNE layout' })).toHaveCount(4);
-    await expect(page.locator('#experimental .map-card', { hasText: 'SMACOF layout' })).toHaveCount(4);
-    await expect(page.locator('#experimental .cards.four')).toHaveCount(2);
-    await page.getByRole('link', { name: /^Primates 2016, t-SNE layout/ }).click();
+    await expect(page.locator('.map-card .year.new')).toHaveCount(45);
+    for (const method of ['t-SNE', 'SMACOF', 'UMAP', 'PaCMAP', 'Sammon', 'Hyperbolic']) {
+        await expect(page.locator('#experimental .map-card', { hasText: `${method} layout` })).toHaveCount(4);
+    }
+    await expect(page.locator('#experimental .cards.four')).toHaveCount(6);
+    await expect(page.locator('#experimental .scores tbody tr')).toHaveCount(7);
+    await page.getByRole('link', { name: /^Primates 2016, Hyperbolic layout/ }).click();
     await page.waitForFunction(() => window.modmaps);
 });

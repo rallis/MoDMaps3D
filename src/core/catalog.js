@@ -50,6 +50,31 @@ const SERIES = [
 const seriesId = ([name, points]) => `haplogroups-series-${name}-2026-${points}`;
 
 // The homepage lists maps in this order: add new ones at the end of their section.
+// Other ways of placing the points of four 2016 maps (pipeline/tsne_map.py, smacof_map.py, layouts.py,
+// scripts/layout-map.mjs). Dev only: one line of four per method.
+const TWINS = [
+    ['vertebrata', 4322, 'Vertebrata', 'vertebrata'],
+    ['insects-mammals-amphibians', 2171, 'Insects, mammals and amphibians', 'ins_mam_amphi'],
+    ['mammals', 872, 'Mammalia', 'mammals'],
+    ['primates', 148, 'Primates', 'primates'],
+];
+const LAYOUTS = [
+    ['tsne', 't-SNE', 'Placed by t-SNE of the distance matrix, not MDS', 'Distances, sizes and gaps on screen are not meaningful; only near neighbours are'],
+    ['smacof', 'SMACOF', 'Placed by SMACOF MDS: classical MDS, then moved to match the distances better in 3D', 'Distances on screen follow the matrix more closely than in the default view, but still only roughly'],
+    ['umap', 'UMAP', 'Placed by UMAP (15 neighbours) of the distance matrix, not MDS', 'Keeps neighbourhoods and some of the overall layout; distances and gaps on screen are not meaningful'],
+    ['pacmap', 'PaCMAP', 'Placed by PaCMAP, from the 100 largest MDS directions of the matrix (3D is not well tested in PaCMAP)', 'Aims to keep near neighbours and the overall layout; distances on screen are not meaningful'],
+    ['sammon', 'Sammon', 'Placed by Sammon mapping: like SMACOF, but small distances count more', 'Close neighbours are kept better; large distances are squeezed'],
+    ['hyperbolic', 'Hyperbolic', 'Placed in 3D hyperbolic space fitted to the distances, shown as a radial view', 'Distance from the centre is the true hyperbolic distance; distances between other points are not preserved in this view'],
+];
+const EXPERIMENTAL = LAYOUTS.flatMap(([method, label, placed, caveat]) => TWINS.map(([name, points, title, folder]) => {
+    const slug = `${name}-${method}-2026-${points}`;
+    const note = slug === 'primates-tsne-2026-148' ? ' (perplexity 15; a few far-out points)' : '';
+    return {
+        item: experimental(entry(slug, null, `${title} 2016, ${label} layout`, 'Kingdoms', folder, 'mtDNA'), method),
+        about: lines(`The same ${points.toLocaleString('en')} points and distances as “${title}” (2016)`, placed + note, caveat),
+    };
+}));
+
 export const CATALOG = [
     entry('vertebrata-2016-4322', 'Animalia_mtDNA_Vertebrata.txt', 'Vertebrata', 'Kingdoms', 'vertebrata', 'mtDNA'),
     entry('insects-mammals-amphibians-2016-2171', 'Animalia_mtDNA_Ins_Mam_Amph.txt', 'Insects, mammals and amphibians', 'Kingdoms', 'ins_mam_amphi', 'mtDNA'),
@@ -65,16 +90,6 @@ export const CATALOG = [
     entry('bacteria-2016-121', 'Bacteria_nDNA.txt', 'Bacteria', 'Kingdoms', 'bacteria', 'nDNA_bacteria'),
     // Made with pipeline/ from NCBI RefSeq on 2026-11-29; JSON only. Distances are on CloudFront (HOSTED).
     entry('vertebrata-2026-7745', null, 'Vertebrata, updated 2026', 'Kingdoms', 'vertebrata-2026-7745', 'mtDNA'),
-    // The 2016 Vertebrata map with t-SNE of its distance matrix instead of MDS (pipeline/tsne_map.py, scripts/layout-map.mjs).
-    experimental(entry('vertebrata-tsne-2026-4322', null, 'Vertebrata 2016, t-SNE layout', 'Kingdoms', 'vertebrata', 'mtDNA'), 'tsne'),
-    experimental(entry('insects-mammals-amphibians-tsne-2026-2171', null, 'Insects, mammals and amphibians 2016, t-SNE layout', 'Kingdoms', 'ins_mam_amphi', 'mtDNA'), 'tsne'),
-    experimental(entry('mammals-tsne-2026-872', null, 'Mammalia 2016, t-SNE layout', 'Kingdoms', 'mammals', 'mtDNA'), 'tsne'),
-    experimental(entry('primates-tsne-2026-148', null, 'Primates 2016, t-SNE layout', 'Kingdoms', 'primates', 'mtDNA'), 'tsne'),
-    // The same four maps with SMACOF MDS (pipeline/smacof_map.py, scripts/layout-map.mjs).
-    experimental(entry('vertebrata-smacof-2026-4322', null, 'Vertebrata 2016, SMACOF layout', 'Kingdoms', 'vertebrata', 'mtDNA'), 'smacof'),
-    experimental(entry('insects-mammals-amphibians-smacof-2026-2171', null, 'Insects, mammals and amphibians 2016, SMACOF layout', 'Kingdoms', 'ins_mam_amphi', 'mtDNA'), 'smacof'),
-    experimental(entry('mammals-smacof-2026-872', null, 'Mammalia 2016, SMACOF layout', 'Kingdoms', 'mammals', 'mtDNA'), 'smacof'),
-    experimental(entry('primates-smacof-2026-148', null, 'Primates 2016, SMACOF layout', 'Kingdoms', 'primates', 'mtDNA'), 'smacof'),
     entry('human-chimpanzee-2016-980', 'H.sapiens_P.troglodytes_nDNA+mtDNA.txt', 'Human and chimpanzee', 'Closely related species', 'index_animalia', 'index_animalia'),
     entry('brassica-2016-560', 'B.oleracea_B.napus_nDNA+cpDNA.txt', 'B. oleracea and B. napus', 'Closely related species', 'index_plants', 'index_plants'),
     entry('escherichia-2016-40', 'E.coli_E.fergusonii_nDNA+pDNA.txt', 'E. coli and E. fergusonii', 'Closely related species', 'index_bacteria', 'index_bacteria'),
@@ -96,22 +111,16 @@ export const CATALOG = [
     entry('haplogroups-all-max2unknown-haplogrep-2026-66515', null, 'Human 2026: all records, ≤2 unknown letters, Haplogrep colours', 'Human mitochondrial haplogroups', HUMAN),
     // The 2016 series, as listed in SERIES.
     ...SERIES.map((item) => entry(seriesId(item), null, item[2], 'Human mitochondrial haplogroups', HUMAN)),
+    ...EXPERIMENTAL.map(({ item }) => item),
 ];
 
 // Told apart on the homepage, where maps would otherwise look alike.
 
 export const ABOUT = {
+    ...Object.fromEntries(EXPERIMENTAL.map(({ item, about }) => [item.slug, about])),
     ...Object.fromEntries(SERIES.map((item) => [seriesId(item), item[3]])),
     'viruses-2026-8036': 'The same five groups as “Viruses”, under today’s names, from NCBI reference genomes.',
     'vertebrata-2026-7745': 'Reference mitochondrial genomes in NCBI today.',
-    'vertebrata-tsne-2026-4322': lines('The same 4,322 points and distances as “Vertebrata” (2016)', 'Placed by t-SNE of the distance matrix, not MDS', 'Distances, sizes and gaps on screen are not meaningful; only near neighbours are'),
-    'insects-mammals-amphibians-tsne-2026-2171': lines('The same 2,171 points and distances as “Insects, mammals and amphibians” (2016)', 'Placed by t-SNE of the distance matrix, not MDS', 'Distances, sizes and gaps on screen are not meaningful; only near neighbours are'),
-    'mammals-tsne-2026-872': lines('The same 872 points and distances as “Mammalia” (2016)', 'Placed by t-SNE of the distance matrix, not MDS', 'Distances, sizes and gaps on screen are not meaningful; only near neighbours are'),
-    'primates-tsne-2026-148': lines('The same 148 points and distances as “Primates” (2016)', 'Placed by t-SNE of the distance matrix, not MDS (perplexity 15; a few far-out points)', 'Distances, sizes and gaps on screen are not meaningful; only near neighbours are'),
-    'vertebrata-smacof-2026-4322': lines('The same 4,322 points and distances as “Vertebrata” (2016)', 'Placed by SMACOF MDS: classical MDS, then moved to match the distances better in 3D', 'Distances on screen follow the matrix more closely than in the default view, but still only roughly'),
-    'insects-mammals-amphibians-smacof-2026-2171': lines('The same 2,171 points and distances as “Insects, mammals and amphibians” (2016)', 'Placed by SMACOF MDS: classical MDS, then moved to match the distances better in 3D', 'Distances on screen follow the matrix more closely than in the default view, but still only roughly'),
-    'mammals-smacof-2026-872': lines('The same 872 points and distances as “Mammalia” (2016)', 'Placed by SMACOF MDS: classical MDS, then moved to match the distances better in 3D', 'Distances on screen follow the matrix more closely than in the default view, but still only roughly'),
-    'primates-smacof-2026-148': lines('The same 148 points and distances as “Primates” (2016)', 'Placed by SMACOF MDS: classical MDS, then moved to match the distances better in 3D', 'Distances on screen follow the matrix more closely than in the default view, but still only roughly'),
     'haplogroups-2016-7430': 'The original set.',
     'haplogroups-african-2016-1954': 'The original set of African (L) haplogroups only.',
     'haplogroups-all-haplogrep-2026-73107': lines('Every full-length human mtDNA (73,107)', 'Coloured by the Haplogrep 3.3.2 haplogroup, not the submitted one', 'Grey: Haplogrep quality below 0.8'),
