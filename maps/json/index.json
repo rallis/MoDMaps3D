@@ -143,6 +143,42 @@
   "year": 2026
  },
  {
+  "slug": "insects-mammals-amphibians-tsne-2026-2171",
+  "title": "Insects, mammals and amphibians 2016, t-SNE layout",
+  "category": "Kingdoms",
+  "subject": "Insects, mammals and amphibians, t-SNE",
+  "material": "mtDNA, complete genome",
+  "points": 2171,
+  "groups": 3,
+  "about": "The same 2,171 points and distances as “Insects, mammals and amphibians” (2016)\nPlaced by t-SNE of the distance matrix, not MDS\nDistances, sizes and gaps on screen are not meaningful; only near neighbours are",
+  "dev": true,
+  "year": 2026
+ },
+ {
+  "slug": "mammals-tsne-2026-872",
+  "title": "Mammalia 2016, t-SNE layout",
+  "category": "Kingdoms",
+  "subject": "Mammalia, t-SNE",
+  "material": "mtDNA, complete genome",
+  "points": 872,
+  "groups": 7,
+  "about": "The same 872 points and distances as “Mammalia” (2016)\nPlaced by t-SNE of the distance matrix, not MDS\nDistances, sizes and gaps on screen are not meaningful; only near neighbours are",
+  "dev": true,
+  "year": 2026
+ },
+ {
+  "slug": "primates-tsne-2026-148",
+  "title": "Primates 2016, t-SNE layout",
+  "category": "Kingdoms",
+  "subject": "Primates, t-SNE",
+  "material": "mtDNA, complete genome",
+  "points": 148,
+  "groups": 2,
+  "about": "The same 148 points and distances as “Primates” (2016)\nPlaced by t-SNE of the distance matrix, not MDS (perplexity 15; a few far-out points)\nDistances, sizes and gaps on screen are not meaningful; only near neighbours are",
+  "dev": true,
+  "year": 2026
+ },
+ {
   "slug": "human-chimpanzee-2016-980",
   "title": "Human and chimpanzee",
   "category": "Closely related species",
