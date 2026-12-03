@@ -5,7 +5,7 @@
 
 const entry = (slug, file, title, category, distances = null, images = null) =>
     ({ slug, file, title, category, distances, images });
-// Listed on the homepage only with ?dev=true (the link works for anyone).
+// Listed at the end of "Experimental maps" only with ?dev=true (the link works for anyone).
 const experimental = (item) => ({ ...item, dev: true });
 
 // Distances of human mtDNA, kept as k-mer differences (pipeline/step8_differences.py)

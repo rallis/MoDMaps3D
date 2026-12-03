@@ -45,7 +45,7 @@ const rowOf = (m) => (m.slug.startsWith('haplogroups-series') ? 'series' : m.slu
 const isHaplo2026 = (m) => isNew(m) && m.slug.startsWith('haplogroups');
 
 const categories = computed(() => {
-    const shown = matching(maps.value.filter((m) => dev || !m.dev), words);
+    const shown = matching(maps.value.filter((m) => !m.dev), words);
     return [...new Set(shown.map((m) => m.category))].map((name) => {
         const inCategory = shown.filter((m) => m.category === name);
         const rows = [{ key: 'main', maps: inCategory.filter((m) => !isHaplo2026(m)) }];
@@ -58,12 +58,17 @@ const categories = computed(() => {
     });
 });
 
-const experiments = computed(() => matching(experimental.value, (m) => `${m.title} ${m.material} experimental`)
-    .map((m) => ({ ...m, key: `${m.folder}/${m.slug}`, href: `load.html?mapid=${m.folder}/${m.slug}.json` })));
+// Maps made by users first, then (with ?dev=true) the catalog's dev maps, last on the page.
+const experiments = computed(() => [
+    ...matching(experimental.value, (m) => `${m.title} ${m.material} experimental`)
+        .map((m) => ({ ...m, key: `${m.folder}/${m.slug}`, href: `load.html?mapid=${m.folder}/${m.slug}.json` })),
+    ...matching(dev ? maps.value.filter((m) => m.dev) : [], (m) => `${words(m)} experimental`)
+        .map((m) => ({ ...m, key: m.slug, href: `load.html?map=${m.slug}` })),
+]);
 
 const rows = computed(() => {
     const out = new Map();
-    for (const map of experiments.value) out.set(map.folder, [...(out.get(map.folder) ?? []), map]);
+    for (const map of experiments.value) out.set(map.folder ?? 'dev', [...(out.get(map.folder ?? 'dev') ?? []), map]);
     return [...out].map(([key, maps]) => ({ key, maps }));
 });
 </script>

@@ -180,6 +180,7 @@ test('the t-SNE copy of Vertebrata is listed only with ?dev=true, and its link w
     await expect(page.getByRole('link', { name: /t-SNE layout/ })).toHaveCount(0);
     await page.goto('/index.html?dev=true');
     await expect(page.locator('.map-card .year.new')).toHaveCount(22);
+    await expect(page.locator('#experimental .map-card', { hasText: 't-SNE layout' })).toHaveCount(1);
     await page.getByRole('link', { name: /t-SNE layout/ }).click();
     await page.waitForFunction(() => window.modmaps);
 });
