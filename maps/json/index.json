@@ -131,6 +131,18 @@
   "year": 2026
  },
  {
+  "slug": "vertebrata-tsne-2026-4322",
+  "title": "Vertebrata 2016, t-SNE layout",
+  "category": "Kingdoms",
+  "subject": "Subphylum Vertebrata, t-SNE",
+  "material": "mtDNA, complete genome",
+  "points": 4322,
+  "groups": 11,
+  "about": "The same 4,322 points and distances as “Vertebrata” (2016)\nPlaced by t-SNE of the distance matrix, not MDS\nDistances, sizes and gaps on screen are not meaningful; only near neighbours are",
+  "dev": true,
+  "year": 2026
+ },
+ {
   "slug": "human-chimpanzee-2016-980",
   "title": "Human and chimpanzee",
   "category": "Closely related species",

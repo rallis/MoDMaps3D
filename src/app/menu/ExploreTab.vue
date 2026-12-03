@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import { loadJson } from '../../io/mapStore.js';
+import { loadJson, queryParams } from '../../io/mapStore.js';
 import AboutLine from './AboutLine.vue';
 
 const maps = ref([]);
@@ -30,6 +30,8 @@ onMounted(async () => {
     }
 });
 
+// ?dev=true also lists the maps marked dev in the catalog.
+const dev = queryParams().dev === 'true';
 const isNew = (m) => m.year >= 2026;
 const matching = (list, text) => {
     const needle = filter.value.trim().toLowerCase();
@@ -43,7 +45,7 @@ const rowOf = (m) => (m.slug.startsWith('haplogroups-series') ? 'series' : m.slu
 const isHaplo2026 = (m) => isNew(m) && m.slug.startsWith('haplogroups');
 
 const categories = computed(() => {
-    const shown = matching(maps.value, words);
+    const shown = matching(maps.value.filter((m) => dev || !m.dev), words);
     return [...new Set(shown.map((m) => m.category))].map((name) => {
         const inCategory = shown.filter((m) => m.category === name);
         const rows = [{ key: 'main', maps: inCategory.filter((m) => !isHaplo2026(m)) }];

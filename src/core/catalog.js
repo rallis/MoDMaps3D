@@ -5,6 +5,8 @@
 
 const entry = (slug, file, title, category, distances = null, images = null) =>
     ({ slug, file, title, category, distances, images });
+// Listed on the homepage only with ?dev=true (the link works for anyone).
+const experimental = (item) => ({ ...item, dev: true });
 
 // Distances of human mtDNA, kept as k-mer differences (pipeline/step8_differences.py)
 // because a matrix of that many sequences would take gigabytes. One folder serves
@@ -62,6 +64,8 @@ export const CATALOG = [
     entry('bacteria-2016-121', 'Bacteria_nDNA.txt', 'Bacteria', 'Kingdoms', 'bacteria', 'nDNA_bacteria'),
     // Made with pipeline/ from NCBI RefSeq on 2026-11-29; JSON only. Distances are on CloudFront (HOSTED).
     entry('vertebrata-2026-7745', null, 'Vertebrata, updated 2026', 'Kingdoms', 'vertebrata-2026-7745', 'mtDNA'),
+    // The 2016 Vertebrata map with t-SNE of its distance matrix instead of MDS (pipeline/tsne_map.py, scripts/tsne-map.mjs).
+    experimental(entry('vertebrata-tsne-2026-4322', null, 'Vertebrata 2016, t-SNE layout', 'Kingdoms', 'vertebrata', 'mtDNA')),
     entry('human-chimpanzee-2016-980', 'H.sapiens_P.troglodytes_nDNA+mtDNA.txt', 'Human and chimpanzee', 'Closely related species', 'index_animalia', 'index_animalia'),
     entry('brassica-2016-560', 'B.oleracea_B.napus_nDNA+cpDNA.txt', 'B. oleracea and B. napus', 'Closely related species', 'index_plants', 'index_plants'),
     entry('escherichia-2016-40', 'E.coli_E.fergusonii_nDNA+pDNA.txt', 'E. coli and E. fergusonii', 'Closely related species', 'index_bacteria', 'index_bacteria'),
@@ -91,6 +95,7 @@ export const ABOUT = {
     ...Object.fromEntries(SERIES.map((item) => [seriesId(item), item[3]])),
     'viruses-2026-8036': 'The same five groups as “Viruses”, under today’s names, from NCBI reference genomes.',
     'vertebrata-2026-7745': 'Reference mitochondrial genomes in NCBI today.',
+    'vertebrata-tsne-2026-4322': lines('The same 4,322 points and distances as “Vertebrata” (2016)', 'Placed by t-SNE of the distance matrix, not MDS', 'Distances, sizes and gaps on screen are not meaningful; only near neighbours are'),
     'haplogroups-2016-7430': 'The original set.',
     'haplogroups-african-2016-1954': 'The original set of African (L) haplogroups only.',
     'haplogroups-all-haplogrep-2026-73107': lines('Every full-length human mtDNA (73,107)', 'Coloured by the Haplogrep 3.3.2 haplogroup, not the submitted one', 'Grey: Haplogrep quality below 0.8'),

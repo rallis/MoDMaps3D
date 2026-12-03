@@ -173,3 +173,13 @@ test('"Haplogrep 3.3.2" on a card has a tooltip naming PhyloTree 17', async ({ p
     await expect(tips.first()).toHaveAttribute('title', /PhyloTree 17, forensic update 1\.3/);
     expect(await tips.count()).toBeGreaterThanOrEqual(3);
 });
+
+test('the t-SNE copy of Vertebrata is listed only with ?dev=true, and its link works', async ({ page }) => {
+    await page.goto('/index.html');
+    await expect(page.locator('.map-card .year.new')).toHaveCount(21);
+    await expect(page.getByRole('link', { name: /t-SNE layout/ })).toHaveCount(0);
+    await page.goto('/index.html?dev=true');
+    await expect(page.locator('.map-card .year.new')).toHaveCount(22);
+    await page.getByRole('link', { name: /t-SNE layout/ }).click();
+    await page.waitForFunction(() => window.modmaps);
+});
