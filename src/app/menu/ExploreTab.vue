@@ -68,7 +68,10 @@ const experiments = computed(() => [
 
 const rows = computed(() => {
     const out = new Map();
-    for (const map of experiments.value) out.set(map.folder ?? 'dev', [...(out.get(map.folder ?? 'dev') ?? []), map]);
+    for (const map of experiments.value) {
+        const key = map.folder ?? map.dev;
+        out.set(key, [...(out.get(key) ?? []), map]);
+    }
     return [...out].map(([key, maps]) => ({ key, maps }));
 });
 </script>
@@ -93,7 +96,7 @@ const rows = computed(() => {
   </section>
   <section v-if="experiments.length" id="experimental">
     <h3 class="category">Experimental maps</h3>
-    <div v-for="row in rows" :key="row.key" class="cards">
+    <div v-for="row in rows" :key="row.key" class="cards" :class="{ four: row.maps.length === 4 }">
       <a v-for="map in row.maps" :key="map.key" class="card map-card" :href="map.href">
         <strong>{{ map.title }}</strong>
         <ul v-if="map.about && map.about.includes('\n')" class="about"><li v-for="line in map.about.split('\n')" :key="line"><AboutLine :text="line" /></li></ul>
