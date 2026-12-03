@@ -184,10 +184,12 @@ test('the other layouts of four 2016 maps are listed only with ?dev=true, in lin
     for (const method of ['t-SNE', 'SMACOF', 'UMAP', 'Sammon', 'Hyperbolic']) {
         await expect(page.locator('#experimental .map-card', { hasText: `${method} layout` })).toHaveCount(4);
     }
-    // PaCMAP has the four, and one human map on its own line below.
+    // PaCMAP has the four, and one human map: on a line of its own after the score table, last in the section.
     await expect(page.locator('#experimental .map-card', { hasText: 'PaCMAP layout' })).toHaveCount(5);
     await expect(page.locator('#experimental .cards.four')).toHaveCount(6);
     await expect(page.locator('#experimental .scores tbody tr')).toHaveCount(7);
+    await expect(page.locator('#experimental .scores ~ .cards .map-card')).toHaveCount(1);
+    await expect(page.locator('#experimental .scores ~ .cards .map-card', { hasText: 'African, L0 to L6, PaCMAP layout' })).toHaveCount(1);
     await page.getByRole('link', { name: /^Primates 2016, Hyperbolic layout/ }).click();
     await page.waitForFunction(() => window.modmaps);
 });
