@@ -1,6 +1,7 @@
 {
  "query": "Vertebrata[Organism] AND mitochondrion[filter] AND srcdb_refseq[PROP] AND complete genome[Title]",
  "queried": "2026-11-29",
+ "strand_check": "flip",
  "title": "Subphylum Vertebrata",
  "material": "mtDNA, complete genome",
  "groups": [
