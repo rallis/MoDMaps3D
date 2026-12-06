@@ -96,7 +96,9 @@ test('NCBI client retries when throttled and reports failures', async () => {
 });
 
 test('distances of the 2026 Vertebrata and Viruses maps are read from CloudFront, the others from dists/', async () => {
-    const { distanceLocation } = await import('../../src/core/catalog.js');
+    const { distanceFolder, distanceLocation } = await import('../../src/core/catalog.js');
     assert.match(distanceLocation('vertebrata-2026-7745', 1, 150, 7745).url, /^https:\/\/[a-z0-9]+\.cloudfront\.net\/vertebrata-2026-7745\/dSubMat_1_100_101_200\.txt$/);
+    assert.strictEqual(distanceFolder('vertebrata-2026-7745'), 'vertebrata-2026-7745-strand-fix');
+    assert.match(distanceLocation('vertebrata-2026-7745-strand-fix', 1, 150, 7745).url, /^https:\/\/[a-z0-9]+\.cloudfront\.net\/vertebrata-2026-7745-strand-fix\/dSubMat_1_100_101_200\.txt$/);
     assert.strictEqual(distanceLocation('primates', 1, 150, 300).url, 'dists/primates/dSubMat_1_100_101_200.txt');
 });
