@@ -480,6 +480,12 @@ function select(index, { hover = false } = {}) {
     lookAt(index, selection.value.length ? selection.value : matches);
 }
 
+// A point chosen from the search results: also shown where it is, for a moment.
+function pick(index) {
+    select(index);
+    viewer.locate(index);
+}
+
 // With nothing else marked the point takes the highlight colour; otherwise it
 // gets its own, so that it can be told apart from the others.
 function lookAt(index, others) {
@@ -493,6 +499,7 @@ function lookAt(index, others) {
 
 // Esc: nothing stays marked.
 function clearAll() {
+    viewer.stopLocating();
     clearTimeout(hintTimer);
     hint.value = false;
     pinned.value = false;
@@ -522,6 +529,7 @@ function closeResults(e) {
 const showResults = () => (open.results = query.value.length > 0);
 
 function clearSelection() {
+    viewer.stopLocating();
     hint.value = false;
     pinned.value = false;
     selected.value = null;
@@ -541,7 +549,7 @@ function onSearchKey(e) {
     const last = Math.min(hits.value.length, RESULTS) - 1;
     if (e.key === 'ArrowDown') cursor.value = Math.min(last, cursor.value + 1);
     else if (e.key === 'ArrowUp') cursor.value = Math.max(0, cursor.value - 1);
-    else if (e.key === 'Enter' && hits.value.length) select(hits.value[cursor.value]);
+    else if (e.key === 'Enter' && hits.value.length) pick(hits.value[cursor.value]);
     else if (e.key === 'Escape') open.results = false;
     else return;
     e.preventDefault();
@@ -1027,7 +1035,7 @@ onBeforeUnmount(() => {
               </p>
               <ul>
                 <li v-for="(row, i) in results" :key="row.index">
-                  <button class="hit" :class="{ cursor: i === cursor }" @click="select(row.index)">
+                  <button class="hit" :class="{ cursor: i === cursor }" @click="pick(row.index)">
                     <strong><Highlight :text="row.name" :query="query" /></strong>
                     <span class="muted"><Highlight :text="row.acc" :query="query" /></span>
                     <span v-if="row.extra" class="muted extra"><Highlight :text="row.extra" :query="query" /></span>

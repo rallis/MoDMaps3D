@@ -36,6 +36,33 @@ test('search finds a point and shows its details', async ({ page }) => {
     await expect(page.locator('#pointInfoDiv')).toContainText('slow loris');
 });
 
+test('a point chosen from the search results is shown with rings for a few seconds, and Esc removes them', async ({ page }) => {
+    await open(page, `mapid=${PRIMATES}`);
+    await expect(page.locator('.locator')).toHaveCount(0);
+    await selectBySearch(page, 'NC_002765');
+    await expect(page.locator('.locator')).toHaveCount(1);
+    const at = await page.locator('.locator').evaluate((el) => el.style.transform);
+    expect(at).toMatch(/translate\(/);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.locator')).toHaveCount(0);
+    await selectBySearch(page, 'NC_002765');
+    await expect(page.locator('.locator')).toHaveCount(1);
+    await expect(page.locator('.locator')).toHaveCount(0, { timeout: 6000 });
+});
+
+test('a single result picked from several gets rings; a new search removes them', async ({ page }) => {
+    await open(page, `mapid=${PRIMATES}`);
+    await page.locator('#tosearch').fill('lemur');
+    await page.locator('.hit').first().click();
+    await expect(page.locator('.locator')).toHaveCount(1);
+    await page.locator('#tosearch').fill('lorise');
+    await expect(page.locator('.locator')).toHaveCount(0);
+    await selectBySearch(page, 'NC_002765');
+    await expect(page.locator('.locator')).toHaveCount(1);
+    await page.locator('#tosearch').fill('lemur');
+    await expect(page.locator('.locator')).toHaveCount(0);
+});
+
 test('search reports short, unmatched and unusual input', async ({ page }) => {
     await open(page, `mapid=${PRIMATES}`);
     await page.locator('#tosearch').fill('a');
