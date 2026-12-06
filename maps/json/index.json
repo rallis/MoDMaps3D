@@ -131,28 +131,6 @@
   "year": 2026
  },
  {
-  "slug": "vertebrata-corrected-2026-7745",
-  "title": "Vertebrata, updated 2026, strands corrected",
-  "category": "Kingdoms",
-  "subject": "Subphylum Vertebrata",
-  "material": "mtDNA, complete genome",
-  "points": 7745,
-  "groups": 11,
-  "about": "The same 7,745 genomes as “Vertebrata, updated 2026”\n20 genomes deposited as the other DNA strand are turned round first\nThey no longer sit far from their relatives",
-  "year": 2026
- },
- {
-  "slug": "vertebrata-corrected-2026-4322",
-  "title": "Vertebrata 2016 set, strands corrected",
-  "category": "Kingdoms",
-  "subject": "Subphylum Vertebrata",
-  "material": "mtDNA, complete genome",
-  "points": 4322,
-  "groups": 11,
-  "about": "The same 4,322 genomes as “Vertebrata” (2016), computed again in 2026\n2 genomes deposited as the other DNA strand are turned round first\nEverything else is where it was (within 0.012)",
-  "year": 2026
- },
- {
   "slug": "human-chimpanzee-2016-980",
   "title": "Human and chimpanzee",
   "category": "Closely related species",
