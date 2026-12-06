@@ -113,6 +113,12 @@ pre { overflow: auto; max-height: 320px; background: var(--bg); padding: 10px; b
 .viewer, .stage { position: fixed; inset: 0; overflow: hidden; }
 .viewer { background: var(--scene); }
 .stage canvas { display: block; }
+.locator { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.locator i { position: absolute; left: -80px; top: -80px; width: 160px; height: 160px; box-sizing: border-box; border: 3px solid #e8590c; border-radius: 50%; box-shadow: 0 0 0 1px #fff; opacity: 0; animation: locate 1s ease-in infinite; }
+.locator i:nth-child(2) { animation-delay: .33s; }
+.locator i:nth-child(3) { animation-delay: .66s; }
+@keyframes locate { from { transform: scale(1); opacity: 0; } 15% { opacity: 1; } to { transform: scale(.12); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .locator i { animation: none; opacity: 1; transform: scale(.4); } .locator i:nth-child(n+2) { display: none; } }
 .viewer-message { position: absolute; top: 40%; width: 100%; text-align: center; padding: 0 16px; }
 .float { background: var(--float); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); backdrop-filter: blur(12px); }
 .topbar { position: absolute; top: 12px; left: 12px; right: 12px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 440px) minmax(max-content, 1fr); gap: 12px; align-items: start; pointer-events: none; }

@@ -134,6 +134,42 @@ export class MapViewer {
         this.dirty = true;
     }
 
+    /**
+     * Shows where a point is: rings that shrink onto it for a few seconds, drawn over the map so that a
+     * point hidden behind others is found too. They follow the point while the map is turned or moved.
+     */
+    locate(index, duration = 3000) {
+        this.stopLocating();
+        if (!(index >= 0) || !this.positions[index]) return;
+        const el = document.createElement('div');
+        el.className = 'locator';
+        el.setAttribute('aria-hidden', 'true');
+        el.innerHTML = '<i></i><i></i><i></i>';
+        this.container.appendChild(el);
+        this.locating = { index, el, start: performance.now(), duration };
+        this.placeLocator();
+    }
+
+    stopLocating() {
+        this.locating?.el.remove();
+        this.locating = null;
+    }
+
+    placeLocator() {
+        const l = this.locating;
+        if (!l) return;
+        if (performance.now() - l.start > l.duration) {
+            this.stopLocating();
+            return;
+        }
+        this.scene.updateMatrixWorld();
+        this.camera.updateMatrixWorld();
+        const p = this.positions[l.index].clone().applyMatrix4(this.group.matrixWorld).project(this.camera);
+        const { clientWidth: width, clientHeight: height } = this.container;
+        l.el.style.transform = `translate(${((p.x + 1) / 2) * width}px, ${((1 - p.y) / 2) * height}px)`;
+        l.el.style.visibility = p.z > 1 ? 'hidden' : 'visible';
+    }
+
     setHighlightColor(color) {
         this.highlightColor = color;
         this.highlight(this.highlighted ?? []);
@@ -360,6 +396,7 @@ export class MapViewer {
 
     frame() {
         this.animation?.();
+        this.placeLocator();
         if (this.hoverAt) {
             const index = this.pick(...this.hoverAt);
             this.hoverAt = null;
@@ -380,6 +417,7 @@ export class MapViewer {
         this.remove('mesh');
         this.remove('marks');
         this.remove('focused');
+        this.stopLocating();
         this.renderer.dispose();
         this.renderer.domElement.remove();
     }
