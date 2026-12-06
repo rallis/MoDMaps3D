@@ -108,6 +108,7 @@ export class MapViewer {
 
     /** Draws the given points larger, in the highlight colour. */
     highlight(indices) {
+        this.stopLocating(); // whatever changes what is marked, the rings are for the old point
         this.focus(-1);
         this.highlighted = indices;
         this.remove('marks');

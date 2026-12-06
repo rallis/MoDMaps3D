@@ -50,6 +50,17 @@ test('a point chosen from the search results is shown with rings for a few secon
     await expect(page.locator('.locator')).toHaveCount(0, { timeout: 6000 });
 });
 
+test('no rings when the search found several points, and a new choice or search removes the old rings', async ({ page }) => {
+    await open(page, `mapid=${PRIMATES}`);
+    await page.locator('#tosearch').fill('lemur');
+    await page.locator('.hit').first().click();
+    await expect(page.locator('.locator')).toHaveCount(0);
+    await selectBySearch(page, 'NC_002765');
+    await expect(page.locator('.locator')).toHaveCount(1);
+    await page.locator('#tosearch').fill('lemur');
+    await expect(page.locator('.locator')).toHaveCount(0);
+});
+
 test('search reports short, unmatched and unusual input', async ({ page }) => {
     await open(page, `mapid=${PRIMATES}`);
     await page.locator('#tosearch').fill('a');

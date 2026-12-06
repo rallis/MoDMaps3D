@@ -480,10 +480,12 @@ function select(index, { hover = false } = {}) {
     lookAt(index, selection.value.length ? selection.value : matches);
 }
 
-// A point chosen from the search results: also shown where it is, for a moment.
+// A point chosen from the search results: also shown where it is, for a moment,
+// but only when the search found that one point (no rings for a species with several records).
 function pick(index) {
+    const only = hits.value.length === 1;
     select(index);
-    viewer.locate(index);
+    if (only) viewer.locate(index);
 }
 
 // With nothing else marked the point takes the highlight colour; otherwise it
