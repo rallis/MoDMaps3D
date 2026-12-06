@@ -8,7 +8,7 @@ from ncbi import parse_fasta, parse_summary
 from relabel_map import relabelled
 from step8_differences import difference, encode, reference_of, varints
 from step3_select import check_species, grouped
-from step3_taxa import parse_genbank
+from step3_taxa import is_reversed, parse_features, parse_genbank
 from step4_signatures import reverse_complement, signature
 from step5_distances import Distances
 from step6_mds import full_mds, landmark_mds
@@ -154,6 +154,23 @@ class PipelineTest(unittest.TestCase):
         self.assertAlmostEqual(float(mutation_distances(changes)[0, 1]) * GENOME, 3)
         doubled = (positions == 262).astype(float) * 2
         self.assertAlmostEqual(float(mutation_distances(changes, doubled)[0, 1]) * GENOME, 2)
+
+
+class StrandTest(unittest.TestCase):
+    FEATURES = (">Feature ref|NC_000001.1|\n"
+                "512\t578\tgene\n\t\t\tlocus_tag\tX\n512\t578\ttRNA\n\t\t\tproduct\ttRNA-Pro\n"
+                "650\t1793\tCDS\n\t\t\tproduct\tND1\n"
+                "<2000\t>1900\tCDS\n1800\t1700\n"
+                ">Feature ref|NC_000002.1|\n10\t5\tCDS\n")
+
+    def test_strand_of_each_protein_gene(self):
+        self.assertEqual(parse_features(self.FEATURES), {"NC_000001": (2, 1), "NC_000002": (1, 1)})
+
+    def test_reversed_needs_ten_genes_and_most_on_complement(self):
+        self.assertTrue(is_reversed(13, 12))
+        self.assertFalse(is_reversed(13, 1))     # the usual vertebrate genome
+        self.assertFalse(is_reversed(13, 5))
+        self.assertFalse(is_reversed(5, 5))      # too few annotated genes to say
 
 
 if __name__ == "__main__":

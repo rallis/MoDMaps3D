@@ -145,6 +145,8 @@ Sources: [Mitotree preprint](https://www.biorxiv.org/content/10.64898/2026.05.28
 ```
 
 The accessions used are kept in `data/*_accessions_2026.txt` (step 1 takes them with `--file`).
+
+**Records deposited as the other DNA strand.** A few records in NCBI are stored as the reverse complement; their 9-mers match nothing, so they land far from their relatives (found in Vertebrata 2026: 20 of 7,745). `step3_taxa.py` reads each record's feature table (`efetch rettype=ft`, no sequence; counts kept in `work/<run>/strands.json`) and, if the spec has `"strand_check": "flip"`, lists a record under `flipped` in `selected.json` when at least 10 protein genes are annotated and 60 % or more are on the complement strand; step 4 then reverses it. This fits animals whose mitochondrial genes mostly lie on one strand (vertebrates: 12 of 13); it does not hold for insects (4 of 13 is normal), fungi, plants, protists or viruses. `"strand_check": "report"` only prints the candidates (`work/<run>/strand-candidates.json`); Viruses 2026 uses it. A composition rule (more G than C) was tried and rejected: it also flags genuine genomes. Human maps are handled by `step3_select.py --one-species`.
 Then add the map to `src/core/catalog.js` and run `node scripts/convert-maps.mjs`. No distance files are published.
 
 ## Method

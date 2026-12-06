@@ -1,0 +1,24 @@
+{
+ "query": "Vertebrata[Organism] AND mitochondrion[filter] AND srcdb_refseq[PROP] AND complete genome[Title]",
+ "queried": "2026-11-29",
+ "strand_check": "flip",
+ "title": "Subphylum Vertebrata",
+ "material": "mtDNA, complete genome",
+ "groups": [
+  {"label": "Fish", "color": "blue", "subgroups": [
+   ["Chondrichthyes", ["Chondrichthyes"]],
+   ["Dipnoi", ["Dipnoi", "Dipnomorpha"]],
+   ["Coelacanthiformes", ["Coelacanthiformes", "Coelacanthimorpha"]],
+   ["Actinopterygii", ["Actinopterygii"]]
+  ]},
+  {"label": "Amphibia", "color": "cyan", "terms": ["Amphibia"]},
+  {"label": "Reptiles", "color": "green", "subgroups": [
+   ["Squamata", ["Squamata"]],
+   ["Crocodylia", ["Crocodylia"]],
+   ["Sphenodontia", ["Sphenodontia", "Rhynchocephalia"]],
+   ["Testudines", ["Testudines"]]
+  ]},
+  {"label": "Mammalia", "color": "red", "terms": ["Mammalia"]},
+  {"label": "Aves", "color": "yellow", "terms": ["Aves"]}
+ ]
+}
