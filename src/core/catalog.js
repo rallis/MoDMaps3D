@@ -18,9 +18,7 @@ const DIFFERENCES = new Set([HUMAN]);
 // Distance blocks too large for the repository are in a private bucket behind CloudFront (infra/),
 // under <folder>/. The folder name is the map's id.
 const DATASETS = 'https://d1lznono2rjagj.cloudfront.net/';
-// vertebrata-2026-7745-strand-fix: the same map with the 20 records deposited as the other strand turned round.
-// Blocks are cached for a year, so the corrected distances got a new folder; the old one stays in the bucket.
-const HOSTED = new Set(['vertebrata-2026-7745', 'vertebrata-2026-7745-strand-fix', 'viruses-2026-8036']);
+const HOSTED = new Set(['vertebrata-2026-7745', 'viruses-2026-8036']);
 
 /** Whether dists/<folder> holds k-mer differences rather than a matrix. */
 export const isDifferences = (folder) => DIFFERENCES.has(folder);
@@ -98,7 +96,7 @@ export const CATALOG = [
     entry('archaea-2016-259', 'Archaea_nDNA.txt', 'Archaea', 'Kingdoms', 'archaea', 'nDNA_archaea'),
     entry('bacteria-2016-121', 'Bacteria_nDNA.txt', 'Bacteria', 'Kingdoms', 'bacteria', 'nDNA_bacteria'),
     // Made with pipeline/ from NCBI RefSeq on 2026-11-29; JSON only. Distances are on CloudFront (HOSTED).
-    entry('vertebrata-2026-7745', null, 'Vertebrata, updated 2026', 'Kingdoms', 'vertebrata-2026-7745-strand-fix', 'mtDNA'),
+    entry('vertebrata-2026-7745', null, 'Vertebrata, updated 2026', 'Kingdoms', 'vertebrata-2026-7745', 'mtDNA'),
     entry('human-chimpanzee-2016-980', 'H.sapiens_P.troglodytes_nDNA+mtDNA.txt', 'Human and chimpanzee', 'Closely related species', 'index_animalia', 'index_animalia'),
     entry('brassica-2016-560', 'B.oleracea_B.napus_nDNA+cpDNA.txt', 'B. oleracea and B. napus', 'Closely related species', 'index_plants', 'index_plants'),
     entry('escherichia-2016-40', 'E.coli_E.fergusonii_nDNA+pDNA.txt', 'E. coli and E. fergusonii', 'Closely related species', 'index_bacteria', 'index_bacteria'),
