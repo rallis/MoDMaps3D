@@ -1,6 +1,7 @@
 {
  "query": "(Caudoviricetes[Organism] OR Reovirales[Organism] OR Geminiviridae[Organism] OR Polydnaviriformidae[Organism] OR Alphasatellitidae[Organism] OR Tolecusatellitidae[Organism] OR Satellites[Organism]) AND srcdb_refseq[PROP]",
  "queried": "2026-11-29",
+ "strand_check": "report",
  "title": "Viruses",
  "material": "genomic sequence",
  "groups": [

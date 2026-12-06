@@ -97,6 +97,10 @@ export const CATALOG = [
     entry('bacteria-2016-121', 'Bacteria_nDNA.txt', 'Bacteria', 'Kingdoms', 'bacteria', 'nDNA_bacteria'),
     // Made with pipeline/ from NCBI RefSeq on 2026-11-29; JSON only. Distances are on CloudFront (HOSTED).
     entry('vertebrata-2026-7745', null, 'Vertebrata, updated 2026', 'Kingdoms', 'vertebrata-2026-7745', 'mtDNA'),
+    // Same sequences, 20 records (2 in the 2016 set) deposited as the other DNA strand are turned round first
+    // (pipeline/step3_taxa.py, strand_check). No distance files are published for these two.
+    entry('vertebrata-corrected-2026-7745', null, 'Vertebrata, updated 2026, strands corrected', 'Kingdoms', null, 'mtDNA'),
+    entry('vertebrata-corrected-2026-4322', null, 'Vertebrata 2016 set, strands corrected', 'Kingdoms', null, 'mtDNA'),
     entry('human-chimpanzee-2016-980', 'H.sapiens_P.troglodytes_nDNA+mtDNA.txt', 'Human and chimpanzee', 'Closely related species', 'index_animalia', 'index_animalia'),
     entry('brassica-2016-560', 'B.oleracea_B.napus_nDNA+cpDNA.txt', 'B. oleracea and B. napus', 'Closely related species', 'index_plants', 'index_plants'),
     entry('escherichia-2016-40', 'E.coli_E.fergusonii_nDNA+pDNA.txt', 'E. coli and E. fergusonii', 'Closely related species', 'index_bacteria', 'index_bacteria'),
@@ -128,6 +132,8 @@ export const ABOUT = {
     ...Object.fromEntries(SERIES.map((item) => [seriesId(item), item[3]])),
     'viruses-2026-8036': 'The same five groups as “Viruses”, under today’s names, from NCBI reference genomes.',
     'vertebrata-2026-7745': 'Reference mitochondrial genomes in NCBI today.',
+    'vertebrata-corrected-2026-7745': lines('The same 7,745 genomes as “Vertebrata, updated 2026”', '20 genomes deposited as the other DNA strand are turned round first', 'They no longer sit far from their relatives'),
+    'vertebrata-corrected-2026-4322': lines('The same 4,322 genomes as “Vertebrata” (2016), computed again in 2026', '2 genomes deposited as the other DNA strand are turned round first', 'Everything else is where it was (within 0.012)'),
     'haplogroups-2016-7430': 'The original set.',
     'haplogroups-african-2016-1954': 'The original set of African (L) haplogroups only.',
     'haplogroups-all-haplogrep-2026-73107': lines('Every full-length human mtDNA (73,107)', 'Coloured by the Haplogrep 3.3.2 haplogroup, not the submitted one', 'Grey: Haplogrep quality below 0.8'),
