@@ -1,6 +1,8 @@
 <script setup>
-import { computed, reactive, ref, shallowRef } from 'vue';
-import { accessionList, buildMap, keepMap } from './buildMap.js';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
+import { accessionList, buildMap, keepMap, MAX_FRAGMENT_POINTS } from './buildMap.js';
+import SequenceInputs from './SequenceInputs.vue';
+import { MIN_FRAGMENT } from '../../core/fragments.js';
 import { trackBuilt } from '../analytics.js';
 import { memoryNeeded } from '../../core/memory.js';
 import { readableMapJson } from '../../core/mapFile.js';
@@ -21,15 +23,17 @@ const k = ref(9);
 const taxonomy = ref(false);
 const extend = reactive({ reference: 'Animalia_mtDNA_ClassAmphibia', source: 'ncbi', accessions: '' });
 const files = shallowRef([]);
+// How sequences are cut, when building from your own dataset.
+const fragments = reactive({ size: 100000, leftover: 'drop', records: 'each' });
 // From here a build takes long enough to say so.
 const LARGE = 2000;
 const status = reactive({ running: false, step: '', fraction: null, error: '', stopped: false });
 // Of the run in progress, for its Stop button.
 let controller = null;
 const stop = () => controller?.abort();
-const result = reactive({ id: '', text: '', showText: false });
+const result = reactive({ id: '', text: '', showText: false, empty: 0 });
 
-const group = (name, color, accessions = '') => ({ name, color, accessions });
+const group = (name, color, accessions = '') => ({ name, color, accessions, files: [], split: {} });
 const blank = (i) => group(`Set[${i}]`, COLORS[i]);
 const count = computed({
     get: () => groups.value.length,
@@ -37,10 +41,19 @@ const count = computed({
         groups.value = Array.from({ length: n }, (_, i) => groups.value[i] ?? blank(i));
     },
 });
-const total = computed(() => groups.value.reduce((sum, g) => sum + accessionList(g.accessions).length, 0));
+const fetched = computed(() => groups.value.reduce((sum, g) => sum + accessionList(g.accessions).length, 0));
+const total = computed(() => fetched.value + groups.value.reduce((sum, g) => sum + g.files.length, 0));
+const splitting = computed(() => groups.value.some((g) => Object.keys(g.split).length));
+// Guessed from the size of the split files (about a byte per base); NCBI lengths are not known yet.
+const estimate = computed(() => groups.value.reduce((sum, g) => sum + g.files.reduce((n, { file, path }) => {
+    const size = g.split[`file:${path}`];
+    if (size === undefined) return n + 1;
+    const bases = file.size * (path.toLowerCase().endsWith('.gz') ? 3.5 : 1);
+    return n + Math.max(1, Math.floor(bases / (Number(size || fragments.size) || Infinity)));
+}, 0), fetched.value));
 // NCBI is asked for one sequence at a time, a little under one a second.
-const minutes = computed(() => Math.ceil((total.value * 0.7) / 60));
-const memory = computed(() => memoryNeeded(total.value, k.value));
+const minutes = computed(() => Math.ceil((fetched.value * 0.7) / 60));
+const memory = computed(() => memoryNeeded(estimate.value, k.value));
 const fromJson = (g) => group(g.name, g.color, g.accession_numbers.join(','));
 
 function reset() {
@@ -53,7 +66,7 @@ function reset() {
 
 function setMode(next) {
     mode.value = next;
-    groups.value = [];
+    groups.value = next === 'build' ? [blank(0)] : [];
     reset();
 }
 
@@ -85,16 +98,25 @@ async function run() {
     controller = new AbortController();
     const { signal } = controller;
     try {
-        const built = await buildMap({
-            groups: groups.value.map((g) => ({ name: g.name, color: g.color, accession_numbers: accessionList(g.accessions) })),
+        const own = mode.value === 'build';
+        const { map: built, empty } = await buildMap({
+            groups: groups.value.map((g) => ({
+                name: g.name,
+                color: g.color,
+                accession_numbers: accessionList(g.accessions),
+                files: own ? g.files : [],
+                split: own ? { ...g.split } : {},
+            })),
             k: k.value,
             taxonomy: taxonomy.value,
             files: files.value,
+            ...(own ? { fragmentSize: fragments.size, leftover: fragments.leftover, records: fragments.records } : {}),
         }, (step, fraction) => {
             status.step = step;
             status.fraction = fraction;
         }, signal);
         result.id = await keepMap(built);
+        result.empty = empty;
         trackBuilt('sequences', built.size);
         result.text = readableMapJson(localStorage.getItem(result.id) ?? await getMap(result.id));
     } catch (e) {
@@ -114,6 +136,19 @@ if (dataset?.startsWith('local')) {
         groups.value = [group('Set[0]', COLORS[0], accessions)];
     }
 }
+
+// A file dropped beside a drop area would otherwise replace the page.
+const keepPage = (event) => {
+    if (event.dataTransfer?.types.includes('Files')) event.preventDefault();
+};
+onMounted(() => {
+    window.addEventListener('dragover', keepPage);
+    window.addEventListener('drop', keepPage);
+});
+onBeforeUnmount(() => {
+    window.removeEventListener('dragover', keepPage);
+    window.removeEventListener('drop', keepPage);
+});
 
 </script>
 
@@ -152,7 +187,29 @@ if (dataset?.startsWith('local')) {
     </label>
     <label class="row">Get taxonomy
       <select id="getTaxa" v-model="taxonomy"><option :value="false">No (fast)</option><option :value="true">Yes (slow)</option></select>
+      <span v-if="mode === 'build'" class="muted">NCBI sequences only</span>
     </label>
+    <template v-if="mode === 'build'">
+      <label class="row">Fragment size
+        <input id="fragsize" v-model.number="fragments.size" type="number" :min="MIN_FRAGMENT" step="1"> bp
+        <span class="muted">for the sequences you tick “Split”</span>
+      </label>
+      <label class="row">Shorter last piece
+        <select id="leftover" v-model="fragments.leftover">
+          <option value="drop">Leave it out</option>
+          <option value="keep">Keep it as its own point</option>
+          <option value="merge">Add it to the fragment before</option>
+        </select>
+      </label>
+      <label class="row">FASTA file with several sequences
+        <select id="records" v-model="fragments.records">
+          <option value="each">Each sequence is a point</option>
+          <option value="join">Join them into one</option>
+          <option value="first">Use the first only</option>
+        </select>
+      </label>
+      <p class="muted">Your files are read in this browser and are not uploaded.</p>
+    </template>
     <label class="row">Number of groups
       <select id="numofsets" v-model.number="count">
         <option :value="0">Choose</option>
@@ -165,13 +222,15 @@ if (dataset?.startsWith('local')) {
         <select :id="`colorset${i}`" v-model="g.color" aria-label="Group colour"><option v-for="c in COLORS" :key="c" :value="c">{{ c }}</option></select>
         <span class="swatch" :style="{ background: g.color }"></span>
       </div>
-      <textarea :id="`set${i}`" v-model="g.accessions" rows="2" placeholder="Comma separated NCBI accession numbers" aria-label="Accession numbers"></textarea>
+      <SequenceInputs v-if="mode === 'build'" :group="g" :index="i" :fragment-size="fragments.size" :disabled="status.running" />
+      <textarea v-else :id="`set${i}`" v-model="g.accessions" rows="2" placeholder="Comma separated NCBI accession numbers" aria-label="Accession numbers"></textarea>
     </fieldset>
-    <div v-if="total > LARGE" class="note">
-      A large build: fetching {{ total.toLocaleString() }} sequences from NCBI takes about {{ minutes.toLocaleString() }} minutes, and computing the distances adds to that. Keep this tab open.
+    <div v-if="estimate > LARGE" class="note">
+      A large build: <template v-if="fetched">fetching {{ fetched.toLocaleString() }} sequences from NCBI takes about {{ minutes.toLocaleString() }} minutes, and </template>computing the distances of {{ estimate.toLocaleString() }} points takes a while. Keep this tab open.
+      <span v-if="splitting && estimate > MAX_FRAGMENT_POINTS">With splitting on, at most {{ MAX_FRAGMENT_POINTS.toLocaleString() }} points can be built.</span>
       <span v-if="memory >= 1">It needs roughly {{ memory.toFixed(1) }} GB of memory: the browser may run out, and the work would be lost.</span>
     </div>
-    <p v-if="groups.length"><button id="buildmap" class="primary" :disabled="status.running" @click="run">{{ status.running ? 'Computing…' : 'Compute MoDMap' }}</button> <span class="muted">{{ total }} sequences</span></p>
+    <p v-if="groups.length"><button id="buildmap" class="primary" :disabled="status.running" @click="run">{{ status.running ? 'Computing…' : 'Compute MoDMap' }}</button> <span class="muted">{{ total }} sequences<template v-if="estimate !== total">, about {{ estimate.toLocaleString() }} points</template></span></p>
   </div>
 
   </fieldset>
@@ -189,6 +248,7 @@ if (dataset?.startsWith('local')) {
     <template v-if="result.id">
       <p>Done. <a :href="`load.html?mapid=${result.id}`" target="_blank">Show MoDMap</a>
         or <button class="link" @click="result.showText = !result.showText">view contents</button></p>
+      <p v-if="result.empty" class="muted">{{ result.empty.toLocaleString() }} fragment{{ result.empty === 1 ? '' : 's' }} without any {{ k }}-mer (unknown letters only) left out.</p>
       <pre v-if="result.showText">{{ result.text }}</pre>
     </template>
   </div>

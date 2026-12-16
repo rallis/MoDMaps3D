@@ -202,7 +202,8 @@ const n = (value) => value.toLocaleString();
           <p v-else-if="!folder" class="muted">Not possible for this map: it has no published distance matrix.</p>
         </div>
 
-        <div v-if="!shared && map.label(0, 'Acc')" class="option">
+        <!-- Fragments and local files cannot be fetched again by accession. -->
+        <div v-if="!shared && map.label(0, 'Acc') && !map.labelNames.includes('Source')" class="option">
           <h3>From NCBI</h3>
           <p>Opens the build page with these accession numbers: downloads every sequence and recomputes the distances
             (at least {{ ncbiMinutes }} min). Lets you choose the k-mer size and add groups.</p>
