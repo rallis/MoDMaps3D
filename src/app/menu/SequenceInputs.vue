@@ -15,6 +15,8 @@ const props = defineProps({
     disabled: Boolean,
 });
 
+// Phones and tablets have no drag and drop, and mostly cannot pick a folder.
+const touch = window.matchMedia('(pointer: coarse)').matches;
 const over = ref(false);
 const note = ref('');
 
@@ -66,20 +68,25 @@ function clearFiles() {
 
 <template>
   <div :id="`drop${index}`" class="drop" :class="{ over }" @dragover.prevent="over = !disabled" @dragleave="over = false" @drop.prevent="dropped">
-    <textarea :id="`set${index}`" v-model="group.accessions" rows="2" placeholder="Comma separated NCBI accession numbers" aria-label="Accession numbers"></textarea>
+    <label class="field">NCBI accession numbers
+      <textarea :id="`set${index}`" v-model="group.accessions" rows="2" placeholder="e.g. NC_012920.1, NC_001643.1"></textarea>
+    </label>
+    <p class="helptext muted"><a href="https://www.ncbi.nlm.nih.gov/nuccore/?term=Homo+sapiens" target="_blank" rel="noopener">Find a number at NCBI</a></p>
+    <p class="helptext">And/or FASTA files from this device <span class="muted">(read here, not uploaded)</span></p>
     <div class="row">
-      <span>FASTA files: drop files or a folder here, or</span>
       <label class="button pick">Choose files<input :id="`files${index}`" type="file" class="unseen" multiple @change="picked"></label>
-      <label class="button pick">Choose folder<input :id="`folder${index}`" type="file" class="unseen" webkitdirectory @change="picked"></label>
+      <label v-if="!touch" class="button pick">Choose folder<input :id="`folder${index}`" type="file" class="unseen" webkitdirectory @change="picked"></label>
+      <span v-if="!touch" class="muted">or drag them into this box</span>
       <button v-if="group.files.length" type="button" class="link" @click="clearFiles">Remove {{ group.files.length }} file{{ group.files.length === 1 ? '' : 's' }}</button>
     </div>
     <p v-if="note" class="muted" role="status">{{ note }}</p>
     <template v-if="rows.length">
-      <label class="check"><input :id="`splitall${index}`" type="checkbox" :checked="allSplit" :indeterminate="someSplit && !allSplit" @change="rows.forEach((r) => toggle(r.key, $event.target.checked))"> Split all {{ rows.length.toLocaleString() }} into fragments</label>
+      <p class="helptext">Long sequence, such as a whole genome? Tick “Split” to cut it into pieces.</p>
+      <label v-if="rows.length > 1" class="check"><input :id="`splitall${index}`" type="checkbox" :checked="allSplit" :indeterminate="someSplit && !allSplit" @change="rows.forEach((r) => toggle(r.key, $event.target.checked))"> Split all {{ rows.length.toLocaleString() }}</label>
       <ul class="sequences">
         <li v-for="row in rows.slice(0, SHOWN)" :key="row.key">
-          <label class="check"><input type="checkbox" :checked="row.key in group.split" :aria-label="`Split ${row.label}`" @change="toggle(row.key, $event.target.checked)"> Split</label>
           <span class="name">{{ row.label }} <span class="muted">{{ row.kind }}</span></span>
+          <label class="check"><input type="checkbox" :checked="row.key in group.split" :aria-label="`Split ${row.label}`" @change="toggle(row.key, $event.target.checked)"> Split</label>
           <label v-if="row.key in group.split" class="size">
             <input v-model="group.split[row.key]" type="number" min="100" step="1" :placeholder="String(fragmentSize)" :aria-label="`Fragment size for ${row.label}`"> bp
           </label>
@@ -96,8 +103,10 @@ function clearFiles() {
 .pick:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
 .unseen { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .sequences { list-style: none; margin: 4px 0; padding: 0; max-height: 220px; overflow: auto; }
-.sequences li { display: flex; align-items: center; gap: 10px; }
+.sequences li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; border-top: 1px solid var(--line); }
+.field { display: block; margin: 4px 0; }
+.helptext { margin: 6px 0; }
 .sequences .check { margin: 3px 0; flex: none; }
-.name { flex: 1; overflow-wrap: anywhere; }
+.name { flex: 1 1 140px; overflow-wrap: anywhere; }
 .size input { width: 120px; }
 </style>

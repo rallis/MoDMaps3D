@@ -52,6 +52,7 @@ test('build a map, store it and view it', async ({ page }) => {
     await openTab(page, 'Build or extend');
     await page.locator('#mode-build').check();
     await page.locator('#dataset1').click();
+    await page.locator('#moresettings summary').click();
     await page.locator('#getTaxa').selectOption('Yes (slow)');
     await page.getByRole('button', { name: 'Compute MoDMap' }).click();
     await expect(page.locator('#stepstatus')).toContainText('Show MoDMap');
@@ -99,7 +100,7 @@ test('extend a reference map with an uploaded FASTA file', async ({ page }) => {
 test('too few sequences gives a message', async ({ page }) => {
     await openTab(page, 'Build or extend');
     await page.locator('#mode-build').check();
-    await page.locator('#numofsets').selectOption('2');
+    await page.locator('#addgroup').click();
     // The first group is empty on purpose.
     await page.locator('#set1').fill('a,b');
     await page.getByRole('button', { name: 'Compute MoDMap' }).click();
@@ -136,7 +137,6 @@ test('a running build can be stopped', async ({ page }) => {
 test('a large build says how long it will take', async ({ page }) => {
     await openTab(page, 'Build or extend');
     await page.locator('#mode-build').check();
-    await page.locator('#numofsets').selectOption('1');
     await page.locator('#set0').fill(Array.from({ length: 2500 }, (_, i) => `X${i}`).join(','));
     await expect(page.locator('.note')).toContainText('takes about 30 minutes');
     // No limit: it only says what it will cost.

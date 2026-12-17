@@ -17,7 +17,7 @@ const REFERENCE_MAPS = [
 ];
 const SAMPLES = ['62 mtDNA primates', '112 mtDNA amphibia', '39 HIV-1 genomes'];
 
-const mode = ref('');
+const mode = ref('build');
 const groups = ref([]);
 const k = ref(9);
 const taxonomy = ref(false);
@@ -33,8 +33,12 @@ let controller = null;
 const stop = () => controller?.abort();
 const result = reactive({ id: '', text: '', showText: false, empty: 0 });
 
-const group = (name, color, accessions = '') => ({ name, color, accessions, files: [], split: {} });
-const blank = (i) => group(`Set[${i}]`, COLORS[i]);
+let made = 0;
+const group = (name, color, accessions = '') => ({ id: ++made, name, color, accessions, files: [], split: {} });
+const blank = (i) => group(`Group ${i + 1}`, COLORS[i % COLORS.length]);
+groups.value = [blank(0)];
+const addGroup = () => groups.value.push(blank(groups.value.length));
+const removeGroup = (i) => groups.value.splice(i, 1);
 const count = computed({
     get: () => groups.value.length,
     set: (n) => {
@@ -43,6 +47,7 @@ const count = computed({
 });
 const fetched = computed(() => groups.value.reduce((sum, g) => sum + accessionList(g.accessions).length, 0));
 const total = computed(() => fetched.value + groups.value.reduce((sum, g) => sum + g.files.length, 0));
+const hasFiles = computed(() => groups.value.some((g) => g.files.length));
 const splitting = computed(() => groups.value.some((g) => Object.keys(g.split).length));
 // Guessed from the size of the split files (about a byte per base); NCBI lengths are not known yet.
 const estimate = computed(() => groups.value.reduce((sum, g) => sum + g.files.reduce((n, { file, path }) => {
@@ -161,14 +166,73 @@ onBeforeUnmount(() => {
     <label class="check"><input id="mode-extend" type="radio" name="mode" :checked="mode === 'extend'" @change="setMode('extend')"> Extend an existing MoDMap</label>
   </div>
 
-  <p>If you do not know the accession number of a species, you can
+  <p v-if="mode === 'extend'">If you do not know the accession number of a species, you can
     <a href="https://www.ncbi.nlm.nih.gov/nuccore/?term=Homo+sapiens" target="_blank" rel="noopener">search NCBI</a>.</p>
 
-  <div v-if="mode === 'build'" class="card">
-    <p>Samples you can try:
-      <button v-for="(sample, i) in SAMPLES" :id="`dataset${i + 1}`" :key="sample" class="link" @click="loadSample(i)">{{ sample }}</button>
-    </p>
-  </div>
+  <template v-if="mode === 'build'">
+    <div class="card">
+      <h3>1. Add your sequences</h3>
+      <p class="muted">Each sequence becomes a point on the map. Similar ones end up close together. You need at least 5.</p>
+      <p>Just trying it out? Load an example:
+        <button v-for="(sample, i) in SAMPLES" :id="`dataset${i + 1}`" :key="sample" class="link" @click="loadSample(i)">{{ sample }}</button>
+      </p>
+      <fieldset v-for="(g, i) in groups" :key="g.id">
+        <div v-if="groups.length > 1" class="row">
+          <input :id="`nameset${i}`" v-model="g.name" aria-label="Group name">
+          <select :id="`colorset${i}`" v-model="g.color" aria-label="Group colour"><option v-for="c in COLORS" :key="c" :value="c">{{ c }}</option></select>
+          <span class="swatch" :style="{ background: g.color }"></span>
+          <button type="button" class="link" @click="removeGroup(i)">Remove group</button>
+        </div>
+        <SequenceInputs :group="g" :index="i" :fragment-size="fragments.size" :disabled="status.running" />
+      </fieldset>
+      <p><button id="addgroup" type="button" :disabled="groups.length >= COLORS.length" @click="addGroup">Add another group</button>
+        <span class="muted"> Each group gets its own colour.</span></p>
+    </div>
+
+    <div v-if="splitting" class="card">
+      <h3>Fragments</h3>
+      <p class="muted">Each sequence ticked “Split” is cut into pieces, and each piece becomes a point.</p>
+      <label class="field">Length of each piece (bp)
+        <input id="fragsize" v-model.number="fragments.size" type="number" :min="MIN_FRAGMENT" step="1">
+      </label>
+      <label class="field">If the last piece is shorter
+        <select id="leftover" v-model="fragments.leftover">
+          <option value="drop">Leave it out</option>
+          <option value="keep">Keep it as its own point</option>
+          <option value="merge">Add it to the piece before</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="card">
+      <h3>2. Make the map</h3>
+      <details id="moresettings">
+        <summary>More settings</summary>
+        <label class="field">Length of k-mers
+          <select id="kmerslen" v-model.number="k"><option v-for="n in 10" :key="n" :value="n + 2">{{ n + 2 }} bp</option></select>
+          <span class="muted">The short DNA words that are compared. 9 suits most data.</span>
+        </label>
+        <label class="field">Look up taxonomy at NCBI
+          <select id="getTaxa" v-model="taxonomy"><option :value="false">No (fast)</option><option :value="true">Yes (slow)</option></select>
+          <span class="muted">For accession numbers only.</span>
+        </label>
+        <label v-if="hasFiles" class="field">A file holding several sequences
+          <select id="records" v-model="fragments.records">
+            <option value="each">Each sequence is a point</option>
+            <option value="join">Join them into one</option>
+            <option value="first">Use the first only</option>
+          </select>
+        </label>
+      </details>
+      <div v-if="estimate > LARGE" class="note">
+        A large build: <template v-if="fetched">fetching {{ fetched.toLocaleString() }} sequences from NCBI takes about {{ minutes.toLocaleString() }} minutes, and </template>computing the distances of {{ estimate.toLocaleString() }} points takes a while. Keep this tab open.
+        <span v-if="splitting && estimate > MAX_FRAGMENT_POINTS">With splitting on, at most {{ MAX_FRAGMENT_POINTS.toLocaleString() }} points can be built.</span>
+        <span v-if="memory >= 1">It needs roughly {{ memory.toFixed(1) }} GB of memory: the browser may run out, and the work would be lost.</span>
+      </div>
+      <p><button id="buildmap" class="primary" :disabled="status.running" @click="run">{{ status.running ? 'Computing…' : 'Compute MoDMap' }}</button>
+        <span class="muted"> {{ total }} sequence{{ total === 1 ? '' : 's' }}<template v-if="estimate !== total">, about {{ estimate.toLocaleString() }} points</template></span></p>
+    </div>
+  </template>
 
   <div v-if="mode === 'extend'" class="card">
     <label class="row">Background map
@@ -181,56 +245,32 @@ onBeforeUnmount(() => {
     <p><button id="loadrefmap" class="primary" @click="loadReference">Continue</button></p>
   </div>
 
-  <div v-if="mode === 'build' || (mode === 'extend' && groups.length)" class="card">
+  <div v-if="mode === 'extend' && groups.length" class="card">
     <label class="row">Length of k-mers
       <select id="kmerslen" v-model.number="k"><option v-for="n in 10" :key="n" :value="n + 2">{{ n + 2 }} bp</option></select>
     </label>
     <label class="row">Get taxonomy
       <select id="getTaxa" v-model="taxonomy"><option :value="false">No (fast)</option><option :value="true">Yes (slow)</option></select>
-      <span v-if="mode === 'build'" class="muted">NCBI sequences only</span>
     </label>
-    <template v-if="mode === 'build'">
-      <label class="row">Fragment size
-        <input id="fragsize" v-model.number="fragments.size" type="number" :min="MIN_FRAGMENT" step="1"> bp
-        <span class="muted">for the sequences you tick “Split”</span>
-      </label>
-      <label class="row">Shorter last piece
-        <select id="leftover" v-model="fragments.leftover">
-          <option value="drop">Leave it out</option>
-          <option value="keep">Keep it as its own point</option>
-          <option value="merge">Add it to the fragment before</option>
-        </select>
-      </label>
-      <label class="row">FASTA file with several sequences
-        <select id="records" v-model="fragments.records">
-          <option value="each">Each sequence is a point</option>
-          <option value="join">Join them into one</option>
-          <option value="first">Use the first only</option>
-        </select>
-      </label>
-      <p class="muted">Your files are read in this browser and are not uploaded.</p>
-    </template>
     <label class="row">Number of groups
       <select id="numofsets" v-model.number="count">
         <option :value="0">Choose</option>
         <option v-for="n in Math.max(15, count)" :key="n" :value="n">{{ n }}</option>
       </select>
     </label>
-    <fieldset v-for="(g, i) in groups" :key="i">
+    <fieldset v-for="(g, i) in groups" :key="g.id">
       <div class="row">
         <input :id="`nameset${i}`" v-model="g.name" aria-label="Group name">
         <select :id="`colorset${i}`" v-model="g.color" aria-label="Group colour"><option v-for="c in COLORS" :key="c" :value="c">{{ c }}</option></select>
         <span class="swatch" :style="{ background: g.color }"></span>
       </div>
-      <SequenceInputs v-if="mode === 'build'" :group="g" :index="i" :fragment-size="fragments.size" :disabled="status.running" />
-      <textarea v-else :id="`set${i}`" v-model="g.accessions" rows="2" placeholder="Comma separated NCBI accession numbers" aria-label="Accession numbers"></textarea>
+      <textarea :id="`set${i}`" v-model="g.accessions" rows="2" placeholder="Comma separated NCBI accession numbers" aria-label="Accession numbers"></textarea>
     </fieldset>
     <div v-if="estimate > LARGE" class="note">
-      A large build: <template v-if="fetched">fetching {{ fetched.toLocaleString() }} sequences from NCBI takes about {{ minutes.toLocaleString() }} minutes, and </template>computing the distances of {{ estimate.toLocaleString() }} points takes a while. Keep this tab open.
-      <span v-if="splitting && estimate > MAX_FRAGMENT_POINTS">With splitting on, at most {{ MAX_FRAGMENT_POINTS.toLocaleString() }} points can be built.</span>
+      A large build: fetching {{ fetched.toLocaleString() }} sequences from NCBI takes about {{ minutes.toLocaleString() }} minutes, and computing the distances adds to that. Keep this tab open.
       <span v-if="memory >= 1">It needs roughly {{ memory.toFixed(1) }} GB of memory: the browser may run out, and the work would be lost.</span>
     </div>
-    <p v-if="groups.length"><button id="buildmap" class="primary" :disabled="status.running" @click="run">{{ status.running ? 'Computing…' : 'Compute MoDMap' }}</button> <span class="muted">{{ total }} sequences<template v-if="estimate !== total">, about {{ estimate.toLocaleString() }} points</template></span></p>
+    <p v-if="groups.length"><button id="buildmap" class="primary" :disabled="status.running" @click="run">{{ status.running ? 'Computing…' : 'Compute MoDMap' }}</button> <span class="muted">{{ total }} sequences</span></p>
   </div>
 
   </fieldset>
@@ -253,3 +293,10 @@ onBeforeUnmount(() => {
     </template>
   </div>
 </template>
+
+<style scoped>
+.field { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 12px 0; }
+.field input, .field select { max-width: 100%; }
+summary { cursor: pointer; margin: 8px 0; }
+h3 { margin: 0 0 6px; }
+</style>

@@ -21,6 +21,7 @@ function makeFolder(dir) {
 async function buildPage(page) {
     await page.goto('/index.html#build');
     await page.locator('#mode-build').check();
+    await page.locator('#moresettings summary').click();
     await page.locator('#kmerslen').selectOption('6');
 }
 
@@ -81,11 +82,11 @@ test('a folder dropped on a group, split all, the last piece left out', async ({
 
 test('two groups, several records joined; a bad file and a bad size are reported', async ({ page }) => {
     await buildPage(page);
-    await page.locator('#numofsets').selectOption('2');
-    await page.locator('#records').selectOption('join');
+    await page.locator('#addgroup').click();
     const file = (name, text) => ({ name, mimeType: 'text/plain', buffer: Buffer.from(text) });
     await page.locator('#files0').setInputFiles([file('j.fa', fasta('j1') + fasta('j2')), file('b.fa', fasta('b'))]);
     await page.locator('#files1').setInputFiles(['c', 'd', 'e'].map((n) => file(`${n}.fa`, fasta(n))));
+    await page.locator('#records').selectOption('join');
     const { map, column } = await builtMap(page);
     expect(map.groups.map((g) => g.size)).toEqual([2, 3]);
     expect(column('Name')).toContain('j.fa (2 records joined)');
