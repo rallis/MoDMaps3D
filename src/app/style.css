@@ -40,8 +40,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 mark { background: var(--mark); color: inherit; border-radius: 3px; }
 .primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 .link { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; margin-right: 10px; text-align: left; }
-textarea { width: 100%; display: block; }
-fieldset { border: 1px solid var(--line); border-radius: 10px; margin: 10px 0; }
+textarea { width: 100%; max-width: 100%; display: block; resize: vertical; }
+fieldset { border: 1px solid var(--line); border-radius: 10px; margin: 10px 0; min-width: 0; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
 .row.between { justify-content: space-between; }

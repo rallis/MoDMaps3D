@@ -1,12 +1,16 @@
-// Builds a map from groups of accession numbers or uploaded FASTA files.
+// Builds a map from groups of accession numbers and FASTA files, whole or in fragments.
 import { kmerSignature } from '../../core/kmer.js';
-import { parseFasta } from '../../core/sequence.js';
+import { parseFasta, parseFastaRecords } from '../../core/sequence.js';
+import { fragmentRanges } from '../../core/fragments.js';
+import { fileText } from './localFiles.js';
 import { NcbiClient } from '../../io/ncbi.js';
 import { saveMap } from '../../io/mapStore.js';
 import { putMap } from '../../io/selectionStore.js';
 import { mapFromDataset, serializeMapJson } from '../../core/mapFile.js';
 
 export const MIN_SEQUENCES = 5;
+/** With splitting on, a map is not built above this: it is easy to ask for millions of fragments. */
+export const MAX_FRAGMENT_POINTS = 10000;
 
 export const accessionList = (text) => String(text).split(/[,\s]+/).filter(Boolean);
 
@@ -55,37 +59,124 @@ export async function keepMap(map) {
     }
 }
 
+/** The sequences in a FASTA file, as `records` says to treat several of them. */
+async function fileRecords({ file, path }, records) {
+    let found;
+    try {
+        found = parseFastaRecords(await fileText(file));
+    } catch (e) {
+        throw new Error(`Could not read ${path}: ${e.message}`);
+    }
+    if (!found.length) throw new Error(`No sequence in ${path}`);
+    const fileName = path.split('/').pop();
+    if (records === 'join' && found.length > 1) {
+        return [{ header: `${fileName} (${found.length} records joined)`, sequence: found.map((r) => r.sequence).join('') }];
+    }
+    const kept = records === 'first' ? found.slice(0, 1) : found;
+    return kept.map((r) => ({ header: r.header || fileName, sequence: r.sequence }));
+}
+
+const range = (start, end) => `${start.toLocaleString('en-US')}-${end.toLocaleString('en-US')}`;
+
 /**
- * groups: [{ name, color, accession_numbers }]. Accessions named fastaFileN
- * are read from `files`, in order.
- * Resolves to the map.
+ * groups: [{ name, color, accession_numbers, files?, split? }].
+ *   files: [{ file, path }] from this computer.
+ *   split: has a key 'ncbi:<accession>' or 'file:<path>' for each sequence to
+ *          cut into fragments of fragmentSize bp.
+ * leftover: what to do with a short last piece; see fragmentRanges.
+ * records: a FASTA file with several sequences gives 'each' a point, has them
+ *          'join'ed, or only its 'first' one used.
+ * Accessions named fastaFileN are read from `files` (of the whole map), in order.
+ * Resolves to { map, empty }: empty counts fragments left out for having no k-mers.
  * Aborting `signal` stops the downloads and the computation.
  */
-export async function buildMap({ groups, k, taxonomy, description = 'user-built map', files = [] }, onProgress = () => {}, signal = undefined) {
-    const filled = groups.filter((g) => g.accession_numbers.length);
-    const accessions = filled.flatMap((g) => g.accession_numbers);
-    if (accessions.length < MIN_SEQUENCES) {
-        throw new Error(`Found ${accessions.length} sequences. Please enter at least ${MIN_SEQUENCES} sequences and try again.`);
+export async function buildMap({
+    groups, k, taxonomy, description = 'user-built map', files = [],
+    fragmentSize = 100000, leftover = 'drop', records = 'each',
+}, onProgress = () => {}, signal = undefined) {
+    const inputs = groups.flatMap((g, group) => [
+        ...g.accession_numbers.map((accession) => ({ group, accession, key: `ncbi:${accession}` })),
+        ...(g.files ?? []).map((local) => ({ group, local, key: `file:${local.path}` })),
+    ]);
+    for (const input of inputs) {
+        if (input.key in (groups[input.group].split ?? {})) input.size = Number(fragmentSize);
     }
+    const splitting = inputs.some((input) => input.size !== undefined);
+    const tooFew = (n) => new Error(`Found ${n} point${n === 1 ? '' : 's'}. A map needs at least ${MIN_SEQUENCES}: add sequences, or split long ones into more pieces.`);
+    // Each input gives one point unless it is split or a file: say so before fetching anything.
+    if (inputs.length < MIN_SEQUENCES && !splitting && !inputs.some((i) => i.local)) throw tooFew(inputs.length);
+    // Bad sizes are reported before anything is fetched, too.
+    for (const { size } of inputs) if (size !== undefined) fragmentRanges(0, size, leftover);
+
     const client = new NcbiClient({ signal });
-    const sequences = [];
+    const perGroup = groups.map(() => []);
     let nextFile = 0;
-    // Says where they come from: uploaded files are not "fetched".
-    const uploaded = accessions.filter((a) => a.startsWith('fastaFile')).length;
+    let points = 0;
+    let empty = 0;
+    let paused = Date.now();
+    // Says where they come from: files on this computer are not "fetched".
+    const fromDisk = inputs.filter((i) => i.local || i.accession.startsWith('fastaFile')).length;
     let gathering = 'Fetching sequences from NCBI';
-    if (uploaded === accessions.length) gathering = 'Reading sequences';
-    else if (uploaded) gathering = 'Collecting sequences';
-    onProgress(`${gathering}: 0 of ${accessions.length}`, 0);
-    for (const [i, accession] of accessions.entries()) {
+    if (fromDisk === inputs.length) gathering = 'Reading sequences';
+    else if (fromDisk) gathering = 'Collecting sequences';
+    onProgress(`${gathering}: 0 of ${inputs.length}`, 0);
+
+    for (const [done, input] of inputs.entries()) {
         signal?.throwIfAborted();
-        const file = accession.startsWith('fastaFile') ? files[nextFile++] : null;
-        if (accession.startsWith('fastaFile') && !file) throw new Error(`No file was loaded for ${accession}`);
-        sequences.push(await sequenceInfo(accession, { k, taxonomy, file, client }));
-        onProgress(`${gathering}: ${i + 1} of ${accessions.length}`, (i + 1) / accessions.length);
+        const { accession, local, size } = input;
+        const upload = accession?.startsWith('fastaFile') ? files[nextFile++] : null;
+        if (accession?.startsWith('fastaFile') && !upload) throw new Error(`No file was loaded for ${accession}`);
+        let found;
+        if (local) found = await fileRecords(local, records);
+        else found = [upload ? parseFasta(await upload.text()) : await client.fasta(accession)];
+        const taxa = taxonomy && !local && !upload ? await client.taxonomy(accession) : '';
+        const label = local ? local.path : accession;
+
+        for (const { header, sequence } of found) {
+            const ranges = size === undefined ? [{ start: 1, end: sequence.length }] : fragmentRanges(sequence.length, size, leftover);
+            const cut = ranges.length > 1;
+            points += ranges.length;
+            if (splitting && points > MAX_FRAGMENT_POINTS) {
+                throw new Error(`More than ${MAX_FRAGMENT_POINTS.toLocaleString()} points: use a larger fragment size or fewer sequences.`);
+            }
+            for (const [n, { start, end }] of ranges.entries()) {
+                const signature = kmerSignature(cut ? sequence.slice(start - 1, end) : sequence, k);
+                if (!signature.size) {
+                    if (!cut) throw new Error(`No ${k}-mers in the sequence of ${label}`);
+                    empty++;
+                    continue;
+                }
+                const where = cut ? `bp ${range(start, end)}` : '';
+                perGroup[input.group].push({
+                    signature,
+                    info: {
+                        // Only NCBI records have an accession: it is what links to NCBI.
+                        accession_number: local ? '' : accession,
+                        header: cut ? `${header.split('|').pop()} [fragment ${n + 1} of ${ranges.length}]` : header,
+                        sequence_length: end - start + 1,
+                        taxa_info: taxa,
+                        source: local || cut ? [label, where].filter(Boolean).join(', ') : '',
+                        local: !!local,
+                    },
+                });
+                // Let the page draw, and Stop work, while many fragments are counted.
+                if (Date.now() - paused > 100) {
+                    await new Promise((resolve) => setTimeout(resolve));
+                    signal?.throwIfAborted();
+                    paused = Date.now();
+                }
+            }
+        }
+        onProgress(`${gathering}: ${done + 1} of ${inputs.length}`, (done + 1) / inputs.length);
     }
 
+    const sequences = perGroup.flat();
+    if (sequences.length < MIN_SEQUENCES) throw tooFew(sequences.length);
+    const filled = groups
+        .map((g, i) => ({ name: g.name, color: g.color, accession_numbers: perGroup[i].map((s) => s.info.accession_number) }))
+        .filter((g) => g.accession_numbers.length);
     const result = await compute(sequences.map((s) => s.signature), onProgress, signal);
     const dataset = { description, kmer: k, enable_taxa_info: taxonomy, groups: filled };
     const infos = sequences.map((s) => s.info);
-    return mapFromDataset({ ...dataset, points: result.points, all_sequences_info: infos });
+    return { map: mapFromDataset({ ...dataset, points: result.points, all_sequences_info: infos }), empty };
 }

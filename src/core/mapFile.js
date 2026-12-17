@@ -124,10 +124,16 @@ export function mapFromDataset(data) {
         throw new Error('the number of points does not match the groups');
     }
     const names = groups.map((g) => safe(g.name));
+    // Where a fragment or a file's sequence came from; maps of whole NCBI records have no such column.
+    const sourced = data.all_sequences_info.some((info) => info.source);
+    // Names taken from the user's own files are not looked up on other sites.
+    const local = data.all_sequences_info.some((info) => info.local);
     return new MoDMap({
         groupSizes: sizes,
         colors: groups.map((g) => safe(g.color)),
-        labelNames: ['Index', 'Acc', 'Name', 'Length', 'Taxa'],
+        labelNames: ['Index', 'Acc', 'Name', 'Length', 'Taxa', ...(sourced ? ['Source'] : [])],
+        wikipediaImagesEnabled: !local,
+        googleImagesEnabled: !local,
         cgrsAvailable: false,
         distMatrixAvailable: false,
         legendColors: groups.map((g) => safe(g.color)),
@@ -143,6 +149,7 @@ export function mapFromDataset(data) {
                     line(String(info.header ?? '').replace(/^>/, '').split('|').pop()),
                     String(info.sequence_length),
                     line(info.taxa_info),
+                    ...(sourced ? [line(info.source)] : []),
                 ],
             };
         }),
