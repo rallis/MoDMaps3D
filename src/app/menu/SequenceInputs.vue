@@ -96,7 +96,7 @@ function clearFiles() {
 <style scoped>
 .drop { border: 1px dashed var(--line); border-radius: 8px; padding: 8px; }
 .drop.over { border-color: var(--accent); background: var(--bg); }
-.pick:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pick:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
 .unseen { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .sequences { list-style: none; margin: 4px 0; padding: 0; max-height: 220px; overflow: auto; }
 /* Phones draw the scrollbar over the content: keep it off the ticks. */
