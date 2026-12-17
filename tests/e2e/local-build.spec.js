@@ -41,17 +41,16 @@ test('a chosen folder, with one file split and an NCBI record split', async ({ p
     await page.locator('#set0').fill('NC_1,NC_2');
     await expect(page.locator('.sequences li')).toHaveCount(5); // 2 accessions, 3 FASTA files
     await page.getByLabel('Split genomes/one.fasta').check();
-    await page.getByLabel('Fragment size for genomes/one.fasta').fill('1000');
     await page.getByLabel('Split NC_2').check();
-    await page.locator('#fragsize').fill('800');
+    await page.locator('#fragsize').fill('1000');
     await page.locator('#leftover').selectOption('keep');
 
     const { href, map, column } = await builtMap(page);
-    // NC_1; NC_2 in 800+800+400; one.fasta in 5x1000+500; two.fa as 2; three as 1.
-    expect(map.points.length).toBe(1 + 3 + 6 + 2 + 1);
-    expect(column('Length').map(Number)).toEqual([2000, 800, 800, 400, 2000, 1000, 1000, 1000, 1000, 1000, 500, 2000, 2000]);
-    expect(column('Acc').slice(0, 5)).toEqual(['NC_1', 'NC_2', 'NC_2', 'NC_2', '']);
-    expect(column('Source')).toContain('NC_2, bp 801-1,600');
+    // NC_1; NC_2 in 2x1000; one.fasta in 5x1000+500; two.fa as 2; three as 1.
+    expect(map.points.length).toBe(1 + 2 + 6 + 2 + 1);
+    expect(column('Length').map(Number)).toEqual([2000, 1000, 1000, 2000, 1000, 1000, 1000, 1000, 1000, 500, 2000, 2000]);
+    expect(column('Acc').slice(0, 5)).toEqual(['NC_1', 'NC_2', 'NC_2', '', '']);
+    expect(column('Source')).toContain('NC_2, bp 1,001-2,000');
     expect(column('Source')).toContain('genomes/one.fasta, bp 5,001-5,500');
     expect(column('Source')).toContain('genomes/more/three.fna.gz');
     expect(map.wikipediaImagesEnabled).toBe(false);
@@ -59,7 +58,7 @@ test('a chosen folder, with one file split and an NCBI record split', async ({ p
 
     await page.goto(`/${href}`);
     await page.waitForFunction(() => window.modmaps);
-    expect(await page.evaluate(() => window.modmaps.viewer.stats().points)).toBe(13);
+    expect(await page.evaluate(() => window.modmaps.viewer.stats().points)).toBe(12);
 });
 
 test('a folder dropped on a group, split all, the last piece left out', async ({ page, context }, info) => {

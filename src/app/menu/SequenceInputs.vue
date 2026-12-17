@@ -11,7 +11,6 @@ const SHOWN = 200;
 const props = defineProps({
     group: { type: Object, required: true },
     index: { type: Number, required: true },
-    fragmentSize: { type: [Number, String], required: true },
     disabled: Boolean,
 });
 
@@ -29,7 +28,7 @@ const someSplit = computed(() => rows.value.some((r) => r.key in props.group.spl
 
 function toggle(key, on) {
     if (!on) delete props.group.split[key];
-    else if (!(key in props.group.split)) props.group.split[key] = '';
+    else props.group.split[key] = true;
 }
 
 function add({ files, skipped }) {
@@ -87,9 +86,6 @@ function clearFiles() {
         <li v-for="row in rows.slice(0, SHOWN)" :key="row.key">
           <span class="name">{{ row.label }} <span class="muted">{{ row.kind }}</span></span>
           <label class="check"><input type="checkbox" :checked="row.key in group.split" :aria-label="`Split ${row.label}`" @change="toggle(row.key, $event.target.checked)"> Split</label>
-          <label v-if="row.key in group.split" class="size">
-            <input v-model="group.split[row.key]" type="number" min="100" step="1" :placeholder="String(fragmentSize)" :aria-label="`Fragment size for ${row.label}`"> bp
-          </label>
         </li>
       </ul>
       <p v-if="rows.length > SHOWN" class="muted">{{ (rows.length - SHOWN).toLocaleString() }} more not listed; “Split all” includes them.</p>
@@ -103,10 +99,11 @@ function clearFiles() {
 .pick:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
 .unseen { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .sequences { list-style: none; margin: 4px 0; padding: 0; max-height: 220px; overflow: auto; }
+/* Phones draw the scrollbar over the content: keep it off the ticks. */
+.sequences { padding-right: 14px; }
 .sequences li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; border-top: 1px solid var(--line); }
 .field { display: block; margin: 4px 0; }
 .helptext { margin: 6px 0; }
 .sequences .check { margin: 3px 0; flex: none; }
 .name { flex: 1 1 140px; overflow-wrap: anywhere; }
-.size input { width: 120px; }
 </style>

@@ -51,10 +51,9 @@ const hasFiles = computed(() => groups.value.some((g) => g.files.length));
 const splitting = computed(() => groups.value.some((g) => Object.keys(g.split).length));
 // Guessed from the size of the split files (about a byte per base); NCBI lengths are not known yet.
 const estimate = computed(() => groups.value.reduce((sum, g) => sum + g.files.reduce((n, { file, path }) => {
-    const size = g.split[`file:${path}`];
-    if (size === undefined) return n + 1;
+    if (!(`file:${path}` in g.split)) return n + 1;
     const bases = file.size * (path.toLowerCase().endsWith('.gz') ? 3.5 : 1);
-    return n + Math.max(1, Math.floor(bases / (Number(size || fragments.size) || Infinity)));
+    return n + Math.max(1, Math.floor(bases / (Number(fragments.size) || Infinity)));
 }, 0), fetched.value));
 // NCBI is asked for one sequence at a time, a little under one a second.
 const minutes = computed(() => Math.ceil((fetched.value * 0.7) / 60));
@@ -183,7 +182,7 @@ onBeforeUnmount(() => {
           <span class="swatch" :style="{ background: g.color }"></span>
           <button type="button" class="link" @click="removeGroup(i)">Remove group</button>
         </div>
-        <SequenceInputs :group="g" :index="i" :fragment-size="fragments.size" :disabled="status.running" />
+        <SequenceInputs :group="g" :index="i" :disabled="status.running" />
       </fieldset>
       <p><button id="addgroup" type="button" :disabled="groups.length >= COLORS.length" @click="addGroup">Add another group</button>
         <span class="muted"> Each group gets its own colour.</span></p>

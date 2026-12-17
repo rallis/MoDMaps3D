@@ -81,8 +81,8 @@ const range = (start, end) => `${start.toLocaleString('en-US')}-${end.toLocaleSt
 /**
  * groups: [{ name, color, accession_numbers, files?, split? }].
  *   files: [{ file, path }] from this computer.
- *   split: { 'ncbi:<accession>' | 'file:<path>': size in bp, or '' for fragmentSize }
- *          for the sequences to cut into fragments.
+ *   split: has a key 'ncbi:<accession>' or 'file:<path>' for each sequence to
+ *          cut into fragments of fragmentSize bp.
  * leftover: what to do with a short last piece; see fragmentRanges.
  * records: a FASTA file with several sequences gives 'each' a point, has them
  *          'join'ed, or only its 'first' one used.
@@ -99,8 +99,7 @@ export async function buildMap({
         ...(g.files ?? []).map((local) => ({ group, local, key: `file:${local.path}` })),
     ]);
     for (const input of inputs) {
-        const size = groups[input.group].split?.[input.key];
-        if (size !== undefined) input.size = Number(size === '' ? fragmentSize : size);
+        if (input.key in (groups[input.group].split ?? {})) input.size = Number(fragmentSize);
     }
     const splitting = inputs.some((input) => input.size !== undefined);
     const tooFew = (n) => new Error(`Found ${n} sequences. Please enter at least ${MIN_SEQUENCES} sequences and try again.`);
