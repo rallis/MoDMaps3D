@@ -11,6 +11,8 @@ import { mapFromDataset, serializeMapJson } from '../../core/mapFile.js';
 export const MIN_SEQUENCES = 5;
 /** With splitting on, a map is not built above this: it is easy to ask for millions of fragments. */
 export const MAX_FRAGMENT_POINTS = 10000;
+/** Letters of fetched sequences held for saving; a browser tab cannot hold a whole large genome. */
+export const MAX_KEPT_BASES = 500e6;
 
 export const accessionList = (text) => String(text).split(/[,\s]+/).filter(Boolean);
 
@@ -88,11 +90,13 @@ const range = (start, end) => `${start.toLocaleString('en-US')}-${end.toLocaleSt
  *          'join'ed, or only its 'first' one used.
  * Accessions named fastaFileN are read from `files` (of the whole map), in order.
  * Resolves to { map, empty }: empty counts fragments left out for having no k-mers.
+ * fetched: accession -> { header, sequence, taxonomy? }. Sequences found here are
+ *          not asked of NCBI again, and those that are fetched are added to it.
  * Aborting `signal` stops the downloads and the computation.
  */
 export async function buildMap({
     groups, k, taxonomy, description = 'user-built map', files = [],
-    fragmentSize = 100000, leftover = 'drop', records = 'each',
+    fragmentSize = 100000, leftover = 'drop', records = 'each', fetched = new Map(),
 }, onProgress = () => {}, signal = undefined) {
     const inputs = groups.flatMap((g, group) => [
         ...g.accession_numbers.map((accession) => ({ group, accession, key: `ncbi:${accession}` })),
@@ -113,9 +117,11 @@ export async function buildMap({
     let nextFile = 0;
     let points = 0;
     let empty = 0;
+    let kept = [...fetched.values()].reduce((sum, r) => sum + r.sequence.length, 0);
     let paused = Date.now();
     // Says where they come from: files on this computer are not "fetched".
-    const fromDisk = inputs.filter((i) => i.local || i.accession.startsWith('fastaFile')).length;
+    const fromDisk = inputs.filter((i) => i.local || i.accession.startsWith('fastaFile')
+        || (fetched.has(i.accession) && (!taxonomy || fetched.get(i.accession).taxonomy !== undefined))).length;
     let gathering = 'Fetching sequences from NCBI';
     if (fromDisk === inputs.length) gathering = 'Reading sequences';
     else if (fromDisk) gathering = 'Collecting sequences';
@@ -127,9 +133,24 @@ export async function buildMap({
         const upload = accession?.startsWith('fastaFile') ? files[nextFile++] : null;
         if (accession?.startsWith('fastaFile') && !upload) throw new Error(`No file was loaded for ${accession}`);
         let found;
+        let taxa = '';
         if (local) found = await fileRecords(local, records);
-        else found = [upload ? parseFasta(await upload.text()) : await client.fasta(accession)];
-        const taxa = taxonomy && !local && !upload ? await client.taxonomy(accession) : '';
+        else if (upload) found = [parseFasta(await upload.text())];
+        else {
+            let record = fetched.get(accession);
+            if (!record) {
+                record = await client.fasta(accession);
+                if (kept + record.sequence.length <= MAX_KEPT_BASES) {
+                    fetched.set(accession, record);
+                    kept += record.sequence.length;
+                }
+            }
+            if (taxonomy) {
+                record.taxonomy ??= await client.taxonomy(accession);
+                taxa = record.taxonomy;
+            }
+            found = [record];
+        }
         const label = local ? local.path : accession;
 
         for (const { header, sequence } of found) {

@@ -104,6 +104,37 @@ export function parseMapJson(text) {
     });
 }
 
+// Colours go into the page's styles: names and plain values only, nothing that could load an address.
+const COLOUR = /^(#[0-9a-f]{3,8}|[a-z]+|(rgb|hsl)a?\([\d.,%\s/]+\))$/i;
+
+/** parseMapJson for a file a person chose: says what is wrong with it rather than drawing it badly. */
+export function checkMapJson(text) {
+    const wrong = (what) => new Error(`This is not a map file: ${what}.`);
+    let data;
+    try {
+        data = JSON.parse(text.replace(/^\uFEFF/, ''));
+    } catch (e) {
+        throw wrong(`it is not valid JSON (${e.message})`);
+    }
+    if (data?.format !== FORMAT || data.version !== 1) throw wrong(`it has no "format": "${FORMAT}", "version": 1`);
+    for (const key of ['groups', 'legend', 'labels', 'points']) {
+        if (!Array.isArray(data[key])) throw wrong(`"${key}" is missing or not a list`);
+    }
+    if (typeof data.caption !== 'string') throw wrong('"caption" is missing');
+    if (!data.points.length) throw wrong('it has no points');
+    for (const entry of [...data.groups, ...data.legend]) {
+        if (!COLOUR.test(entry?.color)) throw wrong('a group or legend entry has no usable colour');
+    }
+    const sizes = data.groups.reduce((sum, g) => sum + (Number.isInteger(g.size) && g.size >= 0 ? g.size : NaN), 0);
+    if (sizes !== data.points.length) throw wrong('the group sizes do not add up to the number of points');
+    data.points.forEach((point, i) => {
+        const [coords, labels] = Array.isArray(point) ? point : [];
+        if (!Array.isArray(coords) || !coords.length || !coords.every(Number.isFinite)) throw wrong(`point ${i + 1} has no coordinates`);
+        if (!Array.isArray(labels) || labels.length !== data.labels.length) throw wrong(`point ${i + 1} does not have ${data.labels.length} labels`);
+    });
+    return parseMapJson(text.replace(/^\uFEFF/, ''));
+}
+
 /** Either format. */
 export const parseMap = (text) => (text.trimStart().startsWith('{') ? parseMapJson(text) : parseMapText(text));
 
