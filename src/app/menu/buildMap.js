@@ -11,6 +11,8 @@ import { mapFromDataset, serializeMapJson } from '../../core/mapFile.js';
 export const MIN_SEQUENCES = 5;
 /** With splitting on, a map is not built above this: it is easy to ask for millions of fragments. */
 export const MAX_FRAGMENT_POINTS = 10000;
+/** Letters of fetched sequences held for saving; a browser tab cannot hold a whole large genome. */
+export const MAX_KEPT_BASES = 500e6;
 
 export const accessionList = (text) => String(text).split(/[,\s]+/).filter(Boolean);
 
@@ -115,6 +117,7 @@ export async function buildMap({
     let nextFile = 0;
     let points = 0;
     let empty = 0;
+    let kept = [...fetched.values()].reduce((sum, r) => sum + r.sequence.length, 0);
     let paused = Date.now();
     // Says where they come from: files on this computer are not "fetched".
     const fromDisk = inputs.filter((i) => i.local || i.accession.startsWith('fastaFile')
@@ -137,7 +140,10 @@ export async function buildMap({
             let record = fetched.get(accession);
             if (!record) {
                 record = await client.fasta(accession);
-                fetched.set(accession, record);
+                if (kept + record.sequence.length <= MAX_KEPT_BASES) {
+                    fetched.set(accession, record);
+                    kept += record.sequence.length;
+                }
             }
             if (taxonomy) {
                 record.taxonomy ??= await client.taxonomy(accession);

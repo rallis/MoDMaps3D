@@ -52,6 +52,8 @@ const known = new Map();
 const knownChanged = ref(0);
 // The last run, as it can be saved.
 const lastRun = shallowRef(null);
+// Accessions of that run too large to have been kept.
+const leftOut = computed(() => (knownChanged.value, lastRun.value?.groups.flatMap((g) => g.accession_numbers).filter((a) => !known.has(a)).length ?? 0));
 const listed = computed(() => groups.value.flatMap((g) => accessionList(g.accessions)));
 const here = computed(() => (knownChanged.value, listed.value.filter((a) => known.has(a)).length));
 const fetched = computed(() => listed.value.length - here.value);
@@ -398,6 +400,7 @@ onBeforeUnmount(() => {
     <template v-if="lastRun && !status.running">
       <p><button id="savezip" type="button" @click="download">Download sequences (.zip)</button></p>
       <p class="muted">Keep it to make this map again, or a changed one, without fetching from NCBI<template v-if="!result.id">. It holds what was fetched before the run ended</template>.</p>
+      <p v-if="result.id && leftOut" class="muted">Too large to keep everything: {{ leftOut.toLocaleString() }} sequence{{ leftOut === 1 ? ' is' : 's are' }} not in the zip and will be fetched again.</p>
     </template>
   </div>
 </template>
