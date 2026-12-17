@@ -1,11 +1,13 @@
 <script setup>
+import { saveAs } from 'file-saver';
 import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
 import { accessionList, buildMap, keepMap, MAX_FRAGMENT_POINTS } from './buildMap.js';
 import SequenceInputs from './SequenceInputs.vue';
+import { packRun, unpackRun } from './savedSequences.js';
 import { MIN_FRAGMENT } from '../../core/fragments.js';
 import { trackBuilt } from '../analytics.js';
 import { memoryNeeded } from '../../core/memory.js';
-import { readableMapJson } from '../../core/mapFile.js';
+import { checkMapJson, readableMapJson } from '../../core/mapFile.js';
 import { loadJson, queryParams } from '../../io/mapStore.js';
 import { getMap } from '../../io/selectionStore.js';
 
@@ -45,8 +47,15 @@ const count = computed({
         groups.value = Array.from({ length: n }, (_, i) => groups.value[i] ?? blank(i));
     },
 });
-const fetched = computed(() => groups.value.reduce((sum, g) => sum + accessionList(g.accessions).length, 0));
-const total = computed(() => fetched.value + groups.value.reduce((sum, g) => sum + g.files.length, 0));
+// Sequences already here, from an earlier run or a saved zip: not asked for again.
+const known = new Map();
+const knownChanged = ref(0);
+// The last run, as it can be saved.
+const lastRun = shallowRef(null);
+const listed = computed(() => groups.value.flatMap((g) => accessionList(g.accessions)));
+const here = computed(() => (knownChanged.value, listed.value.filter((a) => known.has(a)).length));
+const fetched = computed(() => listed.value.length - here.value);
+const total = computed(() => listed.value.length + groups.value.reduce((sum, g) => sum + g.files.length, 0));
 const hasFiles = computed(() => groups.value.some((g) => g.files.length));
 const splitting = computed(() => groups.value.some((g) => Object.keys(g.split).length));
 // Guessed from the size of the split files (about a byte per base); NCBI lengths are not known yet.
@@ -54,7 +63,7 @@ const estimate = computed(() => groups.value.reduce((sum, g) => sum + g.files.re
     if (!(`file:${path}` in g.split)) return n + 1;
     const bases = file.size * (path.toLowerCase().endsWith('.gz') ? 3.5 : 1);
     return n + Math.max(1, Math.floor(bases / (Number(fragments.size) || Infinity)));
-}, 0), fetched.value));
+}, 0), listed.value.length));
 // NCBI is asked for one sequence at a time, a little under one a second.
 const minutes = computed(() => Math.ceil((fetched.value * 0.7) / 60));
 const memory = computed(() => memoryNeeded(estimate.value, k.value));
@@ -66,6 +75,81 @@ function reset() {
     status.fraction = null;
     status.stopped = false;
     result.id = '';
+    lastRun.value = null;
+    opened.value = null;
+}
+
+// "Visualize": a map file made earlier, drawn as it is.
+const opened = shallowRef(null);
+
+async function openMap(event) {
+    const [file] = event.target.files;
+    event.target.value = '';
+    if (!file) return;
+    reset();
+    try {
+        const map = checkMapJson(await file.text());
+        opened.value = { id: await keepMap(map), name: file.name, title: map.caption.split('#')[0], points: map.size };
+    } catch (e) {
+        status.error = e.message;
+    }
+}
+
+function downloadMap() {
+    saveAs(new Blob([result.text], { type: 'application/json' }), `modmap-${new Date().toISOString().slice(0, 10)}.json`);
+}
+
+async function loadSaved(event) {
+    const [file] = event.target.files;
+    event.target.value = ''; // the same choice can be made again
+    if (!file) return;
+    reset();
+    try {
+        const { run: saved, fetched: records } = await unpackRun(file);
+        for (const [accession, record] of records) known.set(accession, record);
+        knownChanged.value++;
+        mode.value = 'build';
+        groups.value = saved.groups.map((g, i) => ({
+            ...group(g.name, g.color, g.accession_numbers.join(', ')),
+            files: g.files,
+            split: { ...g.split },
+        }));
+        if (!groups.value.length) groups.value = [blank(0)];
+        k.value = saved.k;
+        taxonomy.value = saved.taxonomy;
+        Object.assign(fragments, { size: saved.fragmentSize, leftover: saved.leftover, records: saved.records });
+    } catch (e) {
+        status.error = e.message;
+    }
+}
+
+async function download() {
+    try {
+        const zip = await packRun(lastRun.value, known);
+        saveAs(new Blob([zip], { type: 'application/zip' }), `modmaps-sequences-${new Date().toISOString().slice(0, 10)}.zip`);
+    } catch (e) {
+        status.error = `The zip file could not be made: ${e.message}`;
+    }
+}
+
+/** What a run was given, with files chosen for "extend" counted among its group's. */
+function runSettings(given) {
+    let next = 0;
+    return {
+        k: k.value,
+        taxonomy: taxonomy.value,
+        fragmentSize: fragments.size,
+        leftover: fragments.leftover,
+        records: fragments.records,
+        groups: given.map((g) => {
+            const uploads = g.accession_numbers.filter((a) => a.startsWith('fastaFile')).map(() => files.value[next++]);
+            return {
+                ...g,
+                accession_numbers: g.accession_numbers.filter((a) => !a.startsWith('fastaFile')),
+                files: [...g.files, ...uploads.filter(Boolean).map((file) => ({ file, path: file.name }))],
+            };
+        }),
+    };
 }
 
 function setMode(next) {
@@ -103,14 +187,17 @@ async function run() {
     const { signal } = controller;
     try {
         const own = mode.value === 'build';
+        const given = groups.value.map((g) => ({
+            name: g.name,
+            color: g.color,
+            accession_numbers: accessionList(g.accessions),
+            files: own ? g.files : [],
+            split: own ? { ...g.split } : {},
+        }));
+        lastRun.value = runSettings(given);
         const { map: built, empty } = await buildMap({
-            groups: groups.value.map((g) => ({
-                name: g.name,
-                color: g.color,
-                accession_numbers: accessionList(g.accessions),
-                files: own ? g.files : [],
-                split: own ? { ...g.split } : {},
-            })),
+            groups: given,
+            fetched: known,
             k: k.value,
             taxonomy: taxonomy.value,
             files: files.value,
@@ -128,6 +215,7 @@ async function run() {
         else status.error = e.message;
     } finally {
         status.running = false;
+        knownChanged.value++;
     }
 }
 
@@ -163,6 +251,11 @@ onBeforeUnmount(() => {
   <div class="card">
     <label class="check"><input id="mode-build" type="radio" name="mode" :checked="mode === 'build'" @change="setMode('build')"> Build a MoDMap from your dataset</label>
     <label class="check"><input id="mode-extend" type="radio" name="mode" :checked="mode === 'extend'" @change="setMode('extend')"> Extend an existing MoDMap</label>
+    <label class="check"><input id="mode-visualize" type="radio" name="mode" :checked="mode === 'visualize'" @change="setMode('visualize')"> Visualize a map file (.json)</label>
+    <div class="row">
+      <span>Ran it before?</span>
+      <label class="button pick">Load saved sequences (.zip)<input id="loadzip" type="file" class="unseen" accept=".zip,application/zip" @change="loadSaved"></label>
+    </div>
   </div>
 
   <p v-if="mode === 'extend'">If you do not know the accession number of a species, you can
@@ -230,8 +323,18 @@ onBeforeUnmount(() => {
       </div>
       <p><button id="buildmap" class="primary" :disabled="status.running" @click="run">{{ status.running ? 'Computing…' : 'Compute MoDMap' }}</button>
         <span class="muted"> {{ total }} sequence{{ total === 1 ? '' : 's' }}<template v-if="estimate !== total">, about {{ estimate.toLocaleString() }} points</template></span></p>
+      <p v-if="here" id="alreadyhere" class="muted">{{ here.toLocaleString() }} already here: not fetched from NCBI again.</p>
     </div>
   </template>
+
+  <div v-if="mode === 'visualize'" class="card">
+    <p class="muted">A map downloaded from this page. It is read here, not uploaded.</p>
+    <div class="row">
+      <label class="button pick">Choose a map file<input id="mapfile" type="file" class="unseen" accept=".json,application/json" @change="openMap"></label>
+    </div>
+    <p v-if="opened" id="openedmap">{{ opened.name }}: {{ opened.title }}, {{ opened.points.toLocaleString() }} points.
+      <a :href="`load.html?mapid=${opened.id}`" target="_blank">Show MoDMap</a></p>
+  </div>
 
   <div v-if="mode === 'extend'" class="card">
     <label class="row">Background map
@@ -287,8 +390,14 @@ onBeforeUnmount(() => {
     <template v-if="result.id">
       <p>Done. <a :href="`load.html?mapid=${result.id}`" target="_blank">Show MoDMap</a>
         or <button class="link" @click="result.showText = !result.showText">view contents</button></p>
+      <p><button id="savemap" type="button" @click="downloadMap">Download map (.json)</button>
+        <span class="muted"> Open it later under “Visualize”, without computing again.</span></p>
       <p v-if="result.empty" class="muted">{{ result.empty.toLocaleString() }} fragment{{ result.empty === 1 ? '' : 's' }} without any {{ k }}-mer (unknown letters only) left out.</p>
       <pre v-if="result.showText">{{ result.text }}</pre>
+    </template>
+    <template v-if="lastRun && !status.running">
+      <p><button id="savezip" type="button" @click="download">Download sequences (.zip)</button></p>
+      <p class="muted">Keep it to make this map again, or a changed one, without fetching from NCBI<template v-if="!result.id">. It holds what was fetched before the run ended</template>.</p>
     </template>
   </div>
 </template>
@@ -296,6 +405,8 @@ onBeforeUnmount(() => {
 <style scoped>
 .field { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 12px 0; }
 .field input, .field select { max-width: 100%; }
+.pick:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.unseen { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 summary { cursor: pointer; margin: 8px 0; }
 h3 { margin: 0 0 6px; }
 </style>
