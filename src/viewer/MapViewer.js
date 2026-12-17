@@ -408,6 +408,18 @@ export class MapViewer {
         this.renderer.render(this.scene, this.camera);
     }
 
+    /** The map as it is drawn now, on a new canvas. */
+    snapshot() {
+        // The drawing can be read only right after it is made.
+        this.renderer.render(this.scene, this.camera);
+        const { width, height } = this.renderer.domElement;
+        const copy = document.createElement('canvas');
+        copy.width = width;
+        copy.height = height;
+        copy.getContext('2d').drawImage(this.renderer.domElement, 0, 0);
+        return copy;
+    }
+
     stats() {
         return { points: this.mesh?.count ?? 0, triangles: this.renderer.info.render.triangles };
     }

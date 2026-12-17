@@ -17,6 +17,7 @@ import HullCard from './HullCard.vue';
 import BuildPanel from './BuildPanel.vue';
 import SaveDialog from './SaveDialog.vue';
 import ShortcutsDialog from './ShortcutsDialog.vue';
+import { takeScreenshot } from './screenshot.js';
 import Highlight from '../Highlight.vue';
 import ThemeToggle from '../ThemeToggle.vue';
 import { keepPref, readPrefs } from '../prefs.js';
@@ -521,6 +522,7 @@ function dropFocus(e) {
 
 function closeResults(e) {
     if (!e.target.closest?.('.title h1, .full-title')) fullTitle.value = false;
+    if (!e.target.closest?.('.shot')) shooting.value = false;
     if (e.target.closest?.('.search')) return;
     open.results = false;
     if (document.activeElement === searchBox.value) searchBox.value.blur();
@@ -860,6 +862,20 @@ async function share() {
     }
 }
 
+// The camera button offers the map alone, or with the panels over it.
+const shooting = ref(false);
+const root = ref(null);
+
+async function screenshot(panels) {
+    shooting.value = false;
+    try {
+        await takeScreenshot({ viewer, root: root.value, panels, name: mapid });
+    } catch (e) {
+        toast.value = `The screenshot could not be saved: ${e.message}`;
+        setTimeout(() => (toast.value = ''), 4000);
+    }
+}
+
 const KEYS = { a: [0.2, 0], d: [-0.2, 0], w: [0, -0.2], s: [0, 0.2] };
 const ARROWS = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] };
 
@@ -873,6 +889,10 @@ function onKey(e) {
         return;
     }
     const typing = e.target.closest?.('input, select, textarea');
+    if (e.key === 'Escape' && shooting.value) {
+        shooting.value = false;
+        return;
+    }
     // While the list of shortcuts is open, the other keys do nothing.
     if (shortcuts.value) {
         if (e.key === 'Escape' || e.key === '?') {
@@ -997,7 +1017,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="viewer" @click="dropFocus">
+  <div ref="root" class="viewer" @click="dropFocus">
     <div ref="stage" class="stage"></div>
 
     <p v-if="error" class="viewer-message viewer-error">{{ error }} <a href="index.html">All maps</a></p>
@@ -1056,6 +1076,13 @@ onBeforeUnmount(() => {
             </svg>
             <span class="label">Share</span>
           </button>
+          <div class="shot">
+            <button id="screenshot" class="float" aria-label="Screenshot" title="Save a picture" :aria-expanded="shooting" @click="shooting = !shooting">📷</button>
+            <div v-if="shooting" class="float shot-menu" role="group" aria-label="Save a picture">
+              <button @click="screenshot(false)">Map only</button>
+              <button @click="screenshot(true)">Map and panels</button>
+            </div>
+          </div>
           <button class="float" :class="{ active: selecting }" :aria-pressed="selecting" title="Draw on the map to select points (Ctrl + Alt + S)" @click="toggleSelecting">Select</button>
           <button class="float with-icon settings-button" :class="{ active: settingsShown }" :aria-expanded="settingsShown" aria-label="Settings" title="Settings" @click="toggleSettings">
             <!-- Drawn rather than typed: the text gear is much smaller than the letters. -->
