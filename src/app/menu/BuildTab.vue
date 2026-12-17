@@ -408,7 +408,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .field { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 12px 0; }
 .field input, .field select { max-width: 100%; }
-.pick:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pick:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
 .unseen { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 summary { cursor: pointer; margin: 8px 0; }
 h3 { margin: 0 0 6px; }

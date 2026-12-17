@@ -33,6 +33,8 @@ button, .button, select, input, textarea { background: var(--card); border: 1px 
 button, .button { cursor: pointer; text-decoration: none; display: inline-block; }
 button:hover:not(:disabled), select:hover { border-color: var(--muted); }
 button:disabled { opacity: 0.55; cursor: default; }
+/* Second to the blue button of a form, but plainly buttons: white on a white card is easy to miss. */
+.card button:not(.primary, .link), .card .button:not(.primary) { background: var(--line); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 input[type="color"] { padding: 2px; width: 44px; height: 30px; }
 input[type="range"] { padding: 0; border: 0; background: none; accent-color: var(--accent); }
