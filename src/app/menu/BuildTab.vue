@@ -171,7 +171,7 @@ onBeforeUnmount(() => {
   <template v-if="mode === 'build'">
     <div class="card">
       <h3>1. Add your sequences</h3>
-      <p class="muted">Each sequence becomes a point on the map. Similar ones end up close together. You need at least 5.</p>
+      <p class="muted">Each sequence becomes a point on the map, or several points if you split it. Similar points end up close together. You need at least 5 points.</p>
       <p>Just trying it out? Load an example:
         <button v-for="(sample, i) in SAMPLES" :id="`dataset${i + 1}`" :key="sample" class="link" @click="loadSample(i)">{{ sample }}</button>
       </p>

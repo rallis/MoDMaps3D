@@ -102,7 +102,7 @@ export async function buildMap({
         if (input.key in (groups[input.group].split ?? {})) input.size = Number(fragmentSize);
     }
     const splitting = inputs.some((input) => input.size !== undefined);
-    const tooFew = (n) => new Error(`Found ${n} sequences. Please enter at least ${MIN_SEQUENCES} sequences and try again.`);
+    const tooFew = (n) => new Error(`Found ${n} point${n === 1 ? '' : 's'}. A map needs at least ${MIN_SEQUENCES}: add sequences, or split long ones into more pieces.`);
     // Each input gives one point unless it is split or a file: say so before fetching anything.
     if (inputs.length < MIN_SEQUENCES && !splitting && !inputs.some((i) => i.local)) throw tooFew(inputs.length);
     // Bad sizes are reported before anything is fetched, too.
